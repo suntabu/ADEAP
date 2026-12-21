@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CheckReceipt",
+  "checkId": "association",
+  "taskId": "R102",
+  "artifactSetDigest": "sha256:1d81b9dacf6d590799892d46345b5051b27d6442e784bd98f162fbd8e4b98657",
+  "independent": false,
+  "checkerId": "urn:adeap:checker:json-equals",
+  "checkerVersion": "1",
+  "status": "pass",
+  "evidence": [
+    {
+      "uri": "observation.json",
+      "digest": "sha256:c8fd2afc0ec08d7d35fe770bd8f9ac8e05564cdfbf189ffac2ea6eef37ef7029"
+    }
+  ]
+}

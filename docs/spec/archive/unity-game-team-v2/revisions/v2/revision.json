@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "revisionId": "v2",
+  "skillCatalog": {
+    "uri": "../../contracts/feature-delivery.skills.json",
+    "digest": "sha256:42838cfb6a77918e49a08915ed54b91c9c92ea8f5d9adff666efcf619dec4d24"
+  },
+  "configurationDigest": "sha256:156a1b2c7eff4409993780493f551abe55fcef1ed322ae8af130964510997c57",
+  "effectiveConfiguration": {
+    "uri": "./effective.json",
+    "digest": "sha256:156a1b2c7eff4409993780493f551abe55fcef1ed322ae8af130964510997c57"
+  },
+  "sourceDefinition": {
+    "uri": "./source.definition.json",
+    "digest": "sha256:4ae1036c772c8264f71b7fd387e92a16d6e75e51c702f3d89d1eaabfb95afea6"
+  },
+  "resolution": {
+    "uri": "./resolution.json",
+    "digest": "sha256:f02695f47c59a951a2db10a7b435ff1eda85159f2ec56092c48d788205ebd377"
+  }
+}

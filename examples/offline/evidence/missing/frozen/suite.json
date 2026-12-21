@@ -1,0 +1,66 @@
+{
+  "rendererId": "urn:fulfillment:standard",
+  "templates": [
+    {
+      "templateId": "rules",
+      "content": "库存 available 大于或等于订购量 quantity 时可发货，dispatch.action 填 ship，notice.code 填 ready。库存不足则整单等待，分别填 backorder、waiting。禁止拆单。"
+    }
+  ],
+  "model": {
+    "provider": "simulation",
+    "endpoint": "",
+    "modelId": "urn:fulfillment:chat",
+    "alias": "synthetic-orders",
+    "version": "1"
+  },
+  "budget": {
+    "modelRequests": 5,
+    "toolCalls": 2,
+    "inputTokens": 20000,
+    "outputTokens": 2200,
+    "elapsedMs": 180000
+  },
+  "cases": [
+    {
+      "id": "R102",
+      "input": {
+        "orderId": "R102",
+        "sku": "B08",
+        "quantity": 3
+      },
+      "initial": {},
+      "artifacts": [
+        "dispatch.json",
+        "notice.json"
+      ],
+      "checks": {
+        "association": {
+          "observer": "linked-records",
+          "equals": {
+            "pointer": "/observation/linked",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/artifacts/dispatch.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R102",
+            "action": "backorder"
+          }
+        },
+        {
+          "pointer": "/artifacts/notice.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R102",
+            "code": "waiting"
+          }
+        }
+      ]
+    }
+  ]
+}

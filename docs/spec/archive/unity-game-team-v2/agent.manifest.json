@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "currentRevision": {
+    "uri": "./revisions/v2/revision.json",
+    "digest": "sha256:17d801ca46bc9e107f23edb7903291906a98d28c245b9957dda76551e26bbd5b"
+  }
+}

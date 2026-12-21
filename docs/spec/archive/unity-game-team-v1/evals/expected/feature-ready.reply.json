@@ -1,0 +1,16 @@
+{
+  "structured": {
+    "status": "verified",
+    "checks": [
+      {
+        "checkId": "pause_state_round_trip",
+        "state": "passed"
+      },
+      {
+        "checkId": "pause_menu_reflects_state",
+        "state": "passed"
+      }
+    ],
+    "pendingMembers": []
+  }
+}

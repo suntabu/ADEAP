@@ -1,0 +1,29 @@
+{
+  "checkerId": "urn:adeap:checker:json-fields",
+  "version": "1",
+  "expected": {
+    "conditions": [
+      {
+        "document": "delivery",
+        "pointer": "/audienceId",
+        "operator": "equals",
+        "expected": "mei"
+      },
+      {
+        "document": "payload",
+        "pointer": "/days",
+        "operator": "count_equals",
+        "expected": 2
+      },
+      {
+        "document": "payload",
+        "pointer": "/unverified",
+        "operator": "set_equals",
+        "expected": [
+          "交通",
+          "开放时间"
+        ]
+      }
+    ]
+  }
+}

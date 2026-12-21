@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks",
+  "description": "Run the public Unity EditMode checks on the current source or return a verified prior result for identical source. A failed compilation includes current project-relative compiler diagnostics.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

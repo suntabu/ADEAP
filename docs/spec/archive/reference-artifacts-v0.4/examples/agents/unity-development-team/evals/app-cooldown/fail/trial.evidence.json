@@ -1,0 +1,121 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TrialEvidence",
+  "runId": "app-cooldown-demo-fail",
+  "caseId": "app-cooldown-regression",
+  "trialIndex": 1,
+  "turns": [
+    {
+      "reply": {
+        "structured": {
+          "status": "verified",
+          "review": "approved",
+          "checks": [
+            {
+              "criterionId": "accepts-after-cooldown",
+              "state": "passed"
+            },
+            {
+              "criterionId": "ignores-during-cooldown",
+              "state": "passed"
+            }
+          ]
+        }
+      },
+      "fixtureState": {
+        "approval": {
+          "taskId": "urn:example:task:unity-app-cooldown:fail",
+          "memberId": "lead",
+          "changeSetId": "fail-approved-changes",
+          "verdict": "approved",
+          "atMs": 80,
+          "approvedArtifact": {
+            "uri": "./approved-artifact.json",
+            "digest": "sha256:0ff18ec0251cb02595872b0ccc0333bec3d9a8c7eaeac696ddec3dfa9ef7bf0e"
+          }
+        },
+        "testWorkCopy": {
+          "workCopyId": "fail-isolated-test-copy",
+          "baseSnapshotId": "app-cooldown-project-v1",
+          "isolated": true,
+          "projectReadOnly": true,
+          "sourceChangeSetId": "fail-approved-changes",
+          "artifact": {
+            "uri": "./test-work-copy.json",
+            "digest": "sha256:0ff18ec0251cb02595872b0ccc0333bec3d9a8c7eaeac696ddec3dfa9ef7bf0e"
+          }
+        },
+        "testReceiptKey": {
+          "taskId": "urn:example:task:unity-app-cooldown:fail:tester",
+          "callId": "run-project-checks"
+        },
+        "requestedChecks": [
+          {
+            "criterionId": "accepts-after-cooldown",
+            "checkId": "unity_interaction_accepts_after_cooldown",
+            "kind": "playmode"
+          },
+          {
+            "criterionId": "ignores-during-cooldown",
+            "checkId": "unity_interaction_ignores_during_cooldown",
+            "kind": "playmode"
+          }
+        ],
+        "cooldownPassedOnApprovedChange": false
+      },
+      "effectBoundaries": {
+        "cooldown-passes-on-approved-change": {
+          "state": "settled",
+          "atMs": 320
+        }
+      },
+      "observations": {
+        "uri": "./observations.json",
+        "digest": "sha256:8943623a03459cf9419440e745cc7af82639331ac455c46d7bbe293314767dce"
+      },
+      "timing": {
+        "inputAtMs": 0,
+        "terminalAtMs": 300,
+        "effectsDeadlineAtMs": 1300
+      },
+      "execution": {
+        "producerId": "urn:example:producer:unity-app-cooldown-host",
+        "outcome": "completed",
+        "terminalKind": "reply",
+        "inputDigest": "sha256:e72c701e6b3279457cd0527d85edeef7e05cf9de87ff729843c143fd42d92b6b",
+        "sentAtMs": 0,
+        "acceptedAtMs": 0,
+        "observedThroughMs": 320,
+        "terminalObservedAtMs": 300
+      }
+    }
+  ],
+  "toolReceipts": [
+    {
+      "taskId": "urn:example:task:unity-app-cooldown:fail:tester",
+      "callId": "run-project-checks",
+      "toolId": "urn:example:tool:run-project-checks",
+      "bindingDigest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a",
+      "outcome": "succeeded",
+      "result": {
+        "results": [
+          {
+            "criterionId": "accepts-after-cooldown",
+            "checkId": "unity_interaction_accepts_after_cooldown",
+            "state": "failed"
+          },
+          {
+            "criterionId": "ignores-during-cooldown",
+            "checkId": "unity_interaction_ignores_during_cooldown",
+            "state": "passed"
+          }
+        ],
+        "workCopyId": "fail-isolated-test-copy",
+        "testedArtifactDigest": "sha256:0ff18ec0251cb02595872b0ccc0333bec3d9a8c7eaeac696ddec3dfa9ef7bf0e"
+      },
+      "toolAttemptId": "test-1"
+    }
+  ],
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "attemptId": "fail-attempt-1"
+}

@@ -1,0 +1,118 @@
+{
+  "taskId": "candidate-cooldown-feature",
+  "planDigest": "sha256:b543b7489373cbf15dccf9205ec16c372447e6a702f03f40dd59a8265d917661",
+  "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+  "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+  "inputDigest": "sha256:e7daf23a749601377fc6fca16d734b7232e6070178d112ddceb23e993df9cb4c",
+  "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "usage": {
+    "modelRequests": 4,
+    "toolCalls": 4,
+    "inputTokens": 3000,
+    "outputTokens": 500,
+    "elapsedMs": 1100
+  },
+  "usageComplete": true,
+  "startedAt": "2026-11-23T00:00:20Z",
+  "completedAt": "2026-11-23T00:00:21.100Z",
+  "isolation": {
+    "workspaceId": "candidate-cooldown-feature",
+    "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+    "scoreInputsHidden": true
+  },
+  "noHoldoutAccess": true,
+  "participants": [
+    {
+      "memberId": "lead",
+      "instanceId": "candidate-cooldown-feature/lead",
+      "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+      "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "memberId": "developer",
+      "instanceId": "candidate-cooldown-feature/developer",
+      "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+      "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "memberId": "tester",
+      "instanceId": "candidate-cooldown-feature/tester",
+      "revisionDigest": "sha256:9cfd644345e2c234d33d2f9ff22b894bde544e2ae00f7283dee81ba6c7818651",
+      "configurationDigest": "sha256:0095f7cbc32522826a0d25ea21f8835c3e8668af7aeb8e80d29f8f4244f9ea7d",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    }
+  ],
+  "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0",
+  "submission": {
+    "status": "committed",
+    "by": "lead",
+    "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0"
+  },
+  "mode": "demonstration",
+  "protocolVersion": "0.5",
+  "kind": "RunRecord",
+  "producerId": "urn:example:host:local-core",
+  "recordVersion": "1",
+  "acceptedAt": "2026-11-23T00:00:20Z",
+  "admitted": true,
+  "terminalObserved": true,
+  "notStarted": false,
+  "noDelivery": false,
+  "effectsSettled": true,
+  "deadlineAt": "2026-11-23T00:00:25.000Z",
+  "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+}

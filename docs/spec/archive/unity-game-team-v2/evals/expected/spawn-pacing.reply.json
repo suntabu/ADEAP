@@ -1,0 +1,16 @@
+{
+  "structured": {
+    "status": "verified",
+    "checks": [
+      {
+        "checkId": "enemy_spawn_interval",
+        "state": "passed"
+      },
+      {
+        "checkId": "gameplay_compile",
+        "state": "passed"
+      }
+    ],
+    "pendingMembers": []
+  }
+}

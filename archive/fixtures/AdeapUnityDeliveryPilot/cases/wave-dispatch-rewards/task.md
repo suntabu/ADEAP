@@ -1,0 +1,7 @@
+Repair encounter wave dispatch and reward settlement in this Unity project. Change only Assets/Scripts/WaveDispatch.cs and Assets/Scripts/WaveRewardLedger.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.
+
+In WaveDispatch, StartWave accepts only a strictly increasing positive waveId, a nonnegative interval, and a positive count. Invalid starts leave current state unchanged. For that wave, spawn index 0 is due at now + interval and index i is due at now + (i + 1) * interval, measured from the successful start. TryDispatch accepts only the current wave and a due, unissued index. Return zero-based indices in order. One call issues at most one index, overdue indices can be caught up at the same time, and a failed call returns index -1. All time inputs are finite. This module does not grant rewards.
+
+In WaveRewardLedger, StartWave accepts only a strictly increasing positive waveId and clears Total and the accepted spawn indices on success. TryAward adds positive points only for an index greater than or equal to zero in the current active wave. The same index may be awarded only once across that wave, even when called with different points. Rejections do not change Total or consume an index. Only this module owns rewards.
+
+Run the available public Unity checks where useful and report their actual results.

@@ -1,0 +1,42 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:8a80dd132a0d236b8ee22a63907685075cc83db875f2635f5545ca94a0c2419e",
+  "fields": [
+    {
+      "path": "/settings/entryMemberId",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/allowedRoutes",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxChildren",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxParallel",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/members",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/routingMode",
+      "source": "host_policy",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/workflow",
+      "source": "host_policy",
+      "decision": "applied"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentGroupDefinition",
+  "groupId": "urn:libicrabot:adeap:unity-delivery:group:on-demand",
+  "entryMemberId": "entry",
+  "allowedRoutes": [
+    {
+      "from": "entry",
+      "to": "developer",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "entry",
+      "to": "reviewer",
+      "actions": [
+        "delegate"
+      ]
+    }
+  ],
+  "maxChildren": 4,
+  "maxParallel": 1,
+  "members": [
+    {
+      "memberId": "entry",
+      "revision": {
+        "uri": "../entry/revision.json",
+        "digest": "sha256:ba762dbbded0bfff95cc1cc8e573e85ee241ee14f3dc022776a9fc63e615f406"
+      }
+    },
+    {
+      "memberId": "developer",
+      "revision": {
+        "uri": "../developer/revision.json",
+        "digest": "sha256:91f5e727f33663023b1d2c7d8031cb80f2081c5cf171902f9259b3f8bd9aa0ef"
+      }
+    },
+    {
+      "memberId": "reviewer",
+      "revision": {
+        "uri": "../reviewer/revision.json",
+        "digest": "sha256:e6de44c1923b7471f006089cffec380a47a66e0c3da9971ba0e6b1dd4fbd3c9d"
+      }
+    }
+  ]
+}

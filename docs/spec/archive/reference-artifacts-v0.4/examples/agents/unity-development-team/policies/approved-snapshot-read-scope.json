@@ -1,0 +1,7 @@
+{
+  "policyId": "urn:example:policy:unity-development-team:approved-snapshot-read",
+  "policyVersion": "3",
+  "pathBase": "review-approved-snapshot",
+  "projectAccess": "read_only",
+  "requireCurrentTaskReviewApproval": true
+}

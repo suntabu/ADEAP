@@ -1,0 +1,41 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:example:tool:stage-module-change",
+  "description": "在当前成员授权的目录内暂存项目文件变更。",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "path",
+      "content"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "path",
+      "changeId"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "changeId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

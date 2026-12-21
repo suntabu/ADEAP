@@ -1,0 +1,88 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:developer"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "3"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "Unity 开发",
+        "objective": "按当前任务的目标、共享约定及工作项实现 Unity 项目变更。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "stage-task-changes",
+          "description": "只暂存本次任务授权的文件变更，返回变更回执并处理工作流转入的审查或测试反馈。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:read-project-file",
+        "binding": {
+          "uri": "../../../../bindings/read-project-file.binding.json",
+          "digest": "sha256:6abb6da2f62e106a807b2cb15410c7490c25d632d274e6a5b1ab91461e77391f"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/workspace-read-scope.json",
+          "digest": "sha256:b77899518c7fdbe5251a5726eaffb7320a6e901c00e832ee1d93d764e5a7d072"
+        }
+      },
+      {
+        "toolId": "urn:example:tool:stage-project-change",
+        "binding": {
+          "uri": "../../../../bindings/stage-project-change.binding.json",
+          "digest": "sha256:437d556a6f4c5c76ff92155938c8f0bb6911cf64604ed8a4722b4582510cd049"
+        },
+        "access": "write_capable",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/developer-stage-scope.json",
+          "digest": "sha256:9324e94d65e5a54aea9d4bda1d318474dc59b492c249131859e5b48654038173"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:read-project-file",
+          "urn:example:tool:stage-project-change"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-development-renderer-v3",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 4
+  }
+}

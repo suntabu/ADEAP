@@ -1,0 +1,20 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvaluatorProfile",
+  "scoringVersion": "pointer-equals-v2",
+  "adapterId": "urn:example:adapter:unity-app-cooldown-fixture",
+  "adapterVersion": "3",
+  "settings": {
+    "fixtureState": {
+      "approval": "从当前组运行的根任务记录读取组长最终审核的变更集、判定及时间。",
+      "testWorkCopy": "从宿主与测试工具的原始记录核对隔离副本 ID、实际测试产物摘要、基准快照及获批产物。",
+      "testReceiptKey": "按 Tester 子任务及调用 ID 关联工具事件和回执，核对冻结的 toolId 和 bindingDigest。",
+      "requestedChecks": "从宿主的测试调用记录投影请求的检查 ID、验收项 ID 和类型。",
+      "cooldownPassedOnApprovedChange": "使用受信审核、隔离副本、调用及回执记录核对。最终测试必须在批准后运行，副本源与获批变更集一致，冻结检查计划中的每项有且只有一个通过结果。效果收敛或隔离且证据完整时发布布尔值。观测不完整时省略该值。"
+    }
+  },
+  "evidenceProfile": {
+    "uri": "./evidence-profile.json",
+    "digest": "sha256:c6aac091bbec614046cb53527eeb166774bbd953c3f77f67c4462e46009b8357"
+  }
+}

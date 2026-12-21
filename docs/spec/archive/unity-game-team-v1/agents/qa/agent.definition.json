@@ -1,0 +1,46 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:qa",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "验收测试",
+      "objective": "对合并后的工作副本核对任务指定的 Unity 验收项。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "verify-feature",
+        "description": "在隔离工作副本执行指定的检查并返回逐项结果。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:run-editmode-checks",
+      "contract": {
+        "uri": "../../contracts/run-editmode-checks.tool.json",
+        "digest": "sha256:4327ab8ed3138db31145308729525194f2c63538b2b7872ea7e93c972466c0eb"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:run-editmode-checks"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 3
+}

@@ -1,0 +1,5 @@
+{
+  "pointer": "/observation/status",
+  "op": "equals",
+  "expected": "approved"
+}

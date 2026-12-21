@@ -1,0 +1,59 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalReport",
+  "runId": "app-cooldown-demo-insufficient",
+  "subject": {
+    "target": {
+      "kind": "group",
+      "id": "urn:example:group:unity-game-team"
+    },
+    "skillId": "unity-development-delivery",
+    "revisionDigest": "sha256:c1f68e475c858dcb5caddbb372e0c7c2470d54481add96be3f9f923e0dcec837"
+  },
+  "revision": {
+    "uri": "../../../revisions/v3/revision.json",
+    "digest": "sha256:c1f68e475c858dcb5caddbb372e0c7c2470d54481add96be3f9f923e0dcec837"
+  },
+  "suite": {
+    "uri": "../cooldown.suite.json",
+    "digest": "sha256:b772e9602d785cbc6aba7291b59778ff21fd2e8695390e176b9763a299624a02"
+  },
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "evaluatorProfile": {
+    "uri": "../evaluator.json",
+    "digest": "sha256:7ca5a6a80ad431c958c86e95c0feed4bd91b8a771a8a462489dea30b5a3be753"
+  },
+  "environment": {
+    "uri": "../environment.json",
+    "digest": "sha256:5bb17097558ae84317eeffefd09aad6009279c4a1ce0ad9bd6c77a3a6c8d88b6"
+  },
+  "binding": "unverified",
+  "startedAt": "2026-11-11T01:00:20Z",
+  "completedAt": "2026-11-11T01:00:21Z",
+  "limitations": [
+    "手写合成示例。模型、Unity 和评测运行均未执行。",
+    "轨迹仅节选最终测试链，用于核对回执关联。",
+    "测试执行已收敛，副本的源变更集记录缺失。"
+  ],
+  "trialBatches": [
+    {
+      "firstTrial": 1,
+      "lastTrial": 1,
+      "batch": {
+        "uri": "./trial.batch.json",
+        "digest": "sha256:60d72150ef5d264c92f35736eaf69cf91af19b84fa19fd1df5d17ca7ca1cd258"
+      }
+    }
+  ],
+  "counts": {
+    "planned": 1,
+    "pass": 0,
+    "fail": 0,
+    "inconclusive": 1,
+    "notRun": 0
+  },
+  "executionManifest": {
+    "uri": "./execution-manifest.json",
+    "digest": "sha256:b03d088684205b5981361b42dcdcdd46381dffdecf2bea3d17b937bc39082270"
+  }
+}

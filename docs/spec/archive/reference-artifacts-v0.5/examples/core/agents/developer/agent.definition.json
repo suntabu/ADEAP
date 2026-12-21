@@ -1,0 +1,100 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:developer",
+  "name": "开发人员",
+  "agentType": "general",
+  "capability": {
+    "capabilityId": "urn:example:capability:unity-development",
+    "description": "完成Unity项目中的代码变更，并交付可检查的产物。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "requirement",
+        "acceptanceCriteria"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "main",
+      "description": "实现已分配的代码变更"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "development"
+    ],
+    "maxInputTokens": 10000
+  },
+  "tools": [
+    {
+      "toolId": "urn:example:tool:edit-project",
+      "description": "在获准文件范围内编辑项目。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      },
+      "access": "write"
+    }
+  ],
+  "maxModelRounds": 6,
+  "parameters": {}
+}

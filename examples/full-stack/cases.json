@@ -1,0 +1,86 @@
+{
+  "rendererId": "urn:full-stack:standard",
+  "model": {
+    "provider": "loopback",
+    "endpoint": "http://127.0.0.1:18742/v1/chat/completions",
+    "modelId": "urn:full-stack:chat",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "version": "Q4_K_M"
+  },
+  "budget": {
+    "modelRequests": 16,
+    "toolCalls": 8,
+    "inputTokens": 180000,
+    "outputTokens": 15000,
+    "elapsedMs": 900000
+  },
+  "cases": [
+    {
+      "id": "WEB-42",
+      "input": {
+        "featureId": "WEB-42",
+        "brief": "为现有预约系统添加取消预约功能。使用 React、ASP.NET Core 和 PostgreSQL。仅本人可在开始前 24 小时取消，重复取消不得重复释放名额。给出可评审的代码片段、测试和上线方案。"
+      },
+      "initial": {},
+      "artifacts": [
+        "product.json",
+        "backend.json",
+        "frontend.json",
+        "qa.json",
+        "release.json"
+      ],
+      "checks": {
+        "association": {
+          "observer": "full-stack-links",
+          "equals": {
+            "pointer": "/observation/linked",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/artifacts/product.json/featureId",
+          "op": "equals",
+          "expected": "WEB-42"
+        },
+        {
+          "pointer": "/artifacts/backend.json/featureId",
+          "op": "equals",
+          "expected": "WEB-42"
+        },
+        {
+          "pointer": "/artifacts/frontend.json/featureId",
+          "op": "equals",
+          "expected": "WEB-42"
+        },
+        {
+          "pointer": "/artifacts/qa.json/featureId",
+          "op": "equals",
+          "expected": "WEB-42"
+        },
+        {
+          "pointer": "/artifacts/release.json/featureId",
+          "op": "equals",
+          "expected": "WEB-42"
+        }
+      ],
+      "dependsOn": {
+        "backend": [
+          "product"
+        ],
+        "frontend": [
+          "product"
+        ],
+        "qa": [
+          "backend",
+          "frontend"
+        ],
+        "release": [
+          "qa"
+        ]
+      }
+    }
+  ]
+}

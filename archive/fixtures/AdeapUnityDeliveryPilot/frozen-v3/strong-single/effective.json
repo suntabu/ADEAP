@@ -1,0 +1,92 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:libicrabot:adeap:unity-delivery:agent:strong-single"
+  },
+  "runtime": {
+    "id": "urn:libicrabot:adeap:unity-delivery:runtime:pilot",
+    "version": "3"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:libicrabot:adeap:unity-delivery:type:general",
+      "version": "3"
+    },
+    "behavior": {
+      "role": {
+        "name": "strong-single",
+        "objective": "Deliver the authorized Unity change and report evidence faithfully."
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "deliver-unity-change",
+          "description": "Own planning, implementation, tests and rework. Use the supplied dependency interfaces. Implement the authorized file and run public Unity checks. A tool success flag records successful execution of the check, not whether the code passed. If public compilation fails, use its current file, code and message to fix the editable source, then check the new source if budget permits. Report the actual check status. Repair known compilation errors before submitting. You choose how to use tools and the shared task budget."
+        }
+      ],
+      "promptNotes": "Own planning, implementation, tests and rework. Use the supplied dependency interfaces. Implement the authorized file and run public Unity checks. A tool success flag records successful execution of the check, not whether the code passed. If public compilation fails, use its current file, code and message to fix the editable source, then check the new source if budget permits. Report the actual check status. Repair known compilation errors before submitting. You choose how to use tools and the shared task budget.",
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:libicrabot:adeap:unity-delivery:model:qwen3-4b-instruct-2507",
+      "version": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "binding": "pinned",
+      "parameters": {
+        "modelName": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+        "binding": {
+          "uri": "../tools/read_source.binding.json",
+          "digest": "sha256:701b0625df1e4d5eb45bb39d829118e0a962cb629262820abf80db40b532133f"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+        "binding": {
+          "uri": "../tools/write_source.binding.json",
+          "digest": "sha256:f5ee3f8ab2c5d9cd2cb415a8bf3a44e9043592f495285c89b96bf34388304397"
+        },
+        "access": "write_capable",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks",
+        "binding": {
+          "uri": "../tools/run_public_checks.binding.json",
+          "digest": "sha256:07c0b53d41f689bdcf153a3b37e0de7507fc3e791d6a5d868c1f53786cec3b5f"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+          "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+          "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 16384,
+      "rendererVersion": "unity-delivery-v3",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 16
+  }
+}

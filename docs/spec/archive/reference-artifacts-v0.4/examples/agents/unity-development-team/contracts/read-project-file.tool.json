@@ -1,0 +1,36 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:example:tool:read-project-file",
+  "description": "读取 Unity 工作区中已授权的项目文件。",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "path",
+      "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  }
+}

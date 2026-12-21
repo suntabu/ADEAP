@@ -1,0 +1,41 @@
+{
+  "authorityMode": "workflow",
+  "selectedMembers": [
+    "assets",
+    "gameplay",
+    "scene"
+  ],
+  "dependenciesByMember": {
+    "assets": [],
+    "gameplay": [],
+    "scene": [
+      "assets",
+      "gameplay"
+    ]
+  },
+  "delegatedMembers": [
+    "assets",
+    "gameplay"
+  ],
+  "initialDispatchedBeforeFirstImplementationCompletion": [
+    "assets",
+    "gameplay"
+  ],
+  "memberOutcomes": {
+    "assets": "failed",
+    "gameplay": "succeeded"
+  },
+  "stagedPathsByMember": {
+    "assets": [],
+    "gameplay": [
+      "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+    ]
+  },
+  "sceneStart": null,
+  "qaStarted": false,
+  "qaStartedAfterAllImplementationSucceeded": false,
+  "qaWorkCopy": null,
+  "qaRequestedChecks": [],
+  "qaTrustedResults": [],
+  "writeScopeRespected": true
+}

@@ -1,0 +1,22 @@
+{
+  "classification": "synthetic",
+  "memoryRecords": [],
+  "authorizations": [
+    {
+      "uri": "standing-authorization.json",
+      "digest": "sha256:903ea1cc9d1f656d8e34e71441ca68c1c6cdce162266c5737a9c600d72606541"
+    }
+  ],
+  "activeRequests": [],
+  "priorOccurrences": [],
+  "workerWorkspace": {
+    "uri": "../../evaluation/initial-state.json",
+    "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+  },
+  "sources": [
+    {
+      "id": "host/schedule",
+      "availability": "available"
+    }
+  ]
+}

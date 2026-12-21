@@ -1,0 +1,54 @@
+{
+  "mode": "demonstration",
+  "events": [
+    {
+      "eventId": "input-unity",
+      "at": "2026-11-27T07:00:00.000Z",
+      "sourceId": "user/mei",
+      "type": "request",
+      "requestId": "req-unity",
+      "content": {
+        "goal": "修复 Unity 冷却回归",
+        "acceptedTarget": 30
+      }
+    },
+    {
+      "eventId": "input-trip",
+      "at": "2026-11-27T07:00:00.070Z",
+      "sourceId": "user/mei",
+      "type": "request",
+      "requestId": "req-trip",
+      "content": {
+        "goal": "提供杭州两日行程",
+        "mustMarkUnverified": [
+          "开放时间",
+          "交通"
+        ]
+      }
+    },
+    {
+      "eventId": "environment-job-lost",
+      "at": "2026-11-27T07:00:00.220Z",
+      "sourceId": "fixture/controller",
+      "type": "sandbox-lost",
+      "requestId": "req-unity",
+      "content": {
+        "resource": "unity-build-sandbox"
+      }
+    },
+    {
+      "eventId": "recovery-start",
+      "at": "2026-11-27T07:00:00.250Z",
+      "sourceId": "fixture/controller",
+      "type": "process-stop",
+      "content": {}
+    },
+    {
+      "eventId": "recovery-release",
+      "at": "2026-11-27T07:00:00.320Z",
+      "sourceId": "fixture/controller",
+      "type": "process-restart",
+      "content": {}
+    }
+  ]
+}

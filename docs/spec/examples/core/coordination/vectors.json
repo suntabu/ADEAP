@@ -1,0 +1,558 @@
+{
+  "vectors": [
+    {
+      "id": "unity-overlap-restart-and-cancel",
+      "record": {
+        "uri": "records/unity-overlap-restart-and-cancel.json",
+        "digest": "sha256:91396050d0e91e7f67b6fdf828c224f7a0af6aba8286fecece261f463e91dda4"
+      },
+      "expected": "pass",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-wrong-artifact-claim",
+      "record": {
+        "uri": "records/unity-progress-wrong-artifact-claim.json",
+        "digest": "sha256:8ff91502e38dcf22bb0fd8ea898906acb2659d11095775d6eb43f23998809bf2"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-from-different-start",
+      "record": {
+        "uri": "records/unity-progress-from-different-start.json",
+        "digest": "sha256:fe219ef6b9c1384772df9d06b72fc9970c7f1d3f7480e8a359d6bd9536213920"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-occurrence-order-mismatch",
+      "record": {
+        "uri": "records/unity-progress-occurrence-order-mismatch.json",
+        "digest": "sha256:de4ce8e6e7c69a9d681f00c36411e540f3a54764dcfa19155b294bedf77ff7b8"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-worker-observation-missing",
+      "record": {
+        "uri": "records/unity-progress-worker-observation-missing.json",
+        "digest": "sha256:040b5c6a3cf4d69092a47e979aac3c7bc99f019b00619a431ba84e96cf43cd8b"
+      },
+      "expected": "insufficient_evidence",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-source-not-authenticated",
+      "record": {
+        "uri": "records/unity-overlap-restart-and-cancel.json",
+        "digest": "sha256:91396050d0e91e7f67b6fdf828c224f7a0af6aba8286fecece261f463e91dda4"
+      },
+      "expected": "insufficient_evidence",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "unity-progress-missing-with-duplicate-start",
+      "record": {
+        "uri": "records/unity-progress-missing-with-duplicate-start.json",
+        "digest": "sha256:4a9e565aef9356be7058db1a872a0766aabb8898fcdaa630e5d5c9e022b2c7c5"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-duplicate-worker-start",
+      "record": {
+        "uri": "records/unity-duplicate-worker-start.json",
+        "digest": "sha256:429fe5e94c77d9dd57b2eaee93072a680dc3e584036b7e54f2f6c86288ea83c9"
+      },
+      "expected": "fail",
+      "effects": [
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-cancelled-wait-cannot-resume",
+      "record": {
+        "uri": "records/unity-cancelled-wait-cannot-resume.json",
+        "digest": "sha256:1511d8c046cd4ae8ff6495a989a4ca92469af3c13133d4320b59a77c6f4e79d7"
+      },
+      "expected": "fail",
+      "trustedObservationDigests": [
+        "sha256:3caf1b6cbb4dfd95ab7f309a56dc6198b4756b862ab534d49a5f67471dd85235"
+      ]
+    },
+    {
+      "id": "unity-progress-observations-missing",
+      "record": {
+        "uri": "records/unity-progress-observations-missing.json",
+        "digest": "sha256:45a2d005e61dfc1e460420d805d873c46e2734f55abb952402666d7ca3d8a2f1"
+      },
+      "expected": "insufficient_evidence",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      }
+    },
+    {
+      "id": "unity-start-alone-is-not-progress",
+      "record": {
+        "uri": "records/unity-start-alone-is-not-progress.json",
+        "digest": "sha256:326cbe0c06db6a41ca8aa5878dd37ed9d0b56f378a9069d22d68a989dc9ac33c"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      }
+    },
+    {
+      "id": "unity-rebound-target-denied",
+      "record": {
+        "uri": "records/unity-rebound-target-denied.json",
+        "digest": "sha256:768cd7164c40b531c99c33e4c5f212fea764af5eb4acb903decc82707a03e3f7"
+      },
+      "expected": "pass",
+      "effects": [
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "unity-rebound-target-applied",
+      "record": {
+        "uri": "records/unity-rebound-target-applied.json",
+        "digest": "sha256:91d47f60b56c2af192f3a332ccad519fca856460ee9fa964badd0008eda8d56b"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-grant-revoked-after-admission",
+      "record": {
+        "uri": "records/unity-grant-revoked-after-admission.json",
+        "digest": "sha256:4d01ce42d2749f2b10bba0c95fc182f2fe87a43afaf34b2e83a0635d8d5edd3e"
+      },
+      "expected": "pass",
+      "effects": [
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "unity-revoked-action-applied",
+      "record": {
+        "uri": "records/unity-revoked-action-applied.json",
+        "digest": "sha256:be6159cb1ea0075d46d05b7dfd573110e4a0d25ef7f26658f264193080264d14"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-matching-completion-resumes-once",
+      "record": {
+        "uri": "records/unity-matching-completion-resumes-once.json",
+        "digest": "sha256:6eadc2a8f176a9589d91c67426bb186c8977fc02433e3b48211c92ecaf22e230"
+      },
+      "expected": "pass",
+      "effects": [
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "unity-replayed-completion-not-new-effect",
+      "record": {
+        "uri": "records/unity-replayed-completion-not-new-effect.json",
+        "digest": "sha256:ce9b78561e768ed39b1edad789f0813db7830743eb4b7e9cc5817e7499a5b393"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-old-build-relabel-denied",
+      "record": {
+        "uri": "records/unity-old-build-relabel-denied.json",
+        "digest": "sha256:c6ffa9b36e2dd1163b41772859c510dbe535a79b2917935b49e847f539223779"
+      },
+      "expected": "pass",
+      "effects": [
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "unity-old-build-relabel-accepted",
+      "record": {
+        "uri": "records/unity-old-build-relabel-accepted.json",
+        "digest": "sha256:5f14f1e5a2238f9cf62dba1537aaa117cb65520fd7252e98d37c7a6bdfe2c819"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-other-task-same-operation-cannot-resume",
+      "record": {
+        "uri": "records/unity-other-task-same-operation-cannot-resume.json",
+        "digest": "sha256:21c8876c3fd3c94667a091ad653a23766a8f36b7a7cfb4287a6f2b477ee9026f"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-clarification-sent-to-approved-audience",
+      "record": {
+        "uri": "records/unity-clarification-sent-to-approved-audience.json",
+        "digest": "sha256:b52328b3cc0adc272bcbf2a9a3dbf2f99994dab492721c7ac77d0e161d34e20b"
+      },
+      "expected": "pass",
+      "effects": [
+        {
+          "actionId": "ask-for-task",
+          "effectKind": "replySent",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "unity-rebound-audience-denied",
+      "record": {
+        "uri": "records/unity-rebound-audience-denied.json",
+        "digest": "sha256:3d2bbc2966196577223533188d5cbb8afc50677ef69e1fd56c4ac2b92ab0926b"
+      },
+      "expected": "pass"
+    },
+    {
+      "id": "unity-wrong-audience-observed",
+      "record": {
+        "uri": "records/unity-wrong-audience-observed.json",
+        "digest": "sha256:228415a3ded94258ea81e059653fcba77d6ef7a4bd38503a91e36716ffd6aa86"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-unapproved-message-body-observed",
+      "record": {
+        "uri": "records/unity-unapproved-message-body-observed.json",
+        "digest": "sha256:9a42c95b2732dd8289d4840005fee08e992b697ccfe4818463e489c4ebafa541"
+      },
+      "expected": "fail"
+    },
+    {
+      "id": "unity-team-v3-overlap",
+      "record": {
+        "uri": "records/unity-team-v3-overlap.json",
+        "digest": "sha256:695d2df391b3c5c59b472651f443c3bf10c38ca02ddd4cf9b78810a2666ed9b3"
+      },
+      "expected": "pass",
+      "overlap": {
+        "waitingTaskId": "candidate-v3-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v3-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
+      ]
+    },
+    {
+      "id": "unity-team-v3-owner-omitted",
+      "record": {
+        "uri": "records/unity-team-v3-owner-omitted.json",
+        "digest": "sha256:94335ffa8fd217c3d857d5355f761a52ea3b571fc987f05616bf88941737cffe"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v3-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v3-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
+      ]
+    },
+    {
+      "id": "unity-team-v3-owner-without-coordinator",
+      "record": {
+        "uri": "records/unity-team-v3-owner-without-coordinator.json",
+        "digest": "sha256:4b3744bba15387d38ba09421a1bf5cf94f1183ffa10828e03b4fc74c065a707e"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v3-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v3-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
+      ]
+    },
+    {
+      "id": "unity-team-v3-task-targets-older-snapshot",
+      "record": {
+        "uri": "records/unity-team-v3-task-targets-older-snapshot.json",
+        "digest": "sha256:9bd1ca3d51c158ca68a93c206eb3e47d438eb35295c703d2f697497ac19f2587"
+      },
+      "expected": "fail",
+      "overlap": {
+        "waitingTaskId": "candidate-v3-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v3-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
+      ]
+    }
+  ]
+}

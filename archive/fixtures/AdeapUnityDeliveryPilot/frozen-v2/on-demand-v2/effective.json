@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "group",
+    "id": "urn:libicrabot:adeap:unity-delivery:group:on-demand"
+  },
+  "runtime": {
+    "id": "urn:libicrabot:adeap:unity-delivery:runtime:pilot",
+    "version": "2"
+  },
+  "settings": {
+    "entryMemberId": "entry",
+    "allowedRoutes": [
+      {
+        "from": "entry",
+        "to": "developer",
+        "actions": [
+          "delegate"
+        ]
+      },
+      {
+        "from": "entry",
+        "to": "reviewer",
+        "actions": [
+          "delegate"
+        ]
+      }
+    ],
+    "maxChildren": 4,
+    "maxParallel": 1,
+    "members": [
+      {
+        "memberId": "entry",
+        "agentId": "urn:libicrabot:adeap:unity-delivery:agent:entry",
+        "revisionDigest": "sha256:3cfa377920e141de3f21668f92884fe5215ad8387570a2c999be3a5d4d42444e"
+      },
+      {
+        "memberId": "developer",
+        "agentId": "urn:libicrabot:adeap:unity-delivery:agent:developer",
+        "revisionDigest": "sha256:cef88ab3e9713b334cabce0682f1db07fa9ce0acecdc1b5d2f86416d2bfc950f"
+      },
+      {
+        "memberId": "reviewer",
+        "agentId": "urn:libicrabot:adeap:unity-delivery:agent:reviewer",
+        "revisionDigest": "sha256:4dbdabfc544d297a2bde5a599e60a06860133986fe3935d9915b24ca25460a23"
+      }
+    ],
+    "routingMode": "workflow",
+    "workflow": {
+      "uri": "workflow.json",
+      "digest": "sha256:84cfdc7e924d2e1923d2427ab36ab6920ed5881e98ecc53a9ea1c3b5f1a221e3"
+    }
+  }
+}

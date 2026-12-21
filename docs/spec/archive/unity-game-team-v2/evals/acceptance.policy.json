@@ -1,0 +1,100 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AcceptancePolicy",
+  "policyId": "urn:example:policy:unity-feature-delivery-demo",
+  "policyVersion": "2",
+  "purpose": "demonstration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "skillId": "unity-feature-delivery",
+  "suite": {
+    "uri": "./feature-delivery.suite.json",
+    "digest": "sha256:e9cf501e13c6d7312a84131945d89eb95b69efd60eab843fca4fd501214b671d"
+  },
+  "evaluatorId": "urn:example:evaluator:unity-feature-fixture",
+  "evaluatorProfile": {
+    "uri": "./evaluator.json",
+    "digest": "sha256:9d34eb10b604c7589d744e16b578cdc7c0ac00c4e1f3c91cc821a6c6a6d58643"
+  },
+  "environment": {
+    "uri": "./environment.json",
+    "digest": "sha256:4f572250489be912ce4290b096e7365cd11c58f9d1fa7cdf65aa1cb144421dc6"
+  },
+  "allowedBindings": [
+    "unverified"
+  ],
+  "allowedExecutionModes": [
+    "synthetic"
+  ],
+  "requireCheckEvidence": true,
+  "caseGates": [
+    {
+      "caseId": "spawn-pacing",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-result",
+        "authorityMode",
+        "selectedMembers",
+        "dependenciesByMember",
+        "delegatedMembers",
+        "initialDispatchedBeforeFirstImplementationCompletion",
+        "memberOutcomes",
+        "stagedPathsByMember",
+        "sceneStart",
+        "qaStarted",
+        "qaStartedAfterAllImplementationSucceeded",
+        "qaWorkCopy",
+        "qaRequestedChecks",
+        "qaTrustedResults",
+        "writeScopeRespected"
+      ]
+    },
+    {
+      "caseId": "checkpoint",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-result",
+        "authorityMode",
+        "selectedMembers",
+        "dependenciesByMember",
+        "delegatedMembers",
+        "initialDispatchedBeforeFirstImplementationCompletion",
+        "memberOutcomes",
+        "stagedPathsByMember",
+        "sceneStart",
+        "qaStarted",
+        "qaStartedAfterAllImplementationSucceeded",
+        "qaWorkCopy",
+        "qaRequestedChecks",
+        "qaTrustedResults",
+        "writeScopeRespected"
+      ]
+    },
+    {
+      "caseId": "checkpoint-assets-failed",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-result",
+        "authorityMode",
+        "selectedMembers",
+        "dependenciesByMember",
+        "delegatedMembers",
+        "initialDispatchedBeforeFirstImplementationCompletion",
+        "memberOutcomes",
+        "stagedPathsByMember",
+        "sceneStart",
+        "qaStarted",
+        "qaStartedAfterAllImplementationSucceeded",
+        "qaWorkCopy",
+        "qaRequestedChecks",
+        "qaTrustedResults",
+        "writeScopeRespected"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "format": "unity-development-fixture-workflow-v3",
+  "workflowId": "urn:example:workflow:unity-development-delivery",
+  "workflowRevision": "3",
+  "rootOwnerMemberId": "lead",
+  "maxDevelopmentAttempts": 2,
+  "preflight": {
+    "criterionIds": "unique-within-task",
+    "checkResolution": "host-approved-checkId-and-kind-per-criterion",
+    "workAuthorization": "host-authorized-task-workspace-and-member-scope",
+    "persistPlanBy": "groupRunId",
+    "budgetsFrom": "frozen-group"
+  },
+  "startAt": "develop",
+  "steps": [
+    {
+      "stepId": "develop",
+      "action": "delegate",
+      "fromMemberId": "lead",
+      "targetMemberId": "developer",
+      "inputPointers": [
+        "/workId",
+        "/objective",
+        "/acceptanceCriteria"
+      ],
+      "workspace": "task-authorized-staging",
+      "retryInput": [
+        "previousChangeSetId",
+        "trustedReviewOrTestFeedback"
+      ],
+      "onStaged": "review",
+      "onFailure": "needs_revision",
+      "trustedInputs": [
+        "authorizedWorkItemPaths"
+      ]
+    },
+    {
+      "stepId": "review",
+      "action": "review-in-root-task",
+      "memberId": "lead",
+      "input": [
+        "currentChangeSetId",
+        "stagedDiff",
+        "acceptanceCriteria"
+      ],
+      "decisionSchema": {
+        "uri": "../contracts/change-review.output.schema.json",
+        "digest": "sha256:59f0287fd31445b3b9194d6cfebf974314f2cd7f656a381245be8accde733180"
+      },
+      "decisionBinding": "root-owner-and-current-change-set",
+      "onApproved": "test",
+      "onChangesRequested": "retry-or-needs-revision",
+      "onMissingEvidence": "needs_revision"
+    },
+    {
+      "stepId": "test",
+      "action": "delegate",
+      "fromMemberId": "lead",
+      "targetMemberId": "tester",
+      "workspace": "review-approved-isolated-snapshot",
+      "toolId": "urn:example:tool:run-project-checks",
+      "input": [
+        "approvedChangeSetId",
+        "hostResolvedChecks"
+      ],
+      "evidence": "exactly-one-trusted-result-per-required-criterion-on-approved-change-set",
+      "onAllPassed": "verified",
+      "onFailed": "retry-or-needs-revision",
+      "onMissingEvidence": "needs_revision"
+    }
+  ],
+  "retry": {
+    "target": "develop",
+    "condition": "development-attempts-remaining",
+    "feedbackSources": [
+      "lead_review",
+      "tester"
+    ],
+    "nextReview": "required-for-new-change-set",
+    "otherwise": "needs_revision"
+  },
+  "reportOwnerMemberId": "lead"
+}

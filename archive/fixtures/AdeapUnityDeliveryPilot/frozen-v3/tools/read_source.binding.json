@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+  "contract": {
+    "uri": "read_source.tool.json",
+    "digest": "sha256:779187a5429ad5f0be7808e63189bed55883df5d28f9fb2993b23dbc5fbab749"
+  },
+  "modelName": "read_source",
+  "invocation": {
+    "adapterId": "urn:libicrabot:adeap:unity-delivery:adapter",
+    "adapterVersion": "3",
+    "sourceId": "urn:libicrabot:adeap:unity-delivery:fixture-tools",
+    "sourceVersion": "3",
+    "scopeId": "urn:libicrabot:adeap:unity-delivery:task-worktree",
+    "nativeName": "read_source"
+  }
+}

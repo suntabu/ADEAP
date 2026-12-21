@@ -1,0 +1,70 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:qa"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "1"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "验收测试",
+        "objective": "对合并后的工作副本核对任务指定的 Unity 验收项。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "verify-feature",
+          "description": "在隔离工作副本执行指定的检查并返回逐项结果。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:run-editmode-checks",
+        "binding": {
+          "uri": "../../../../bindings/run-editmode-checks.binding.json",
+          "digest": "sha256:09388dc0a064011f27bfa6ec8c5464c7891129ce9592e6eb322d8538e5b68aa3"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:run-editmode-checks"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-feature-renderer-v1",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 3
+  }
+}

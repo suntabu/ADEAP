@@ -1,0 +1,24 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "SkillContract",
+  "capabilityId": "urn:example:capability:unity-feature-delivery:v2",
+  "description": "按任务选择 Unity 开发成员、合并授权范围内的变更并执行项目验收。",
+  "bounds": {
+    "conditions": [
+      "为每个选中槽位提供交付物、写入路径及必要的依赖。",
+      "宿主提供冻结的成员、工作流和验收检查目录，以及隔离工作副本。"
+    ],
+    "excludedActions": [
+      "发布构建。",
+      "写入成员授权范围或本次任务路径之外的文件。"
+    ]
+  },
+  "inputSchema": {
+    "uri": "./feature-delivery.input.schema.json",
+    "digest": "sha256:e9e4495c3d0b4b13785dd0cd2f3e2accc9e028e8fafff7a5fbaffa40a86b6236"
+  },
+  "outputSchema": {
+    "uri": "./feature-delivery.output.schema.json",
+    "digest": "sha256:330c03f4f725a85617333d7128d09d26721a97f74fdac41ccd724cb43615774e"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalDecision",
+  "policy": {
+    "uri": "../acceptance.policy.json",
+    "digest": "sha256:a74b14ec5ac3db642da027ef0b808202e10a238cd5133ff50421ecdea336b997"
+  },
+  "report": {
+    "uri": "./report.json",
+    "digest": "sha256:ec15cc1feecbce764b42ad805d8d55149e960477552eacc2b5de5a6a0f5bae74"
+  },
+  "expectedRevisionDigest": "sha256:c1f68e475c858dcb5caddbb372e0c7c2470d54481add96be3f9f923e0dcec837",
+  "decidedAt": "2026-11-11T01:00:22Z",
+  "decision": "insufficient_evidence",
+  "reason": "required_evidence_missing",
+  "expectedExecutionManifestDigest": "sha256:b03d088684205b5981361b42dcdcdd46381dffdecf2bea3d17b937bc39082270"
+}

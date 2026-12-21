@@ -1,0 +1,9 @@
+{
+  "checkerId": "urn:example:checker:system-cooldown",
+  "version": "1",
+  "expected": {
+    "secondExpiry": 30,
+    "committed": true,
+    "audienceId": "mei"
+  }
+}

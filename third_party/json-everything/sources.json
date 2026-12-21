@@ -1,0 +1,17 @@
+{
+  "JsonSchema": {
+    "version": "9.4.1",
+    "commit": "de5ef333009b20db9a7437b9e6433dfa9bb88d44",
+    "archiveSha256": "53125164a2cbadd0dbe0f6733825e0628ad87bf88743b20ccbb6860bfcdf372d"
+  },
+  "Json.More": {
+    "version": "3.0.1",
+    "commit": "8b8ab34027de5ad9f4ed50808b8e4889ca69cf4d",
+    "archiveSha256": "fff55e2e91b8c6ae91a5f1ee307c3a1c11a1115d6348048a4b0d03912fb362f0"
+  },
+  "JsonPointer": {
+    "version": "7.0.3",
+    "commit": "ff430467e33e54d56537954fae73dbdda2c95246",
+    "archiveSha256": "5bb9575a0075b2beeb38c207f03f2e18eeb9e1e5120ae2676dc79a2fa508841a"
+  }
+}

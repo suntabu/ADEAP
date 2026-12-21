@@ -1,0 +1,10 @@
+{
+  "policyId": "urn:example:policy:unity-development-team:developer-stage",
+  "policyVersion": "3",
+  "pathBase": "project-root",
+  "allowedPrefixes": [
+    "Assets/"
+  ],
+  "restrictToRequestedWorkItemPaths": true,
+  "effect": "stage_only"
+}

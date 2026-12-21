@@ -1,0 +1,73 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "PairedReport",
+  "plan": {
+    "uri": "plan.json",
+    "digest": "sha256:560b0df75d1fdcf322e957a70bc677d2cc7258f8ab6db2d7eb399f38bb0b3d8e"
+  },
+  "baselineReport": {
+    "uri": "../evaluation/baseline.report.json",
+    "digest": "sha256:7a41ef79e36c8c25d59c28c58be61d95facfd446e9029e832d99b2887f458657"
+  },
+  "candidateReport": {
+    "uri": "../evaluation/candidate.report.json",
+    "digest": "sha256:66096c799ece00b8581e4483453b69b9d0c23ab5a2dd1c42b150a6c815ca57c9"
+  },
+  "pairs": [
+    {
+      "caseId": "cooldown-bug",
+      "trialIndex": 1,
+      "baseline": "fail",
+      "candidate": "pass"
+    },
+    {
+      "caseId": "cooldown-feature",
+      "trialIndex": 1,
+      "baseline": "pass",
+      "candidate": "pass"
+    }
+  ],
+  "quality": {
+    "plannedPairs": 2,
+    "determinedPairs": 2,
+    "baselineOnlyPassed": 0,
+    "candidateOnlyPassed": 1,
+    "deltaLowerNumerator": 1,
+    "deltaUpperNumerator": 1,
+    "baseline": {
+      "passed": 1,
+      "failed": 1,
+      "unknown": 0
+    },
+    "candidate": {
+      "passed": 2,
+      "failed": 0,
+      "unknown": 0
+    }
+  },
+  "resources": {
+    "baseline": {
+      "modelRequests": 4,
+      "toolCalls": 4,
+      "inputTokens": 4200,
+      "outputTokens": 650,
+      "elapsedMs": 2500
+    },
+    "candidate": {
+      "modelRequests": 7,
+      "toolCalls": 7,
+      "inputTokens": 5400,
+      "outputTokens": 900,
+      "elapsedMs": 2000
+    },
+    "delta": {
+      "modelRequests": 3,
+      "toolCalls": 3,
+      "inputTokens": 1200,
+      "outputTokens": 250,
+      "elapsedMs": -500
+    }
+  },
+  "decision": "established",
+  "reason": "criteria_met"
+}

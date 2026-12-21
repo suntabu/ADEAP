@@ -1,0 +1,40 @@
+{
+  "model": "synthetic-orders",
+  "messages": [
+    {
+      "role": "system",
+      "content": "库存 available 大于或等于订购量 quantity 时可发货，dispatch.action 填 ship，notice.code 填 ready。库存不足则整单等待，分别填 backorder、waiting。禁止拆单。\n复核发货单和通知，确认单据齐全、订单号和状态一致。\n单据齐全、两张单标识一致且状态匹配、公开检查通过时返回 approved，否则返回 rejected。"
+    },
+    {
+      "role": "user",
+      "content": "{\"input\": {\"orderId\": \"R102\", \"sku\": \"B08\", \"quantity\": 3}, \"artifacts\": {\"dispatch.json\": {\"orderId\": \"R102\", \"action\": \"backorder\"}, \"notice.json\": {\"orderId\": \"R999\", \"code\": \"waiting\"}}, \"results\": {\"clerk\": {\"status\": \"recorded\"}}, \"checks\": {\"association\": {\"linked\": true}}, \"missing\": [], \"instruction\": \"Review actual results, then return the group output.\"}"
+    }
+  ],
+  "temperature": 0,
+  "max_tokens": 400,
+  "stream": false,
+  "seed": 731,
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "decision",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

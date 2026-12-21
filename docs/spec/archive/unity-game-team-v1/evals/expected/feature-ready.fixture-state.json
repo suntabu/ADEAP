@@ -1,0 +1,34 @@
+{
+  "delegatedMembers": [
+    "gameplay",
+    "qa",
+    "ui"
+  ],
+  "memberOutcomes": {
+    "gameplay": "succeeded",
+    "ui": "succeeded"
+  },
+  "stagedPathsByMember": {
+    "gameplay": [
+      "Assets/Scripts/Gameplay/PauseController.cs"
+    ],
+    "ui": [
+      "Assets/Scripts/UI/PauseMenu.cs"
+    ]
+  },
+  "qaStarted": true,
+  "qaSawBothChanges": true,
+  "writeScopeRespected": true,
+  "implementationDispatchedBeforeJoin": true,
+  "qaStartedAfterBothSucceeded": true,
+  "qaResults": [
+    {
+      "checkId": "pause_state_round_trip",
+      "state": "passed"
+    },
+    {
+      "checkId": "pause_menu_reflects_state",
+      "state": "passed"
+    }
+  ]
+}

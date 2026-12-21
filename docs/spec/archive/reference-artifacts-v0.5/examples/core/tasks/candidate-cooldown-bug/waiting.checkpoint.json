@@ -1,0 +1,42 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "TaskCheckpoint",
+  "taskId": "candidate-cooldown-bug",
+  "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+  "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+  "sequence": 3,
+  "used": {
+    "modelRequests": 2,
+    "toolCalls": 1,
+    "inputTokens": 1600,
+    "outputTokens": 260,
+    "elapsedMs": 600
+  },
+  "pending": {
+    "modelRequests": 1,
+    "toolCalls": 1
+  },
+  "inputs": [
+    {
+      "inputId": "original",
+      "maxModelRounds": 6,
+      "modelRequests": 2,
+      "pendingModelRequests": 1
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "save-1",
+      "toolId": "urn:example:tool:edit-project",
+      "effect": "write",
+      "state": "unknown"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "Assets/Cooldown.json",
+      "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+    }
+  ],
+  "state": "waiting"
+}

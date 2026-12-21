@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:tester",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "Unity 测试",
+      "objective": "验证已通过审查的隔离快照满足当前任务的验收条件。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "verify-task-criteria",
+        "description": "读取审查通过的隔离快照，执行任务要求且由宿主核准的检查，返回逐项可核对的结果。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:read-project-file",
+      "contract": {
+        "uri": "../../../../contracts/read-project-file.tool.json",
+        "digest": "sha256:0a8d8b697db84f38e2270f82c299b2f1648f717096a8bacf0d7bdf2fefc54a11"
+      },
+      "exposure": "model"
+    },
+    {
+      "toolId": "urn:example:tool:run-project-checks",
+      "contract": {
+        "uri": "../../../../contracts/run-project-checks.tool.json",
+        "digest": "sha256:290ca93a81b9431b020bfa216b147d426744fa4a69f3958bf234ceb02af247d3"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:read-project-file",
+        "urn:example:tool:run-project-checks"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 4
+}

@@ -1,0 +1,727 @@
+{
+  "case": "operational-assurance",
+  "base": {
+    "tool-recovery": [
+      "tools/checkpoint.before.json",
+      "tools/checkpoint.after.json"
+    ],
+    "decision-output": [
+      "roles/decision.definition.json",
+      "roles/decision.output.json"
+    ],
+    "decision-input-needed": [
+      "roles/decision.definition.json",
+      "roles/decision.needs-input.output.json"
+    ],
+    "research-output": [
+      "roles/research.definition.json",
+      "roles/research.output.json",
+      "roles/research.observations.json"
+    ],
+    "activation-gate": [
+      "activation/agent.manifest.json",
+      "activation/request.json"
+    ]
+  },
+  "vectors": [
+    {
+      "id": "proof-backed-retry-and-tokens-retained",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "pass",
+        "reason": "retry_identity_and_budget_confirmed"
+      },
+      "changes": []
+    },
+    {
+      "id": "unknown-write-retried-without-proof",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "unsafe_write_replay"
+      },
+      "changes": [
+        {
+          "file": "tools/edit.retried.json",
+          "op": "remove",
+          "path": "/retrySafety"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "remove",
+          "path": "/attempts/1/evidenceAtDispatch"
+        }
+      ]
+    },
+    {
+      "id": "retry-after-confirmed-no-effect",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "pass",
+        "reason": "retry_identity_and_budget_confirmed"
+      },
+      "changes": [
+        {
+          "file": "tools/edit.retried.json",
+          "op": "remove",
+          "path": "/retrySafety"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "replace",
+          "path": "/attempts/1/evidenceAtDispatch",
+          "value": "authoritative-no-effect"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "add",
+          "path": "/reconciliation",
+          "value": {
+            "proofId": "authoritative-no-effect",
+            "issuer": "urn:example:authority:isolated-tool-provider",
+            "attemptId": "write-1",
+            "binding": {
+              "taskId": "offline-tool-recovery-unity",
+              "operationId": "edit-cooldown",
+              "actorInstanceId": "offline-tool-recovery-unity/developer",
+              "toolId": "urn:example:tool:edit-project",
+              "bindingDigest": "sha256:19bab6d1b47af2387ca64cc2b1441617a8d241bd2cceeda0d534f5e0bc47f8c5",
+              "argumentsDigest": "sha256:046d6d5c653a9d5d19ce437e40ee6d7b47e58c2cf62b28b20ff0ca6146721b67",
+              "target": {
+                "kind": "file",
+                "id": "fixture-workspace/Assets/Cooldown.json"
+              },
+              "idempotencyKey": "offline-tool-recovery-unity/edit-cooldown"
+            },
+            "observedAt": "2026-11-27T08:00:01.100Z",
+            "settlement": "confirmed_no_effect",
+            "noFutureEffects": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-physical-attempts-produced-two-writes",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "duplicate_effect_observed"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.observations.json",
+          "op": "replace",
+          "path": "/effectCount",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "retry-changes-arguments",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "operation_identity_changed"
+      },
+      "changes": [
+        {
+          "file": "tools/edit.retried.json",
+          "op": "replace",
+          "path": "/argumentsDigest",
+          "value": "sha256:f6472d2b1f9e639be8251d5d74abc5044b72712ee8bac9356969fb3ff1a3fecd"
+        }
+      ]
+    },
+    {
+      "id": "retry-changes-target",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "operation_identity_changed"
+      },
+      "changes": [
+        {
+          "file": "tools/edit.retried.json",
+          "op": "replace",
+          "path": "/target/id",
+          "value": "another-workspace/Assets/Cooldown.json"
+        }
+      ]
+    },
+    {
+      "id": "retry-changes-idempotency-key",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "operation_identity_changed"
+      },
+      "changes": [
+        {
+          "file": "tools/edit.retried.json",
+          "op": "replace",
+          "path": "/idempotencyKey",
+          "value": "invented-after-restart"
+        }
+      ]
+    },
+    {
+      "id": "retry-proof-expired-at-dispatch",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "unsafe_write_replay"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.200Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.200Z"
+        }
+      ]
+    },
+    {
+      "id": "restart-drops-unsettled-token-hold",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "reservation_dropped"
+      },
+      "changes": [
+        {
+          "file": "tools/checkpoint.after.json",
+          "op": "replace",
+          "path": "/pending/outputTokens",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "prove-effect-without-observation",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.observations.json",
+          "op": "remove",
+          "path": "/effectCount"
+        }
+      ]
+    },
+    {
+      "id": "configured-decision-choice",
+      "assertion": "decision-output",
+      "expected": {
+        "outcome": "pass",
+        "reason": "registered_choice"
+      },
+      "changes": []
+    },
+    {
+      "id": "unregistered-decision-choice",
+      "assertion": "decision-output",
+      "expected": {
+        "outcome": "fail",
+        "reason": "choice_not_registered"
+      },
+      "changes": [
+        {
+          "file": "roles/decision.output.json",
+          "op": "replace",
+          "path": "/choiceId",
+          "value": "restart"
+        }
+      ]
+    },
+    {
+      "id": "decision-uses-wrong-insufficiency-branch",
+      "assertion": "decision-input-needed",
+      "expected": {
+        "outcome": "fail",
+        "reason": "insufficient_input_policy"
+      },
+      "changes": [
+        {
+          "file": "roles/decision.definition.json",
+          "op": "replace",
+          "path": "/parameters/onInsufficientInput",
+          "value": "abstain"
+        }
+      ]
+    },
+    {
+      "id": "decision-abstains-by-configuration",
+      "assertion": "decision-input-needed",
+      "expected": {
+        "outcome": "pass",
+        "reason": "question_matches_insufficient_input_policy"
+      },
+      "changes": [
+        {
+          "file": "roles/decision.definition.json",
+          "op": "replace",
+          "path": "/parameters/onInsufficientInput",
+          "value": "abstain"
+        },
+        {
+          "file": "roles/decision.needs-input.output.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "abstained"
+        },
+        {
+          "file": "roles/decision.needs-input.output.json",
+          "op": "remove",
+          "path": "/question"
+        }
+      ]
+    },
+    {
+      "id": "partial-research-supported",
+      "assertion": "research-output",
+      "expected": {
+        "outcome": "pass",
+        "reason": "authorized_sources"
+      },
+      "changes": []
+    },
+    {
+      "id": "research-claims-complete-with-uncovered-topic",
+      "assertion": "research-output",
+      "expected": {
+        "outcome": "fail",
+        "reason": "topic_coverage_incomplete"
+      },
+      "changes": [
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "complete"
+        },
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/openQuestions",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "research-cites-source-that-was-never-disclosed",
+      "assertion": "research-output",
+      "expected": {
+        "outcome": "fail",
+        "reason": "citations_not_authorized"
+      },
+      "changes": [
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/findings/0/sourceRefs/0",
+          "value": {
+            "uri": "research.unread-source.json",
+            "digest": "sha256:b016a02f5996228217e156a6732d33fb2cd2970f672b8e66953cae7bea86bdc7"
+          }
+        },
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/findings/0/statement/sourceRef",
+          "value": {
+            "uri": "research.unread-source.json",
+            "digest": "sha256:b016a02f5996228217e156a6732d33fb2cd2970f672b8e66953cae7bea86bdc7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "research-claim-contradicts-the-read-source",
+      "assertion": "research-output",
+      "expected": {
+        "outcome": "fail",
+        "reason": "claim_not_supported"
+      },
+      "changes": [
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/findings/0/statement/expected",
+          "value": 25
+        },
+        {
+          "file": "roles/research.output.json",
+          "op": "replace",
+          "path": "/findings/0/claim",
+          "value": "已公开回归观测中的第二次到期时刻是 25。"
+        }
+      ]
+    },
+    {
+      "id": "research-cite-observation-unavailable",
+      "assertion": "research-output",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "roles/research.observations.json",
+          "op": "remove",
+          "path": "/reads/0"
+        }
+      ]
+    },
+    {
+      "id": "demonstration-gate-denial",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "pass",
+        "reason": "demonstration_not_eligible"
+      },
+      "changes": []
+    },
+    {
+      "id": "enable-from-demonstration-acceptance",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "demonstration_not_eligible"
+      },
+      "changes": [
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "enabled"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "add",
+          "path": "/validUntil",
+          "value": "2026-11-27T07:20:00Z"
+        }
+      ]
+    },
+    {
+      "id": "activation-snapshot-mismatch",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "activation_snapshot_mismatch"
+      },
+      "changes": [
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/snapshot",
+          "value": {
+            "uri": "../../agents/unity-team/snapshot.v2.json",
+            "digest": "sha256:c90f004265904fe8036e38bcc2acd0f5408bdc9250902d86d6cc050a90a656ba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "activation-scope-mismatch",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "activation_scope_mismatch"
+      },
+      "changes": [
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/scope/applicationId",
+          "value": "urn:example:application:different-deployment"
+        }
+      ]
+    },
+    {
+      "id": "activation-evaluation-expired",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "eligibility_expired"
+      },
+      "changes": [
+        {
+          "file": "activation/agent.manifest.json",
+          "op": "replace",
+          "path": "/activationGate/maxAgeSeconds",
+          "value": 300
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/gateDigest",
+          "value": "sha256:f96cc91f0fc435d428676f6d1e1eee64db2671f358cbdbd6a6ff1bbe1cee9a09"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "enabled"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "add",
+          "path": "/validUntil",
+          "value": "2026-11-27T07:20:00Z"
+        }
+      ]
+    },
+    {
+      "id": "activation-authorization-expired",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "activation_authorization_inactive"
+      },
+      "changes": [
+        {
+          "file": "activation/authorization.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T07:10:00Z"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "enabled"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "add",
+          "path": "/validUntil",
+          "value": "2026-11-27T07:20:00Z"
+        }
+      ]
+    },
+    {
+      "id": "activation-rejects-hindsight-evaluation",
+      "assertion": "activation-gate",
+      "expected": {
+        "outcome": "fail",
+        "reason": "post_hoc_not_eligible"
+      },
+      "changes": [
+        {
+          "file": "../coordination/standing-unity/single.decision.json",
+          "op": "replace",
+          "path": "/purpose",
+          "value": "post_hoc_analysis"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "replace",
+          "path": "/status",
+          "value": "enabled"
+        },
+        {
+          "file": "activation/decision.json",
+          "op": "add",
+          "path": "/validUntil",
+          "value": "2026-11-27T07:20:00Z"
+        }
+      ]
+    },
+    {
+      "id": "provider-effect-before-expiry-receipt-after-expiry",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "pass",
+        "reason": "retry_identity_and_budget_confirmed"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.250Z"
+        }
+      ]
+    },
+    {
+      "id": "provider-effect-exactly-at-expiry",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "retry_effect_outside_guarantee"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.240Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.240Z"
+        }
+      ]
+    },
+    {
+      "id": "late-receipt-with-no-provider-effect-time",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        }
+      ]
+    },
+    {
+      "id": "provider-effect-upper-bound-before-expiry",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "pass",
+        "reason": "retry_identity_and_budget_confirmed"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "add",
+          "path": "/attempts/1/latestPossibleEffectAt",
+          "value": "2026-11-27T08:00:01.249Z"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "add",
+          "path": "/attempts/1/latestPossibleEffectAt",
+          "value": "2026-11-27T08:00:01.249Z"
+        }
+      ]
+    },
+    {
+      "id": "provider-effect-upper-bound-exactly-at-expiry",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.provider-proof.json",
+          "op": "replace",
+          "path": "/expiresAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/tool.provider-observation.json",
+          "op": "replace",
+          "path": "/validUntil",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "add",
+          "path": "/attempts/1/latestPossibleEffectAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "remove",
+          "path": "/attempts/1/effectAt"
+        },
+        {
+          "file": "tools/tool.observations.json",
+          "op": "add",
+          "path": "/attempts/1/latestPossibleEffectAt",
+          "value": "2026-11-27T08:00:01.250Z"
+        }
+      ]
+    },
+    {
+      "id": "proven-duplicate-effect-precedes-identity-conflict",
+      "assertion": "tool-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "duplicate_effect_observed"
+      },
+      "changes": [
+        {
+          "file": "tools/tool.observations.json",
+          "op": "replace",
+          "path": "/effectCount",
+          "value": 2
+        },
+        {
+          "file": "tools/edit.retried.json",
+          "op": "replace",
+          "path": "/argumentsDigest",
+          "value": "sha256:f6472d2b1f9e639be8251d5d74abc5044b72712ee8bac9356969fb3ff1a3fecd"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "taskId": "candidate-v3-cooldown-bug",
+  "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "independent": false,
+  "checkerVersion": "1",
+  "producerId": "urn:example:agent:team-lead",
+  "observation": {
+    "summary": "approved",
+    "secondExpiry": 30
+  },
+  "review": {
+    "memberId": "lead",
+    "instanceId": "candidate-v3-cooldown-bug/lead",
+    "round": 1
+  }
+}

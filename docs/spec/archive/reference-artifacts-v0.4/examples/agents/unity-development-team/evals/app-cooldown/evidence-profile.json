@@ -1,0 +1,241 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "FixtureEvidenceProfile",
+  "profileId": "urn:example:fixture-evidence:unity-app-cooldown",
+  "profileVersion": "3",
+  "observationSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "runId",
+      "caseId",
+      "trialIndex",
+      "approval",
+      "testWorkCopy",
+      "testCall",
+      "effectBoundary",
+      "evaluatorId",
+      "attemptId"
+    ],
+    "properties": {
+      "runId": {
+        "type": "string"
+      },
+      "caseId": {
+        "type": "string"
+      },
+      "trialIndex": {
+        "const": 1
+      },
+      "approval": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "memberId",
+          "changeSetId",
+          "verdict",
+          "atMs",
+          "approvedArtifact"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "memberId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changeSetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verdict": {
+            "const": "approved"
+          },
+          "atMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "approvedArtifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uri",
+              "digest"
+            ],
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "testWorkCopy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workCopyId",
+          "baseSnapshotId",
+          "isolated",
+          "projectReadOnly",
+          "artifact"
+        ],
+        "properties": {
+          "workCopyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseSnapshotId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isolated": {
+            "const": true
+          },
+          "projectReadOnly": {
+            "const": true
+          },
+          "sourceChangeSetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uri",
+              "digest"
+            ],
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "testCall": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "callId",
+          "toolId",
+          "bindingDigest",
+          "toolAttemptId",
+          "startedAtMs",
+          "completedAtMs",
+          "requestedChecks",
+          "receipt"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "callId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toolId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bindingDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "workCopyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testedArtifactDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "toolAttemptId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "completedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "requestedChecks": {
+            "type": "array",
+            "minItems": 1
+          },
+          "receipt": {
+            "type": "object"
+          }
+        }
+      },
+      "effectBoundary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "atMs"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "settled",
+              "fenced",
+              "unknown"
+            ]
+          },
+          "atMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "evaluatorId": {
+        "type": "string",
+        "format": "uri"
+      },
+      "attemptId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "rules": [
+    {
+      "caseId": "app-cooldown-regression",
+      "checkId": "cooldown-passes-on-approved-change",
+      "pointer": "/cooldownPassedOnApprovedChange",
+      "inputs": [
+        "/approval",
+        "/testWorkCopy",
+        "/testCall",
+        "/effectBoundary"
+      ],
+      "projection": "Bind the evaluator, run, case, trial and attempt. Require a matching frozen lead approval, approved artifact and tested copy, comparing canonical digests. The tool call and original receipt must both attest the same workCopyId and testedArtifactDigest, and match the frozen Tester binding, its start and finish trace, and the approved check plan. Approval must precede execution and the checked effects must be settled or fenced by the deadline. Return true when every unique planned check passed, or false for a complete attributable observation of a failed check.",
+      "unavailableWhen": "The work copy source or artifact identity is missing or differs from the approved artifact, the tool call and original receipt do not establish the tested copy, or the check results, attributable call or effect boundary cannot be confirmed."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+  "description": "Read the editable file by default or a listed read-only source by relative path.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  }
+}

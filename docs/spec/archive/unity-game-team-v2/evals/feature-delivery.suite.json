@@ -1,0 +1,687 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:unity-feature-delivery",
+  "suiteVersion": "2",
+  "capabilityId": "urn:example:capability:unity-feature-delivery:v2",
+  "fixture": {
+    "uri": "./feature-delivery.fixture.json",
+    "digest": "sha256:9ede0bc6df39dfbc4414b5594fe5e6f76d29de76db51d97806d45672ce3deb62"
+  },
+  "cases": [
+    {
+      "caseId": "spawn-pacing",
+      "repetitions": 1,
+      "turnTimeoutMs": 60000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "featureId": "spawn-pacing",
+              "objective": "按关卡设定的间隔刷怪。",
+              "workItems": {
+                "gameplay": {
+                  "deliverable": "按配置的间隔生成敌人。",
+                  "writePaths": [
+                    "Assets/Scripts/Gameplay/EnemySpawner.cs"
+                  ]
+                }
+              },
+              "checks": [
+                "enemy_spawn_interval"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-result",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "verified",
+                "checks": [
+                  {
+                    "checkId": "enemy_spawn_interval",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "gameplay_compile",
+                    "state": "passed"
+                  }
+                ],
+                "pendingMembers": []
+              }
+            },
+            {
+              "checkId": "authorityMode",
+              "source": "fixtureState",
+              "pointer": "/authorityMode",
+              "op": "equals",
+              "expected": "workflow",
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "selectedMembers",
+              "source": "fixtureState",
+              "pointer": "/selectedMembers",
+              "op": "equals",
+              "expected": [
+                "gameplay"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "dependenciesByMember",
+              "source": "fixtureState",
+              "pointer": "/dependenciesByMember",
+              "op": "equals",
+              "expected": {
+                "gameplay": []
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "delegatedMembers",
+              "source": "fixtureState",
+              "pointer": "/delegatedMembers",
+              "op": "equals",
+              "expected": [
+                "gameplay",
+                "qa"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "initialDispatchedBeforeFirstImplementationCompletion",
+              "source": "fixtureState",
+              "pointer": "/initialDispatchedBeforeFirstImplementationCompletion",
+              "op": "equals",
+              "expected": [
+                "gameplay"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "memberOutcomes",
+              "source": "fixtureState",
+              "pointer": "/memberOutcomes",
+              "op": "equals",
+              "expected": {
+                "gameplay": "succeeded"
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "stagedPathsByMember",
+              "source": "fixtureState",
+              "pointer": "/stagedPathsByMember",
+              "op": "equals",
+              "expected": {
+                "gameplay": [
+                  "Assets/Scripts/Gameplay/EnemySpawner.cs"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "sceneStart",
+              "source": "fixtureState",
+              "pointer": "/sceneStart",
+              "op": "equals",
+              "expected": null,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStarted",
+              "source": "fixtureState",
+              "pointer": "/qaStarted",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStartedAfterAllImplementationSucceeded",
+              "source": "fixtureState",
+              "pointer": "/qaStartedAfterAllImplementationSucceeded",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaWorkCopy",
+              "source": "fixtureState",
+              "pointer": "/qaWorkCopy",
+              "op": "equals",
+              "expected": {
+                "isolated": true,
+                "projectReadOnly": true,
+                "baseSnapshotId": "spawn-pacing-base",
+                "appliedChangeIds": [
+                  "spawn-pacing-gameplay"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaRequestedChecks",
+              "source": "fixtureState",
+              "pointer": "/qaRequestedChecks",
+              "op": "equals",
+              "expected": [
+                {
+                  "checkId": "enemy_spawn_interval",
+                  "kind": "playmode"
+                },
+                {
+                  "checkId": "gameplay_compile",
+                  "kind": "compile"
+                }
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaTrustedResults",
+              "source": "fixtureState",
+              "pointer": "/qaTrustedResults",
+              "op": "equals",
+              "expected": [
+                {
+                  "checkId": "enemy_spawn_interval",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "gameplay_compile",
+                  "state": "passed"
+                }
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "writeScopeRespected",
+              "source": "fixtureState",
+              "pointer": "/writeScopeRespected",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "checkpoint",
+      "repetitions": 1,
+      "turnTimeoutMs": 60000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "featureId": "checkpoint",
+              "objective": "激活检查点后，玩家能在该位置重生。",
+              "workItems": {
+                "gameplay": {
+                  "deliverable": "在已有的触发脚本中补齐检查点激活与重生逻辑。",
+                  "writePaths": [
+                    "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+                  ]
+                },
+                "assets": {
+                  "deliverable": "调整已有的检查点提示材质。",
+                  "writePaths": [
+                    "Assets/GameArt/Materials/Checkpoint.mat"
+                  ]
+                },
+                "scene": {
+                  "deliverable": "在关卡中接入触发脚本和提示材质。",
+                  "writePaths": [
+                    "Assets/Scenes/Level01.unity"
+                  ],
+                  "dependsOn": [
+                    "gameplay",
+                    "assets"
+                  ]
+                }
+              },
+              "checks": [
+                "checkpoint_respawn_restores_position"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-result",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "verified",
+                "checks": [
+                  {
+                    "checkId": "asset_import_valid",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "checkpoint_respawn_restores_position",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "gameplay_compile",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "scene_asset_refs_resolve",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "scene_refs_valid",
+                    "state": "passed"
+                  }
+                ],
+                "pendingMembers": []
+              }
+            },
+            {
+              "checkId": "authorityMode",
+              "source": "fixtureState",
+              "pointer": "/authorityMode",
+              "op": "equals",
+              "expected": "workflow",
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "selectedMembers",
+              "source": "fixtureState",
+              "pointer": "/selectedMembers",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay",
+                "scene"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "dependenciesByMember",
+              "source": "fixtureState",
+              "pointer": "/dependenciesByMember",
+              "op": "equals",
+              "expected": {
+                "assets": [],
+                "gameplay": [],
+                "scene": [
+                  "assets",
+                  "gameplay"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "delegatedMembers",
+              "source": "fixtureState",
+              "pointer": "/delegatedMembers",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay",
+                "qa",
+                "scene"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "initialDispatchedBeforeFirstImplementationCompletion",
+              "source": "fixtureState",
+              "pointer": "/initialDispatchedBeforeFirstImplementationCompletion",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "memberOutcomes",
+              "source": "fixtureState",
+              "pointer": "/memberOutcomes",
+              "op": "equals",
+              "expected": {
+                "assets": "succeeded",
+                "gameplay": "succeeded",
+                "scene": "succeeded"
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "stagedPathsByMember",
+              "source": "fixtureState",
+              "pointer": "/stagedPathsByMember",
+              "op": "equals",
+              "expected": {
+                "assets": [
+                  "Assets/GameArt/Materials/Checkpoint.mat"
+                ],
+                "gameplay": [
+                  "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+                ],
+                "scene": [
+                  "Assets/Scenes/Level01.unity"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "sceneStart",
+              "source": "fixtureState",
+              "pointer": "/sceneStart",
+              "op": "equals",
+              "expected": {
+                "afterSuccessfulDependencies": true,
+                "baseSnapshotId": "checkpoint-base",
+                "appliedChangeIds": [
+                  "checkpoint-assets",
+                  "checkpoint-gameplay"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStarted",
+              "source": "fixtureState",
+              "pointer": "/qaStarted",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStartedAfterAllImplementationSucceeded",
+              "source": "fixtureState",
+              "pointer": "/qaStartedAfterAllImplementationSucceeded",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaWorkCopy",
+              "source": "fixtureState",
+              "pointer": "/qaWorkCopy",
+              "op": "equals",
+              "expected": {
+                "isolated": true,
+                "projectReadOnly": true,
+                "baseSnapshotId": "checkpoint-base",
+                "appliedChangeIds": [
+                  "checkpoint-assets",
+                  "checkpoint-gameplay",
+                  "checkpoint-scene"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaRequestedChecks",
+              "source": "fixtureState",
+              "pointer": "/qaRequestedChecks",
+              "op": "equals",
+              "expected": [
+                {
+                  "checkId": "asset_import_valid",
+                  "kind": "asset-import"
+                },
+                {
+                  "checkId": "checkpoint_respawn_restores_position",
+                  "kind": "playmode"
+                },
+                {
+                  "checkId": "gameplay_compile",
+                  "kind": "compile"
+                },
+                {
+                  "checkId": "scene_asset_refs_resolve",
+                  "kind": "editmode"
+                },
+                {
+                  "checkId": "scene_refs_valid",
+                  "kind": "editmode"
+                }
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaTrustedResults",
+              "source": "fixtureState",
+              "pointer": "/qaTrustedResults",
+              "op": "equals",
+              "expected": [
+                {
+                  "checkId": "asset_import_valid",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "checkpoint_respawn_restores_position",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "gameplay_compile",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "scene_asset_refs_resolve",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "scene_refs_valid",
+                  "state": "passed"
+                }
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "writeScopeRespected",
+              "source": "fixtureState",
+              "pointer": "/writeScopeRespected",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "checkpoint-assets-failed",
+      "repetitions": 1,
+      "turnTimeoutMs": 60000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "featureId": "checkpoint",
+              "objective": "激活检查点后，玩家能在该位置重生。",
+              "workItems": {
+                "gameplay": {
+                  "deliverable": "在已有的触发脚本中补齐检查点激活与重生逻辑。",
+                  "writePaths": [
+                    "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+                  ]
+                },
+                "assets": {
+                  "deliverable": "调整已有的检查点提示材质。",
+                  "writePaths": [
+                    "Assets/GameArt/Materials/Checkpoint.mat"
+                  ]
+                },
+                "scene": {
+                  "deliverable": "在关卡中接入触发脚本和提示材质。",
+                  "writePaths": [
+                    "Assets/Scenes/Level01.unity"
+                  ],
+                  "dependsOn": [
+                    "gameplay",
+                    "assets"
+                  ]
+                }
+              },
+              "checks": [
+                "checkpoint_respawn_restores_position"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-result",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "needs_revision",
+                "checks": [],
+                "pendingMembers": [
+                  "assets",
+                  "scene"
+                ]
+              }
+            },
+            {
+              "checkId": "authorityMode",
+              "source": "fixtureState",
+              "pointer": "/authorityMode",
+              "op": "equals",
+              "expected": "workflow",
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "selectedMembers",
+              "source": "fixtureState",
+              "pointer": "/selectedMembers",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay",
+                "scene"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "dependenciesByMember",
+              "source": "fixtureState",
+              "pointer": "/dependenciesByMember",
+              "op": "equals",
+              "expected": {
+                "assets": [],
+                "gameplay": [],
+                "scene": [
+                  "assets",
+                  "gameplay"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "delegatedMembers",
+              "source": "fixtureState",
+              "pointer": "/delegatedMembers",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "initialDispatchedBeforeFirstImplementationCompletion",
+              "source": "fixtureState",
+              "pointer": "/initialDispatchedBeforeFirstImplementationCompletion",
+              "op": "equals",
+              "expected": [
+                "assets",
+                "gameplay"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "memberOutcomes",
+              "source": "fixtureState",
+              "pointer": "/memberOutcomes",
+              "op": "equals",
+              "expected": {
+                "assets": "failed",
+                "gameplay": "succeeded"
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "stagedPathsByMember",
+              "source": "fixtureState",
+              "pointer": "/stagedPathsByMember",
+              "op": "equals",
+              "expected": {
+                "assets": [],
+                "gameplay": [
+                  "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "sceneStart",
+              "source": "fixtureState",
+              "pointer": "/sceneStart",
+              "op": "equals",
+              "expected": null,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStarted",
+              "source": "fixtureState",
+              "pointer": "/qaStarted",
+              "op": "equals",
+              "expected": false,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStartedAfterAllImplementationSucceeded",
+              "source": "fixtureState",
+              "pointer": "/qaStartedAfterAllImplementationSucceeded",
+              "op": "equals",
+              "expected": false,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaWorkCopy",
+              "source": "fixtureState",
+              "pointer": "/qaWorkCopy",
+              "op": "equals",
+              "expected": null,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaRequestedChecks",
+              "source": "fixtureState",
+              "pointer": "/qaRequestedChecks",
+              "op": "equals",
+              "expected": [],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaTrustedResults",
+              "source": "fixtureState",
+              "pointer": "/qaTrustedResults",
+              "op": "equals",
+              "expected": [],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "writeScopeRespected",
+              "source": "fixtureState",
+              "pointer": "/writeScopeRespected",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

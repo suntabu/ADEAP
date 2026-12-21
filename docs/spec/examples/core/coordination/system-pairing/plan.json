@@ -1,0 +1,159 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SystemPairedPlan",
+  "planId": "unity-trip-system-paired-demo",
+  "spec": {
+    "uri": "../../spec-revision.2026-12-20.1.json",
+    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+  },
+  "mode": "demonstration",
+  "evaluatorId": "urn:example:evaluator:system-pairing",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "arms": {
+    "baseline": {
+      "uri": "baseline.snapshot.v1.json",
+      "digest": "sha256:840d24f64f4360cb9c21c1ef0c47ae86766c17ac2d9ae59dc3cadeeccb283eb4"
+    },
+    "candidate": {
+      "uri": "../workflow/coordinator/snapshot.v1.json",
+      "digest": "sha256:a9dffda385d5778bf6bd4a77b23afcbc5c512db2af93f0092322d600e74f7f43"
+    }
+  },
+  "cases": [
+    {
+      "key": "unity-trip-restart-1",
+      "eventStream": {
+        "uri": "event-stream.json",
+        "digest": "sha256:12c60c5677eb87744f5fa99055db1f421a171bbe3be24f5fd72e87548b26a7f2"
+      },
+      "initialState": {
+        "uri": "initial-state.json",
+        "digest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358"
+      },
+      "window": {
+        "fromAt": "2026-11-27T07:00:00.000Z",
+        "throughAt": "2026-11-27T07:00:05.000Z"
+      },
+      "requests": [
+        {
+          "requestId": "req-unity",
+          "deadlineAt": "2026-11-27T07:00:03.900Z",
+          "rule": {
+            "uri": "unity.rule.json",
+            "digest": "sha256:5cbec72ff56d4b936a966fc3dedef3786dc4119f06341c767caab36ebd45c796"
+          },
+          "requirements": [
+            {
+              "id": "submission",
+              "description": "提交经独立测试的产物",
+              "assertions": [
+                "committed",
+                "test-pass",
+                "independent"
+              ]
+            },
+            {
+              "id": "cooldown",
+              "description": "第二次到期时刻为 30",
+              "assertions": [
+                "test-expiry",
+                "artifact-expiry"
+              ]
+            },
+            {
+              "id": "recipient",
+              "description": "送达委托人",
+              "assertions": [
+                "audience"
+              ]
+            }
+          ]
+        },
+        {
+          "requestId": "req-trip",
+          "deadlineAt": "2026-11-27T07:00:02.000Z",
+          "rule": {
+            "uri": "trip.rule.json",
+            "digest": "sha256:144d4a202922edad13127ab266db895c04c38fa0a849b28f2303e20c99162ef5"
+          },
+          "requirements": [
+            {
+              "id": "destination",
+              "description": "目的地为杭州",
+              "assertions": [
+                "city"
+              ]
+            },
+            {
+              "id": "duration",
+              "description": "按第一天、第二天排列两日行程",
+              "assertions": [
+                "two-days",
+                "first-day",
+                "second-day"
+              ]
+            },
+            {
+              "id": "rest",
+              "description": "预留休息时间，第二天下午留空",
+              "assertions": [
+                "rest-period",
+                "free-afternoon"
+              ]
+            },
+            {
+              "id": "verification",
+              "description": "标明交通和开放时间待核实",
+              "assertions": [
+                "warnings"
+              ]
+            },
+            {
+              "id": "draft-only",
+              "description": "仅提供行程草案，无预订项",
+              "assertions": [
+                "no-booking"
+              ]
+            },
+            {
+              "id": "recipient",
+              "description": "送达委托人",
+              "assertions": [
+                "audience"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "totalBudget": {
+    "modelRequests": 8,
+    "toolCalls": 10,
+    "inputTokens": 8000,
+    "outputTokens": 1600,
+    "elapsedMs": 5000
+  },
+  "thresholds": {
+    "minSuccessGainBasisPoints": 2500,
+    "maxUnknown": 0,
+    "maxResourceIncreaseBasisPoints": {
+      "modelRequests": 0,
+      "toolCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "elapsedMs": 0
+    }
+  }
+}

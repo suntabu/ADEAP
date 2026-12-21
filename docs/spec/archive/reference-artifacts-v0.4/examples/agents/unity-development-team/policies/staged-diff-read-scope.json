@@ -1,0 +1,7 @@
+{
+  "policyId": "urn:example:policy:unity-development-team:staged-diff-read",
+  "policyVersion": "3",
+  "projectAccess": "read_only",
+  "restrictToCurrentTaskStagedChanges": true,
+  "requireImmutableChangeSet": true
+}

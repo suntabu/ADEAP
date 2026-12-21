@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "CheckReceipt",
+  "checkId": "business",
+  "taskId": "candidate-cooldown-feature",
+  "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0",
+  "status": "pass",
+  "checkerId": "urn:adeap:checker:process-tests",
+  "independent": true,
+  "evidence": [
+    {
+      "uri": "business.evidence.json",
+      "digest": "sha256:d2cc72d05b402f4cdc75a12fbde2ba5bb7b295f3d8d9099682f3b79b9e9df23f"
+    }
+  ],
+  "checkerVersion": "1"
+}

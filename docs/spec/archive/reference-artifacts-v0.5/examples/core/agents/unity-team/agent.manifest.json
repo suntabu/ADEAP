@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-development"
+  },
+  "definition": {
+    "uri": "agent.definition.json",
+    "digest": "sha256:29180a6a3281b1bce6671214564ea48f43e297b35a4f86578187abf7a4633622"
+  },
+  "currentRevision": {
+    "uri": "revision.v2.json",
+    "digest": "sha256:f768bd74b04a96e726b1332d156165546a206b66ceab2fab9181963d3946e117"
+  },
+  "revisions": [
+    {
+      "uri": "revision.v1.json",
+      "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+    },
+    {
+      "uri": "revision.v2.json",
+      "digest": "sha256:f768bd74b04a96e726b1332d156165546a206b66ceab2fab9181963d3946e117"
+    }
+  ]
+}

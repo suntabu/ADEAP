@@ -1,0 +1,138 @@
+{
+  "kind": "AgentSnapshot",
+  "protocolVersion": "0.7",
+  "snapshotId": "v1",
+  "target": {
+    "kind": "agent",
+    "id": "urn:unity-studio:qa"
+  },
+  "createdAt": "2026-12-21T03:00:00Z",
+  "effectiveConfiguration": {
+    "agentType": "general",
+    "capability": {
+      "capabilityId": "urn:unity-studio:qa:deliver",
+      "description": "对照场景与脚本给出 EditMode、PlayMode 测试代码和真机回归步骤。覆盖切场景、重入、暂停和存档，明确预期结果与性能采样。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "featureId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brief": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "featureId",
+          "brief"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "qa",
+        "description": "第一轮必须调用 save_qa，原样复制 input.featureId，在 content 中提交本阶段成果（建议 350 字以内），verification 写可复现的验证步骤和预期结果。成功后仅返回状态 recorded，受阻返回 blocked。"
+      }
+    ],
+    "settings": {
+      "model": {
+        "modelId": "urn:unity-studio:chat",
+        "parameters": {
+          "temperature": 0,
+          "seed": 731,
+          "maxOutputTokens": 900
+        },
+        "binding": {
+          "resourceId": "Qwen3-4B-Instruct-2507-Q4_K_M",
+          "version": "Q4_K_M"
+        }
+      },
+      "prompt": {
+        "templateIds": [
+          "rules"
+        ],
+        "maxInputTokens": 16384,
+        "renderer": {
+          "uri": "../renderer.json",
+          "digest": "sha256:5c70c50199606c3dc945734d4ff40850f5aa87f0770c200095c63912b5f2592a"
+        },
+        "templates": {
+          "uri": "../templates.json",
+          "digest": "sha256:678a108aacea7c8fa286a391b0804eef26c1c41518469e4977c2789351723b9a"
+        }
+      },
+      "tools": [
+        {
+          "toolId": "urn:unity-studio:write:qa",
+          "description": "保存测试与性能交付物，限当前职责范围。",
+          "access": "write",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "featureId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "content": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3000
+              },
+              "verification": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              }
+            },
+            "required": [
+              "featureId",
+              "content",
+              "verification"
+            ],
+            "additionalProperties": false
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "saved"
+            ],
+            "additionalProperties": false
+          },
+          "resourceId": "urn:unity-studio:write:qa",
+          "version": "1",
+          "modelName": "save_qa",
+          "digest": "sha256:00b676a371341507e8406643f68526ee93264a3c71342e724473b64766fae79d"
+        }
+      ],
+      "parameters": {},
+      "maxModelRounds": 2
+    }
+  }
+}

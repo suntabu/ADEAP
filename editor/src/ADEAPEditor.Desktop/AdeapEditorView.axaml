@@ -1,0 +1,451 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AdeapEditor.Desktop"
+             x:Class="AdeapEditor.Desktop.AdeapEditorView"
+             x:DataType="vm:AdeapEditorViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ReferenceLinkRow" x:CompileBindings="False">
+            <Button Classes="navigationRow" Click="OnReferenceClick" IsEnabled="{Binding CanFollow}"
+                    AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Pointer}">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Classes="jumpLinkTitle" />
+                    <TextBlock Text="{Binding Pointer}" TextTrimming="CharacterEllipsis" Classes="editorMuted"
+                               FontFamily="{StaticResource EditorFontFamily}" FontSize="11" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.navigationRow">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.navigationRow:not(:disabled)">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.navigationRow:not(:disabled) TextBlock.jumpLinkTitle">
+            <Setter Property="TextDecorations" Value="Underline" />
+        </Style>
+        <Style Selector="Button.editorInfo">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="TabControl.editorTabs > TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style Selector="ListBox.protocolModules ListBoxItem">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TreeView.packageFiles TreeViewItem">
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8" Margin="16">
+        <WrapPanel Orientation="Horizontal">
+            <Button Content="{DynamicResource Localization.Adeap.OpenAgent}" Click="OnOpenAgentClick" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
+            <Button Content="{DynamicResource Localization.Adeap.Open}" Click="OnOpenClick" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
+            <Button x:Name="RecentOpenButton" Content="{DynamicResource Localization.Adeap.Recent}"
+                    IsEnabled="{Binding CanOpen}" Margin="0,0,6,4">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel MinWidth="220" MaxWidth="400">
+                            <TextBlock Text="{DynamicResource Localization.Adeap.RecentEmpty}"
+                                       IsVisible="{Binding !HasRecentEntries}" Classes="editorMuted" />
+                            <ScrollViewer MaxHeight="270" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="RecentOpenEntries" ItemsSource="{Binding RecentEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:CompileBindings="False">
+                                            <Button Classes="navigationRow" Click="OnRecentClick" ToolTip.Tip="{Binding Path}"
+                                                    AutomationProperties.Name="{Binding Path}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" Classes="jumpLinkTitle" />
+                                                    <TextBlock Text="{Binding Path}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                                               Classes="editorMuted" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button Content="{DynamicResource Localization.Adeap.Save}" Command="{Binding SaveCommand}" Classes="accent" Margin="0,0,6,4" />
+            <Button x:Name="CompareButton" Content="{DynamicResource Localization.Adeap.Compare}"
+                    IsEnabled="{Binding CanOpenComparisonMenu}" Margin="0,0,6,4">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel MinWidth="180" Spacing="2">
+                            <Button x:Name="CompareDraftChoice" Classes="navigationRow" Click="OnCompareDraftClick"
+                                    Content="{DynamicResource Localization.Adeap.DiffTitle}" IsEnabled="{Binding CanCompare}" />
+                            <Button x:Name="CompareSnapshotChoice" Classes="navigationRow" Click="OnCompareSnapshotClick"
+                                    Content="{DynamicResource Localization.Adeap.DiffSnapshotTitle}" IsEnabled="{Binding CanCompareSnapshots}" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button x:Name="DevelopmentButton" IsVisible="{Binding HasLiveRunner}" Content="{DynamicResource Localization.Adeap.DevTitle}"
+                    ToolTip.Tip="{DynamicResource Localization.Adeap.DevHint}" ToolTip.ShowOnDisabled="True"
+                    Click="OnDevelopmentClick" IsEnabled="{Binding CanEvaluate}" Margin="0,0,6,4" />
+        </WrapPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <SelectableTextBlock Text="{Binding DocumentPath}" TextTrimming="CharacterEllipsis" Classes="editorMuted" />
+            <TextBlock Grid.Column="1" Text="{Binding DocumentState}" Classes="editorMuted" />
+        </Grid>
+        <StackPanel Grid.Row="2" Spacing="5" IsVisible="{Binding HasNotice}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{Binding OperationText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="editorInfo" Content="{DynamicResource Localization.Adeap.RawTechnicalDetails}"
+                        IsVisible="{Binding HasOperationTechnicalDetails}" VerticalAlignment="Top">
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <ScrollViewer MaxWidth="500" MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+                                <SelectableTextBlock Text="{Binding OperationTechnicalDetails}" FontFamily="{StaticResource EditorFontFamily}"
+                                                     FontSize="12" TextWrapping="Wrap" />
+                            </ScrollViewer>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+            <Expander Header="{DynamicResource Localization.Adeap.DiskVersion}" IsVisible="{Binding HasConflict}">
+                <TextBox Text="{Binding ConflictSource, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                         MaxHeight="150" FontFamily="{StaticResource EditorFontFamily}" FontSize="14"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+            </Expander>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Spacing="4">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                <Button x:Name="NavigationBack" Command="{Binding NavigateBackCommand}" Padding="7,5" MinWidth="30"
+                        AutomationProperties.Name="{DynamicResource Localization.Adeap.NavigationBack}"
+                        ToolTip.Tip="{DynamicResource Localization.Adeap.NavigationBack}">
+                    <PathIcon Width="14" Height="14" Data="M20,11H7.8L13.4,5.4L12,4L4,12L12,20L13.4,18.6L7.8,13H20Z" />
+                </Button>
+                <Button Grid.Column="1" x:Name="NavigationForward" Command="{Binding NavigateForwardCommand}" Padding="7,5" MinWidth="30"
+                        AutomationProperties.Name="{DynamicResource Localization.Adeap.NavigationForward}"
+                        ToolTip.Tip="{DynamicResource Localization.Adeap.NavigationForward}">
+                    <PathIcon Width="14" Height="14" Data="M4,11H16.2L10.6,5.4L12,4L20,12L12,20L10.6,18.6L16.2,13H4Z" />
+                </Button>
+                <TextBox Grid.Column="2" x:Name="SearchBox" IsEnabled="{Binding HasDocument}"
+                         Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         PlaceholderText="{DynamicResource Localization.Adeap.SearchWatermark}"
+                         AutomationProperties.Name="{DynamicResource Localization.Adeap.SearchWatermark}" KeyDown="OnSearchKeyDown" />
+                <CheckBox Grid.Column="3" IsChecked="{Binding SearchEntirePackage, Mode=TwoWay}" IsEnabled="{Binding HasPackage}"
+                          Content="{DynamicResource Localization.Adeap.SearchScopePackage}" />
+                <Button Grid.Column="4" Content="{DynamicResource Localization.Adeap.PreviousMatch}" Click="OnPreviousSearchClick"
+                        IsEnabled="{Binding CanStepSearch}" ToolTip.Tip="{DynamicResource Localization.Adeap.PreviousMatchHint}" />
+                <Button Grid.Column="5" Content="{DynamicResource Localization.Adeap.NextMatch}" Click="OnNextSearchClick"
+                        IsEnabled="{Binding CanStepSearch}" ToolTip.Tip="{DynamicResource Localization.Adeap.NextMatchHint}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasSearchQuery}">
+                <TextBlock Text="{Binding SearchStatus}" TextWrapping="Wrap" Classes="editorMuted" VerticalAlignment="Center" />
+                <Expander Grid.Column="1" x:Name="SearchResultsExpander" IsVisible="{Binding HasSearchHits}"
+                          Header="{DynamicResource Localization.Adeap.SearchResults}" HorizontalAlignment="Right" MaxWidth="430">
+                    <ScrollViewer MaxHeight="100" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding SearchHits}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EditorSearchHitViewModel">
+                                    <Button Classes="navigationRow" Click="OnSearchHitClick" AutomationProperties.Name="{Binding Location}">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Location}" FontSize="12" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" Classes="jumpLinkTitle" />
+                                            <TextBlock Text="{Binding Preview}" FontFamily="{StaticResource EditorFontFamily}"
+                                                       FontSize="11" TextTrimming="CharacterEllipsis" Classes="editorMuted" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Expander>
+            </Grid>
+        </StackPanel>
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+        <Border IsVisible="{Binding HasPackage}" Width="202" BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="0,0,8,0">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBlock x:Name="PackageContextTitle" Text="{Binding PackageContextTitle}" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding PackageContextTitle}" />
+                    <Button Grid.Column="1" Content="{DynamicResource Localization.Adeap.RefreshPackage}" Command="{Binding RefreshPackageCommand}" Padding="7,4" />
+                </Grid>
+                <StackPanel Grid.Row="1" Spacing="4">
+                    <TextBlock Text="{Binding PackageSummary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding PackageSummary}" Classes="editorMuted" />
+                    <Expander Header="{DynamicResource Localization.Adeap.PackageIssues}" IsVisible="{Binding HasPackageIssues}">
+                        <ScrollViewer MaxHeight="120">
+                            <ItemsControl ItemsSource="{Binding PackageIssues}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:CompileBindings="False">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Expander>
+                </StackPanel>
+                <TreeView Grid.Row="2" x:Name="PackageFileTree" Classes="packageFiles" ItemsSource="{Binding PackageTree}"
+                          SelectedItem="{Binding SelectedPackageTreeNode, Mode=TwoWay}" IsEnabled="{Binding CanOpen}"
+                          AutoScrollToSelectedItem="True" AutomationProperties.Name="{DynamicResource Localization.Adeap.PackageFiles}"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate x:DataType="vm:AdeapPackageTreeNode" ItemsSource="{Binding Children}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" ToolTip.Tip="{Binding Tooltip}"
+                                  AutomationProperties.Name="{Binding Title}">
+                                <TextBlock Text="{Binding Title}" IsVisible="{Binding !IsFile}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes="packageTreeBranch" />
+                                <Grid ColumnDefinitions="2,*" ColumnSpacing="6" IsVisible="{Binding IsFile}">
+                                    <Border Background="{Binding File.FileTypeBrush}" Margin="0,2" CornerRadius="1" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Classes="packageTreeFileRole" />
+                                        <TextBlock Text="{Binding File.FileName}" FontSize="11" TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis" Classes="packageFileName editorMuted" />
+                                    </StackPanel>
+                                </Grid>
+                                <Border Grid.Column="1" IsVisible="{Binding HasIssues}" Background="#B87516" Width="6" Height="6"
+                                        CornerRadius="3" VerticalAlignment="Center" />
+                            </Grid>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </Grid>
+        </Border>
+        <Border Grid.Column="1" IsVisible="{Binding HasModuleNavigation}" Width="120" BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="0,0,8,0">
+            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock Text="{DynamicResource Localization.Adeap.ProtocolOutline}" FontWeight="SemiBold" />
+                <ListBox Grid.Row="1" x:Name="ModuleList" Classes="protocolModules"
+                         ItemsSource="{Binding ModuleSections}" SelectedItem="{Binding SelectedModule, Mode=TwoWay}"
+                         IsEnabled="{Binding CanSelectModule}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="{DynamicResource Localization.Adeap.ProtocolOutline}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EditorOutlineItem">
+                            <Grid ColumnDefinitions="4,*" ColumnSpacing="7" ToolTip.Tip="{Binding Pointer}"
+                                  AutomationProperties.Name="{Binding Title}">
+                                <Border Background="{Binding Brush}" CornerRadius="2" Margin="0,2" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+        <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="6">
+        <StackPanel x:Name="FileOverview" IsVisible="{Binding HasFileOverview}" Spacing="2">
+            <TextBlock x:Name="FileOverviewHeading" Text="{Binding FileOverviewHeading}" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileOverviewHeading}" />
+            <TextBlock Text="{Binding FileOverviewDescription}" Classes="editorMuted" FontSize="12"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
+                       ToolTip.Tip="{Binding FileOverviewDescription}" />
+        </StackPanel>
+        <TabControl Grid.Row="1" x:Name="EditorTabs" Classes="editorTabs">
+            <TabControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </TabControl.ItemsPanel>
+            <TabItem Header="{DynamicResource Localization.Adeap.SourceTab}" AutomationProperties.Name="{DynamicResource Localization.Adeap.Source}">
+                <Grid RowSpacing="8" Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="{Binding DiagnosticsRowHeight}" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
+                        <TextBlock Text="{Binding ValidationStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding ValidationStatus}" IsVisible="{Binding !HasDocument}" />
+                        <Button x:Name="ValidationInfoButton" Classes="editorInfo" IsVisible="{Binding HasDocument}"
+                                HorizontalAlignment="Left" HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
+                                AutomationProperties.Name="{DynamicResource Localization.Adeap.ValidationScope}"
+                                ToolTip.Tip="{DynamicResource Localization.Adeap.ValidationScope}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                                <PathIcon Width="14" Height="14" VerticalAlignment="Center"
+                                          Data="M12,2A10,10 0 1 0 12,22A10,10 0 1 0 12,2ZM12,4A8,8 0 1 1 12,20A8,8 0 1 1 12,4ZM11,10H13V17H11ZM11,7H13V9H11Z" />
+                                <TextBlock Grid.Column="1" Text="{Binding ValidationStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel MinWidth="200" MaxWidth="330" Spacing="6">
+                                        <TextBlock Text="{DynamicResource Localization.Adeap.ValidationScope}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Localization.Adeap.SchemaOnly}" TextWrapping="Wrap" />
+                                        <StackPanel Spacing="3" Margin="0,3,0,0" IsVisible="{Binding HasSchemaDigest}">
+                                            <TextBlock Text="{DynamicResource Localization.Adeap.SchemaFileDigest}" Classes="editorMuted" FontSize="11" />
+                                            <SelectableTextBlock Text="{Binding SchemaDigest}" FontFamily="{StaticResource EditorFontFamily}"
+                                                                 FontSize="11" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Grid.Column="1" x:Name="SourceReferenceLinksButton" Classes="editorInfo"
+                                IsVisible="{Binding HasReferenceLinks}" VerticalAlignment="Center"
+                                AutomationProperties.Name="{DynamicResource Localization.Adeap.ProtocolLinks}"
+                                ToolTip.Tip="{DynamicResource Localization.Adeap.ReferenceHint}">
+                            <PathIcon Width="16" Height="16"
+                                      Data="M10.6,13.4L9.2,12L14.4,6.8A3,3 0 0 1 18.6,11L15.4,14.2L14,12.8L17.2,9.6A1,1 0 0 0 15.8,8.2ZM13.4,10.6L14.8,12L9.6,17.2A3,3 0 0 1 5.4,13L8.6,9.8L10,11.2L6.8,14.4A1,1 0 0 0 8.2,15.8Z" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <ScrollViewer MinWidth="200" MaxWidth="360" MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{Binding ReferenceLinks}" ItemTemplate="{StaticResource ReferenceLinkRow}" />
+                                    </ScrollViewer>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Grid.Column="2" Content="{DynamicResource Localization.Adeap.Validate}" Command="{Binding ValidateCommand}" />
+                        <Button Grid.Column="3" Content="{Binding ReloadLabel}" Command="{Binding DiscardReloadCommand}" />
+                    </Grid>
+                    <vm:ProtocolJsonEditor Grid.Row="1" x:Name="SourceEditor" Text="{Binding Source, Mode=TwoWay}"
+                                           IsReadOnly="{Binding IsSourceReadOnly}" Sections="{Binding SourceSections}"
+                                           LinkSpans="{Binding SourceReferenceLinks}"
+                                           FontFamily="{StaticResource EditorFontFamily}" FontSize="14" MinHeight="80"
+                                           AutomationProperties.Name="{DynamicResource Localization.Adeap.Source}" />
+                    <ListBox Grid.Row="2" x:Name="DiagnosticsList" ItemsSource="{Binding Diagnostics}" IsEnabled="{Binding IsValidationCurrent}"
+                             MaxHeight="190" SelectionChanged="OnDiagnosticSelected">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AdeapDiagnosticViewModel">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,3" ColumnSpacing="6" RowSpacing="2">
+                                    <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" />
+                                    <TextBlock Grid.Row="1" Text="{Binding Location}" Classes="editorMuted" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
+                                    <Button Grid.Column="1" Grid.RowSpan="2" Classes="editorInfo"
+                                            Content="{DynamicResource Localization.Adeap.DiagnosticDetailsButton}"
+                                            IsVisible="{Binding HasTechnicalDetails}" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{DynamicResource Localization.Adeap.DiagnosticDetails}"
+                                            ToolTip.Tip="{DynamicResource Localization.Adeap.DiagnosticDetails}">
+                                        <Button.Flyout>
+                                            <Flyout Placement="TopEdgeAlignedRight">
+                                                <ScrollViewer MinWidth="200" MaxWidth="420" MaxHeight="200" HorizontalScrollBarVisibility="Disabled">
+                                                    <StackPanel Spacing="6">
+                                                        <TextBlock Text="{DynamicResource Localization.Adeap.DiagnosticDetails}" FontWeight="SemiBold" />
+                                                        <StackPanel Spacing="3" IsVisible="{Binding HasSchemaPath}">
+                                                            <TextBlock Text="{DynamicResource Localization.Adeap.SchemaRule}" Classes="editorMuted" FontSize="12" />
+                                                            <SelectableTextBlock Text="{Binding SchemaPath}" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                        <StackPanel Spacing="3" IsVisible="{Binding HasLibraryDiagnostic}">
+                                                            <TextBlock Text="{DynamicResource Localization.Adeap.LibraryDiagnostic}" Classes="editorMuted" FontSize="12" />
+                                                            <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </ScrollViewer>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.EffectiveTab}" AutomationProperties.Name="{DynamicResource Localization.Adeap.Effective}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6" Margin="0,6,0,0">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <TextBlock Text="{DynamicResource Localization.Adeap.SelectSnapshot}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" x:Name="PackageSnapshotPicker" ItemsSource="{Binding PackageSnapshots}"
+                                  SelectedItem="{Binding SelectedPackageSnapshot, Mode=TwoWay}" IsEnabled="{Binding !IsBusy}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding EffectiveViewStatus}" TextWrapping="Wrap"
+                               ToolTip.Tip="{DynamicResource Localization.Adeap.EffectiveSnapshotHint}" />
+                    <TextBlock Grid.Row="2" Text="{Binding EffectiveConfigurationOverview}" TextWrapping="Wrap" Classes="editorMuted" />
+                    <vm:ProtocolJsonEditor Grid.Row="3" x:Name="EffectiveConfigurationViewer"
+                                           Text="{Binding EffectiveConfigurationText, Mode=OneWay}" IsReadOnly="True"
+                                           LinkSpans="{Binding EffectiveReferenceLinks}"
+                                           Sections="{Binding EffectiveSections}" FontFamily="{StaticResource EditorFontFamily}"
+                                           FontSize="14" MinHeight="80" AutomationProperties.Name="{DynamicResource Localization.Adeap.Effective}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.PromptTab}" AutomationProperties.Name="{DynamicResource Localization.Adeap.Prompt}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <TextBlock Text="{DynamicResource Localization.Adeap.SelectSnapshot}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding PackageSnapshots}"
+                                  SelectedItem="{Binding SelectedPackageSnapshot, Mode=TwoWay}" IsEnabled="{Binding !IsBusy}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding PromptViewStatus}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Localization.Adeap.PromptMaterialsHint}" TextWrapping="Wrap" Classes="editorMuted" />
+                    <TextBox Grid.Row="3" x:Name="PromptMaterialsViewer" Text="{Binding PromptMaterialsText, Mode=OneWay}"
+                             IsReadOnly="True" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" Classes="editorSource" MinHeight="80"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.StructuredTab}" AutomationProperties.Name="{DynamicResource Localization.Adeap.StructuredEditor}">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <TextBlock Text="{Binding SelectedModule.Title}" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="{DynamicResource Localization.Adeap.RevertStructured}"
+                                Command="{Binding RevertStructuredCommand}" />
+                        <Button Grid.Column="2" Content="{DynamicResource Localization.Adeap.ApplyStructured}"
+                                Command="{Binding ApplyStructuredCommand}" Classes="accent" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding StructuredStatus}" TextWrapping="Wrap" Classes="editorMuted" />
+                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="StructuredFieldsList" ItemsSource="{Binding StructuredFields}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EditorStructuredField">
+                                    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                            BorderThickness="0,0,0,1" Padding="0,8,0,10">
+                                        <StackPanel Spacing="5">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Pointer}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding KindLabel}" FontSize="11" Classes="editorMuted" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Pointer}" FontSize="11" FontFamily="{StaticResource EditorFontFamily}"
+                                                       TextTrimming="CharacterEllipsis" Classes="editorMuted" />
+                                            <CheckBox IsVisible="{Binding IsBoolean}" IsChecked="{Binding BooleanValue, Mode=TwoWay}"
+                                                      IsEnabled="{Binding !IsReadOnly}" AutomationProperties.Name="{Binding Name}" />
+                                            <TextBox IsVisible="{Binding IsText}" Text="{Binding ValueText, Mode=TwoWay}"
+                                                     IsReadOnly="{Binding IsReadOnly}" AcceptsReturn="{Binding IsMultiline}"
+                                                     TextWrapping="Wrap" MaxHeight="180" AutomationProperties.Name="{Binding Name}"
+                                                     FontFamily="{StaticResource EditorFontFamily}" />
+                                            <ItemsControl IsVisible="{Binding HasLinks}" ItemsSource="{Binding Links}"
+                                                          ItemTemplate="{StaticResource ReferenceLinkRow}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.DependencyGraphTab}">
+                <Grid Margin="0,8,0,0">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" IsVisible="{Binding HasDependencyGraph}">
+                        <TextBlock Text="{DynamicResource Localization.Adeap.DependencyGraphHint}" TextWrapping="Wrap"
+                                   Classes="editorMuted" />
+                        <TextBlock Grid.Row="1" Text="{DynamicResource Localization.Adeap.DependencyGraphDraftHint}"
+                                   TextWrapping="Wrap" IsVisible="{Binding IsDirty}" Classes="editorMuted" />
+                        <vm:DependencyGraphView Grid.Row="2" x:Name="DependencyGraph"
+                                                Nodes="{Binding DependencyNodes}" Edges="{Binding DependencyEdges}" />
+                    </Grid>
+                    <TextBlock Text="{DynamicResource Localization.Adeap.DependencyGraphEmpty}"
+                               IsVisible="{Binding !HasDependencyGraph}" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" TextWrapping="Wrap" Classes="editorMuted" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.WorkflowGraphTab}">
+                <vm:WorkflowGraphView x:Name="WorkflowGraph" Margin="0,8,0,0" />
+            </TabItem>
+        </TabControl>
+        </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TaskRoutingRequest",
+  "taskId": "urn:example:task:unity-feature-delivery:v2:checkpoint",
+  "expectedStateVersion": 4,
+  "operationId": "delegate-qa",
+  "action": "delegate",
+  "targetAgentId": "urn:example:agent:unity-game-team:qa",
+  "targetMemberId": "qa"
+}

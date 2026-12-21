@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "task": "R102",
+  "records": [
+    {
+      "id": "pass",
+      "version": "v2",
+      "lock": "sha256:887561d57c8841caa2389bdb680903afa2b12e8a83e0e91fb74bef022db2ccc7",
+      "seal": "sha256:236f6615db60e3534708c12d1cd3648529a57c54c106f6e9c85e32b22242f02c",
+      "expected": "pass"
+    },
+    {
+      "id": "fail",
+      "version": "v1",
+      "lock": "sha256:367c16083b58e35e8ec4e403083000ce7e151b59d5b85a46ba9a7d06a9fd3c0d",
+      "seal": "sha256:0eb64ff88abd42f39ca8d31d8ab0662971c586eda19813ec0d2e88912b5a76df",
+      "expected": "fail"
+    },
+    {
+      "id": "missing",
+      "version": "v2",
+      "lock": "sha256:887561d57c8841caa2389bdb680903afa2b12e8a83e0e91fb74bef022db2ccc7",
+      "seal": "sha256:236f6615db60e3534708c12d1cd3648529a57c54c106f6e9c85e32b22242f02c",
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "conflict",
+      "version": "v2",
+      "lock": "sha256:887561d57c8841caa2389bdb680903afa2b12e8a83e0e91fb74bef022db2ccc7",
+      "seal": "sha256:ae7a581360c7f9803150c456c0fd3ed77046df040ecc073f7a160adb01a07a77",
+      "expected": "insufficient_evidence"
+    }
+  ]
+}

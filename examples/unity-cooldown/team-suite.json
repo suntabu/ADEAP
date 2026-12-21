@@ -1,0 +1,67 @@
+{
+  "rendererId": "urn:example:renderer:local-core",
+  "model": {
+    "endpoint": "http://127.0.0.1:18742/v1/chat/completions",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "parameters": {
+      "temperature": 0,
+      "maxOutputTokens": 1500,
+      "seed": 731
+    },
+    "modelId": "urn:example:model:local-strong",
+    "provider": "loopback",
+    "version": "Q4_K_M"
+  },
+  "budget": {
+    "modelRequests": 16,
+    "toolCalls": 10,
+    "inputTokens": 60000,
+    "outputTokens": 20000,
+    "elapsedMs": 900000
+  },
+  "cases": [
+    {
+      "id": "cooldown",
+      "input": {
+        "requirement": "修复交互冷却计时错误。开发者用编辑工具写回完整 C# 文件，保留现有 API、命名空间和序列化约定，不添加注释。测试者只读审查开发者提交的代码。组长依据实际检查结果复核，公开检查通过且交付完整时 summary 填 approved，否则填 rejected。",
+        "acceptanceCriteria": [
+          "首次交互成功，冷却期间拒绝，拒绝不延长冷却。",
+          "小数起点也须恰在到期时重新允许。每次成功重新计时。"
+        ]
+      },
+      "initial": {
+        "Assets/Scripts/InteractionCooldown.cs": "using UnityEngine;\n\nnamespace AdeapUnityCooldown\n{\n    public sealed class InteractionCooldown : MonoBehaviour\n    {\n        [SerializeField]\n        private float _cooldownSeconds = 1f;\n\n        private bool _hasInteracted;\n        private float _lastInteractionTime;\n\n        public float CooldownSeconds\n        {\n            get => _cooldownSeconds;\n            set => _cooldownSeconds = value;\n        }\n\n        public bool TryInteract(double nowSeconds)\n        {\n            if (_hasInteracted)\n            {\n                double elapsed = nowSeconds - _lastInteractionTime;\n                if (elapsed < _cooldownSeconds)\n                {\n                    return false;\n                }\n            }\n\n            _hasInteracted = true;\n            _lastInteractionTime = (float)nowSeconds;\n            return true;\n        }\n    }\n}"
+      },
+      "artifacts": [
+        "Assets/Scripts/InteractionCooldown.cs"
+      ],
+      "checks": {
+        "compile": {
+          "observer": "editmode",
+          "equals": {
+            "pointer": "/observation/passed",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/checks/compile/passed",
+          "op": "equals",
+          "expected": true
+        }
+      ],
+      "members": [
+        "lead",
+        "developer",
+        "tester"
+      ],
+      "dependsOn": {
+        "tester": [
+          "developer"
+        ]
+      }
+    }
+  ]
+}

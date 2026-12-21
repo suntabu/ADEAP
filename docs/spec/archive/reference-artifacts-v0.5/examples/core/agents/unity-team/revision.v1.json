@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-development"
+  },
+  "revisionId": "v1",
+  "effectiveConfiguration": {
+    "uri": "effective.v1.json",
+    "digest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a"
+  },
+  "createdAt": "2026-11-23T00:00:00Z"
+}

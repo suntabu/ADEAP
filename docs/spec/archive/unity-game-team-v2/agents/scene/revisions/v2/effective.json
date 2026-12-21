@@ -1,0 +1,84 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:scene"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "2"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "场景开发",
+        "objective": "按工作项和共享接口实现 Unity 场景变更。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "deliver-scene",
+          "description": "在场景模块授权范围内暂存场景或场景配置变更并返回回执。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:read-project-file",
+        "binding": {
+          "uri": "../../../../bindings/read-project-file.binding.json",
+          "digest": "sha256:028f671377874f15ca61d1ad0b06706894f7937f4bceca37d4091a7de2085ebe"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:example:tool:stage-module-change",
+        "binding": {
+          "uri": "../../../../bindings/scene-stage-change.binding.json",
+          "digest": "sha256:23ed08c4a51ee13b2d124c92044e5dc3781d6d8ae754668a5ab98a7d9576ebdb"
+        },
+        "access": "write_capable",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/scene-write-scope.json",
+          "digest": "sha256:577363c247c64bb8cd7fc9fa6983dd6681dd8a19d11cf5b1f3e16f59e7afccb1"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:read-project-file",
+          "urn:example:tool:stage-module-change"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-feature-renderer-v2",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 4
+  }
+}

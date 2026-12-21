@@ -1,0 +1,23 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "SkillContract",
+  "capabilityId": "urn:example:capability:unity-development-delivery:v3",
+  "description": "在获准的 Unity 工作区实现一个开发任务，由组长审核，再测试审核通过的变更。",
+  "bounds": {
+    "conditions": [
+      "任务提供目标和验收项。宿主提供受控工作区和与验收项关联的受信检查。"
+    ],
+    "excludedActions": [
+      "发布构建。",
+      "将变更写入任务授权范围之外。"
+    ]
+  },
+  "inputSchema": {
+    "uri": "./development-delivery.input.schema.json",
+    "digest": "sha256:f2741f577e782093bb3aaf5b7726424f9051d1930d7e926c812fd013d6970167"
+  },
+  "outputSchema": {
+    "uri": "./development-delivery.output.schema.json",
+    "digest": "sha256:e1ad10a298efa395b75e2e39b6f4106e92bf06550f05f60385698677a2ada6d7"
+  }
+}

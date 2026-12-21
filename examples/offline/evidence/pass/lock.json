@@ -1,0 +1,59 @@
+{
+  "target": {
+    "uri": "binding-1.json",
+    "digest": "sha256:a2bfe3c68c78f1608678bf8937f8184349e107a1448e487b71d44f27d3731af8"
+  },
+  "plans": [
+    {
+      "plan": {
+        "uri": "case-0.plan.json",
+        "digest": "sha256:9b32a661bd8c883c41f8f334dd3a2a88d0a85eb16144b67ad58a0f30d233fb07"
+      },
+      "batches": [
+        [
+          "clerk"
+        ]
+      ]
+    }
+  ],
+  "registeredAt": "2026-12-21T00:00:00Z",
+  "sources": {
+    "snapshot.v2.json": "sha256:e4d8557a99ef5786b1c116bb9bddc799b03f4ec33f7b615e5def8862203c69c9",
+    "supervisor/snapshot.v1.json": "sha256:8a3ce86cce789ac46f6b44d93af3de30745b0ff085bd2a5a4c97cc66b743f4df",
+    "renderer.json": "sha256:c73d7715ba98d63910be53434801ffd1552f88030ed4b61fd1e4727abb170bd3",
+    "templates.json": "sha256:65519d7e4de781d55a98684de91e811f59ae5f74e9469274438b48540a23b7bf",
+    "clerk/snapshot.v2.json": "sha256:fed399a43a1a7b22655e33ffd3b6a15bf742619edd25ee381c6bc41f5af366ef",
+    "review.json": "sha256:66adb7c9876eacd1895c2d2a0340ef2584a17a3df7909aed9384e9691fcfb2d8"
+  },
+  "implementation": {
+    "common.py": "sha256:22dddd82f6be3a48582a9ba8f5e6a72d0de56f897dc8fd258195fd4216fafa59",
+    "runner.py": "sha256:f202f70b084ab4b2379e559c28443e9ec86b2d6ba9b9fec7f6e0b539bf6caa87",
+    "core/__init__.py": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/model.py": "sha256:6332705095de60cb1aa317240fbf4f41e238d11e7014f2d167ea53283d683cbb",
+    "core/observations.py": "sha256:b59b80c84f04b5e2e0cc0d959009597ba4076010afb0985c42aba43de663aee9",
+    "core/planning.py": "sha256:ed5ba3569a94aa09c95f969fe7eaf6ead0c2f078090f072a9c72440581c63c7b",
+    "core/providers.py": "sha256:c1c13d69357424e9fc3a09d5dcdb86faee34fa8fe3aa98f88153f6463a4428c9",
+    "core/registry.py": "sha256:31f9769dd9684ba5eceae2de16428ab4f78eb6d73646266d933ffba06268af50",
+    "core/replay.py": "sha256:c241883b997a4b29dd7980035763821e302ca22dbde28b25d7cae2d6f1d5ec7b",
+    "core/task.py": "sha256:35d1370a7ccd735e90bc952201e8ac869ba387359c73d8cb50aa23194f1cc34b"
+  },
+  "plugins": {
+    "tools.py": "sha256:8014f57bcf65ba0cb7d5c0753f70a5bd8190a228d5e5e2d9a8970d6bee5182ee",
+    "stock.json": "sha256:b6450b2b291768483cf88b28d1d97a4778e9d1b024d57fe242ec32a0cdf5efb1"
+  },
+  "files": {
+    "binding-1.json": "sha256:48cfa2bba325d2deabd7e05279988e0fca51a9d76f1aaf62181e4fb4ed18369b",
+    "binding-1.review.json": "sha256:b017883448923dcce5d4b86f09574c1157deec59ac3e33cdada7c8a896ab1899",
+    "binding-2.json": "sha256:2269b4c87fc7e6f64cd88fcda1b7a8f62d0c8cc6003a4470151afea261875bce",
+    "binding-2.renderer.json": "sha256:c4701a1f8e6f9ef54484ff5b87d808772c3e2010e7ce70c71cb834ef46ff1298",
+    "binding-2.templates.json": "sha256:6077f653f6b8614a71f8b325e9befed4826d563d2e688c3dba9f05c4e4e181a4",
+    "binding-3.json": "sha256:21ddec6f5eb7fa20ca81b45deb3f9d7dc7b026f47d76c294345f5b914cdc2b35",
+    "binding-3.renderer.json": "sha256:c4701a1f8e6f9ef54484ff5b87d808772c3e2010e7ce70c71cb834ef46ff1298",
+    "binding-3.templates.json": "sha256:6077f653f6b8614a71f8b325e9befed4826d563d2e688c3dba9f05c4e4e181a4",
+    "case-0-rule-0.json": "sha256:80e8fbe82f884c73d627d2b2ac79e42febadd65bd21be8b44a5f23e157a7c867",
+    "case-0.initial.json": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "case-0.plan.json": "sha256:cab1188af95248f71da138afdc1696ed02ead185f1555b6008982cf3e8d499ad",
+    "protocol.schema.json": "sha256:ac1b7cd9c08e21482bd6c8587f1fa24a3fedc3b5b313becb10e876b023b3435b",
+    "suite.json": "sha256:6bd7c5da67dc19058f0c3f06ec3bf194bed1b2b1e1a2fc6ea727d986f83f1432"
+  }
+}

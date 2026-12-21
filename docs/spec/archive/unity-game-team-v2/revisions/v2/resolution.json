@@ -1,0 +1,44 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:156a1b2c7eff4409993780493f551abe55fcef1ed322ae8af130964510997c57",
+  "fields": [
+    {
+      "path": "/settings/entryMemberId",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/members",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/allowedRoutes",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxChildren",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxParallel",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/routingMode",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "任务内的派单由宿主工作流决策。"
+    },
+    {
+      "path": "/settings/workflow",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "固定成员选择、调度和验收规则及其检查目录。"
+    }
+  ]
+}

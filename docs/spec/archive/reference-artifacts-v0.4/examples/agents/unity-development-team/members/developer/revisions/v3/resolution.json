@@ -1,0 +1,93 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:8365f79fd798f20ff1a9624d2e04519cbe79f26fe972b2df7b5e7e5f4079f911",
+  "fields": [
+    {
+      "path": "/settings/agentType",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/typeContract",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/parameters",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/behavior",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/model/id",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/prompt/toolSets",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxModelRounds",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/model/version",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "示例模型配置解析到固定版本。"
+    },
+    {
+      "path": "/settings/model/binding",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "宿主固定模型绑定方式。"
+    },
+    {
+      "path": "/settings/model/parameters",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "示例适配器采用温度 0。"
+    },
+    {
+      "path": "/settings/prompt/maxInputTokens",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "示例适配器采用 4096 token 输入预算。"
+    },
+    {
+      "path": "/settings/prompt/rendererVersion",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "宿主固定渲染版本。"
+    },
+    {
+      "path": "/settings/prompt/toolChannel",
+      "source": "adapter_default",
+      "decision": "defaulted",
+      "reason": "工具通过独立工具字段提交。"
+    },
+    {
+      "path": "/settings/typeImplementation",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "宿主选择已登记的通用型实现。"
+    },
+    {
+      "path": "/settings/tools",
+      "source": "host_policy",
+      "decision": "applied",
+      "requested": [
+        "urn:example:tool:read-project-file",
+        "urn:example:tool:stage-project-change"
+      ]
+    }
+  ]
+}

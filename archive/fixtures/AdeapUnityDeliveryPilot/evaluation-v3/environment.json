@@ -1,0 +1,34 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalEnvironment",
+  "environmentId": "urn:libicrabot:evaluator:unity-delivery-frozen-pilot:v3:environment",
+  "environmentVersion": "3",
+  "fixture": {
+    "uri": "../cases.json",
+    "digest": "sha256:3db31f78a1fb4fe019a3902df2da09834e4d6d679cab5242bfa27216e7f08dd9"
+  },
+  "settings": {
+    "model": {
+      "id": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "provider": "local llama.cpp b12340",
+      "modelByteDigest": "sha256:2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+      "serverByteDigest": "sha256:2fa4bccec1979a808e58fe08d733a2dc20b0ee91245234d7d7f18ef53e53044e",
+      "temperature": 0,
+      "seed": 42,
+      "contextTokens": 16384,
+      "promptCache": "disabled at local server"
+    },
+    "unityVersion": "6000.3.0f1",
+    "budget": {
+      "maxModelCalls": 16,
+      "maxOutputTokensPerCall": 3072,
+      "maxTotalOutputTokens": 24576,
+      "maxToolCalls": 22,
+      "maxPublicTests": 2,
+      "maxElapsedMs": 480000
+    },
+    "cacheCondition": "disabled",
+    "isolation": "separate local workspace and conversation per trial",
+    "adjudication": "independent Unity Editor project copy with public and private EditMode tests"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "classification": "synthetic",
+  "issuer": "urn:example:authority:unity-installation",
+  "actorId": "urn:example:operator:mei",
+  "scope": {
+    "applicationId": "urn:example:application:production-unity",
+    "capabilityId": "urn:example:capability:unity-development"
+  },
+  "issuedAt": "2026-11-27T07:05:00Z",
+  "expiresAt": "2026-11-27T07:20:00Z",
+  "snapshotDigest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+  "permits": [
+    "evaluate_gate",
+    "enable"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "workId": "add-interaction-cooldown",
+  "objective": "为 Unity 交互组件添加可配置冷却，冷却期间忽略重复交互，到期后恢复响应。",
+  "acceptanceCriteria": [
+    {
+      "criterionId": "accepts-after-cooldown",
+      "description": "冷却时间到期后，下一次交互触发成功。"
+    },
+    {
+      "criterionId": "ignores-during-cooldown",
+      "description": "冷却时间内重复交互不会触发第二次操作。"
+    }
+  ]
+}

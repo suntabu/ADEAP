@@ -1,0 +1,50 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:memory-organizer",
+  "name": "记忆整理 Agent",
+  "agentType": "memory-agent",
+  "capability": {
+    "capabilityId": "urn:example:capability:organize-memory",
+    "description": "从获准材料提出带来源的模块化记忆变更。",
+    "inputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/MemoryAgentInput"
+    },
+    "outputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/MemoryAgentOutput"
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "classify",
+      "description": "区分本次约束、长期偏好、工作笔记和已验收结论。"
+    },
+    {
+      "responsibilityId": "propose",
+      "description": "提出内容、来源版本和目标范围，标注无法核实的事项。"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "organize-memory"
+    ],
+    "maxInputTokens": 1200
+  },
+  "tools": [],
+  "maxModelRounds": 1,
+  "parameters": {
+    "purposes": [
+      "session_seed",
+      "verified_project_summary"
+    ]
+  }
+}

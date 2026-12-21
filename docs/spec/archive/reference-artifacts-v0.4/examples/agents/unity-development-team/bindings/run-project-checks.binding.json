@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:run-project-checks",
+  "contract": {
+    "uri": "../contracts/run-project-checks.tool.json",
+    "digest": "sha256:290ca93a81b9431b020bfa216b147d426744fa4a69f3958bf234ceb02af247d3"
+  },
+  "modelName": "run_project_checks",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "3",
+    "sourceId": "urn:example:source:unity-review-approved-snapshot",
+    "sourceVersion": "unity-development-team-v3",
+    "nativeName": "runner.checkProject",
+    "scopeId": "urn:example:scope:unity-approved-snapshot-checks"
+  }
+}

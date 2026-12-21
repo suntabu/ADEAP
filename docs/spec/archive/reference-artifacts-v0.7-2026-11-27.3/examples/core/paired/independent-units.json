@@ -1,0 +1,14 @@
+{
+  "units": [
+    {
+      "caseId": "cooldown-bug",
+      "unitId": "cooldown-bug",
+      "trialIndex": 1
+    },
+    {
+      "caseId": "cooldown-feature",
+      "unitId": "cooldown-feature",
+      "trialIndex": 1
+    }
+  ]
+}

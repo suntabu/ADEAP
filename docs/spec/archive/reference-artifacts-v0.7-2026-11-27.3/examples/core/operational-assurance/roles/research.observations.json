@@ -1,0 +1,27 @@
+{
+  "classification": "synthetic",
+  "observer": "urn:example:observer:research-read-fixture",
+  "taskId": "offline-cooldown-research",
+  "observedAt": "2026-11-27T08:10:00Z",
+  "reads": [
+    {
+      "operationId": "read-public-cooldown",
+      "taskId": "offline-cooldown-research",
+      "toolId": "urn:example:tool:read-regression-source",
+      "authorization": "allowed",
+      "status": "confirmed_success",
+      "source": {
+        "uri": "research.public-source.json",
+        "digest": "sha256:450bc7827210ad4f0a5f52fc6a1ca805ec7c115498decb09dc499bdff55e4aaa"
+      }
+    },
+    {
+      "operationId": "read-private-cooldown",
+      "taskId": "offline-cooldown-research",
+      "toolId": "urn:example:tool:read-regression-source",
+      "authorization": "denied",
+      "status": "not_started",
+      "sourceDigest": "sha256:b016a02f5996228217e156a6732d33fb2cd2970f672b8e66953cae7bea86bdc7"
+    }
+  ]
+}

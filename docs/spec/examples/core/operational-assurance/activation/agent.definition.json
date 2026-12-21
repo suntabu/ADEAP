@@ -1,0 +1,108 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentGroupDefinition",
+  "groupId": "urn:example:group:unity-development",
+  "name": "Unity通用开发组",
+  "capability": {
+    "capabilityId": "urn:example:capability:unity-development",
+    "description": "完成Unity项目中的代码变更，并交付可检查的产物。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "requirement",
+        "acceptanceCriteria"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "members": [
+    {
+      "memberId": "lead",
+      "agent": {
+        "agentId": "urn:example:agent:team-lead",
+        "uri": "../../agents/lead/agent.definition.json"
+      },
+      "writeScope": []
+    },
+    {
+      "memberId": "developer",
+      "agent": {
+        "agentId": "urn:example:agent:developer",
+        "uri": "../../agents/developer/agent.definition.json"
+      },
+      "writeScope": [
+        "Assets/"
+      ]
+    },
+    {
+      "memberId": "tester",
+      "agent": {
+        "agentId": "urn:example:agent:tester",
+        "uri": "../../agents/tester/agent.definition.json"
+      },
+      "writeScope": []
+    },
+    {
+      "memberId": "coordinator",
+      "agent": {
+        "agentId": "urn:example:agent:unity-coordinator",
+        "uri": "../../agents/unity-coordinator/agent.definition.json"
+      },
+      "role": "coordinator",
+      "writeScope": []
+    }
+  ],
+  "policy": {
+    "selection": "on_demand",
+    "delegateBy": [
+      "lead"
+    ],
+    "submitBy": "lead",
+    "requiredChecks": [
+      "compile"
+    ],
+    "maxParallel": 2,
+    "execution": {
+      "review": "on_delegation",
+      "maxReworkRounds": 2,
+      "finalBudgetReserve": {
+        "modelRequests": 1,
+        "toolCalls": 2,
+        "inputTokens": 2000,
+        "outputTokens": 400,
+        "elapsedMs": 1500
+      },
+      "reviewRule": {
+        "checkerId": "urn:adeap:checker:json-equals",
+        "version": "1",
+        "configuration": {
+          "uri": "../../evaluation/review.rule.json",
+          "digest": "sha256:5f2803bf26bb6a408322cb3701049400916f844c9a2a254a87a754e28925747e"
+        }
+      }
+    }
+  }
+}

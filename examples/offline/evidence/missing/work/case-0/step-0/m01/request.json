@@ -1,0 +1,75 @@
+{
+  "model": "synthetic-orders",
+  "messages": [
+    {
+      "role": "system",
+      "content": "库存 available 大于或等于订购量 quantity 时可发货，dispatch.action 填 ship，notice.code 填 ready。库存不足则整单等待，分别填 backorder、waiting。禁止拆单。\n根据可用库存生成发货单和客户通知。\n必须依次使用两个工具。第一轮调用 lookup_stock 查询订单 SKU，第二轮按查询结果调用 record_order 同时保存两张单据。orderId 须逐字复制 input.orderId，不可递增、递减或另编编号。最后返回状态 JSON。 库存不足时核对发货动作与客户通知，禁止部分发货。"
+    },
+    {
+      "role": "user",
+      "content": "{\"input\": {\"orderId\": \"R102\", \"sku\": \"B08\", \"quantity\": 3}, \"files\": {}, \"writeScope\": [\"dispatch.json\", \"notice.json\"], \"prior\": {}, \"feedback\": {}, \"outputSchema\": {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"string\", \"enum\": [\"recorded\", \"blocked\"]}}, \"required\": [\"status\"], \"additionalProperties\": false}, \"instruction\": \"Use authorized tools for changes. Finish with one JSON object matching outputSchema.\"}"
+    }
+  ],
+  "temperature": 0,
+  "max_tokens": 400,
+  "stream": false,
+  "seed": 731,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup_stock",
+        "description": "按 SKU 查询可用库存。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sku"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "record_order",
+        "description": "一次保存同一订单的发货单和客户通知。orderId 为输入订单号，action 为发货动作，code 为通知代码。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "ship",
+                "backorder"
+              ]
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "ready",
+                "waiting"
+              ]
+            }
+          },
+          "required": [
+            "orderId",
+            "action",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "parallel_tool_calls": false
+}

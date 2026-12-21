@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "EvalDecision",
+  "report": {
+    "uri": "baseline.report.json",
+    "digest": "sha256:7497c003bbc7ac987118f9e44e5bc5fd9e728b54bc488250b98f16faddef0aa8"
+  },
+  "policy": {
+    "uri": "policy.json",
+    "digest": "sha256:cc4397de4dfebdeb69f1a7e0a8a76a09d8fba58c7e5d4815aecbb298f3e8d00a"
+  },
+  "decidedAt": "2026-11-23T00:00:31Z",
+  "decision": "reject",
+  "reason": "pass_threshold_not_met"
+}

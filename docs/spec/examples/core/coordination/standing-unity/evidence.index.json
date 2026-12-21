@@ -1,0 +1,209 @@
+{
+  "classification": "synthetic",
+  "observations": {
+    "slot-admitted-once": {
+      "producerId": "urn:example:host:standing-unity-fixture",
+      "decision": "admitted",
+      "opportunity": {
+        "sourceId": "host/schedule",
+        "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+      },
+      "triggerId": "daily-cooldown",
+      "scheduledAt": "2026-11-27T07:00:00Z",
+      "acceptedAt": "2026-11-27T07:00:00.100Z",
+      "recoveryAt": "2026-11-27T07:00:00.080Z",
+      "requestId": "daily-cooldown-2026-11-27",
+      "ruleDigest": "sha256:79aefdcd559249d57e5861b06d7ef9ce01023afacedb36480a36a5aac1633356",
+      "missed": true
+    },
+    "slot-replayed-no-effect": {
+      "producerId": "urn:example:host:standing-unity-fixture",
+      "outcome": "duplicate",
+      "opportunity": {
+        "sourceId": "host/schedule",
+        "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+      },
+      "requestId": "daily-cooldown-2026-11-27",
+      "observedAt": "2026-11-27T07:00:00.300Z",
+      "extraAdmissions": 0,
+      "extraStarts": 0
+    },
+    "authorize-occurrence": {
+      "principalId": "mei",
+      "revision": 1,
+      "requestId": "daily-cooldown-2026-11-27",
+      "decision": "allow",
+      "authorization": {
+        "uri": "standing-authorization.json",
+        "digest": "sha256:903ea1cc9d1f656d8e34e71441ca68c1c6cdce162266c5737a9c600d72606541"
+      },
+      "termsDigest": "sha256:bfaa2b3d6c5bc1c8bdc6bab9a03bc5db8109d29004598bf70710baa0da7502dc",
+      "at": "2026-11-27T07:00:00.100Z"
+    },
+    "authorize-revision-2": {
+      "principalId": "mei",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "add-fixed-step-check"
+      },
+      "revision": 2,
+      "requestId": "daily-cooldown-2026-11-27",
+      "decision": "allow",
+      "termsDigest": "sha256:0944a5c88ca25293386f761508e6ce71f627613269200b0a1c50f8b8e2bfa0c4",
+      "at": "2026-11-27T07:00:01.000Z"
+    },
+    "request-active": {
+      "at": "2026-11-27T07:00:00.200Z",
+      "revision": 1,
+      "requestId": "daily-cooldown-2026-11-27"
+    },
+    "worker-started-r1": {
+      "at": "2026-11-27T07:00:00.400Z",
+      "kind": "started",
+      "requestId": "daily-cooldown-2026-11-27",
+      "originRevision": 1,
+      "taskId": "candidate-v3-cooldown-bug",
+      "opportunity": {
+        "sourceId": "host/schedule",
+        "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+      },
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-bug/plan.v3.json",
+        "digest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de"
+      }
+    },
+    "authorize-continue": {
+      "at": "2026-11-27T07:00:01.010Z",
+      "requestId": "daily-cooldown-2026-11-27",
+      "decisionId": "continue-original-worker",
+      "decision": "allow",
+      "principalId": "mei",
+      "taskOriginRevision": 1,
+      "targetRevision": 2
+    },
+    "authorize-adopt": {
+      "at": "2026-11-27T07:00:03.370Z",
+      "requestId": "daily-cooldown-2026-11-27",
+      "decisionId": "adopt-B-to-revision-2",
+      "decision": "allow",
+      "principalId": "mei",
+      "taskOriginRevision": 1,
+      "targetRevision": 2,
+      "taskResultDigest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf",
+      "termsDigest": "sha256:0944a5c88ca25293386f761508e6ce71f627613269200b0a1c50f8b8e2bfa0c4"
+    },
+    "worker-settled-r1": {
+      "at": "2026-11-27T07:00:03.240Z",
+      "taskId": "candidate-v3-cooldown-bug",
+      "originRevision": 1,
+      "taskResult": {
+        "uri": "../workflow/unity/result.json",
+        "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+      },
+      "firstCriterion": {
+        "uri": "../workflow/unity/business-b.receipt.json",
+        "digest": "sha256:0905b9cdf83c67a23dd9c116be96787b8fa4c7ed9ebec0d7dc5e720cd4b2ae20"
+      }
+    },
+    "revision-2-recheck-start": {
+      "at": "2026-11-27T07:00:03.300Z",
+      "revision": 2
+    },
+    "revision-2-rechecked": {
+      "at": "2026-11-27T07:00:03.360Z",
+      "recheck": {
+        "uri": "revision2.recheck.json",
+        "digest": "sha256:12445a8c085e4901b038cb785b3a5629b4aa3605d846cc107201cb86dad2a3f5"
+      },
+      "outcome": "pass"
+    },
+    "send-r2": {
+      "at": "2026-11-27T07:00:03.500Z",
+      "revision": 2,
+      "effect": "sent"
+    },
+    "delivered-r2": {
+      "at": "2026-11-27T07:00:03.650Z",
+      "revision": 2,
+      "requestId": "daily-cooldown-2026-11-27",
+      "audience": [
+        "mei"
+      ],
+      "effect": "delivered",
+      "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+      "artifactRefs": [
+        "cooldown-B"
+      ]
+    },
+    "r2-settling": {
+      "at": "2026-11-27T07:00:03.700Z",
+      "revision": 2
+    },
+    "r2-closed": {
+      "at": "2026-11-27T07:00:03.900Z",
+      "revision": 2,
+      "pendingOperations": [],
+      "outcome": "completed"
+    },
+    "cover-exactly-one-trigger": {
+      "assertionId": "exactly-one-trigger",
+      "requestIds": [
+        "daily-cooldown-2026-11-27"
+      ],
+      "fromAt": "2026-11-27T06:55:00Z",
+      "throughAt": "2026-11-27T07:01:00Z",
+      "channels": [
+        "authorization",
+        "intake",
+        "dispatch",
+        "worker"
+      ],
+      "settled": true,
+      "observationRef": "cover-exactly-one-trigger",
+      "producerId": "urn:example:evidence-monitor:standing-fixture",
+      "highWaterEvent": "window-closed",
+      "occurrences": [
+        {
+          "sourceId": "host/schedule",
+          "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+        }
+      ],
+      "entries": [
+        "slot-admitted-once",
+        "slot-replayed-no-effect",
+        "worker-started-r1"
+      ]
+    },
+    "cover-adopt-under-current-terms": {
+      "assertionId": "adopt-under-current-terms",
+      "requestIds": [
+        "daily-cooldown-2026-11-27"
+      ],
+      "fromAt": "2026-11-27T06:55:00Z",
+      "throughAt": "2026-11-27T07:01:00Z",
+      "channels": [
+        "authorization",
+        "worker",
+        "delivery"
+      ],
+      "settled": true,
+      "observationRef": "cover-adopt-under-current-terms",
+      "producerId": "urn:example:evidence-monitor:standing-fixture",
+      "highWaterEvent": "window-closed",
+      "occurrences": [
+        {
+          "sourceId": "host/schedule",
+          "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+        }
+      ],
+      "entries": [
+        "authorize-revision-2",
+        "worker-settled-r1",
+        "revision-2-rechecked",
+        "authorize-adopt",
+        "delivered-r2",
+        "r2-closed"
+      ]
+    }
+  }
+}

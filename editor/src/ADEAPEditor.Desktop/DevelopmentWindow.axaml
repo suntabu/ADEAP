@@ -1,0 +1,100 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AdeapEditor.Desktop.DevelopmentWindow"
+        Title="{DynamicResource Localization.Adeap.DevTitle}"
+        Width="940" Height="785" MinWidth="780" MinHeight="590"
+        WindowStartupLocation="CenterOwner">
+    <Window.Styles>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Opacity" Value="0.82"/>
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="*,Auto" Margin="24,18" RowSpacing="12">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="BodyPanel" Spacing="12" Margin="0,0,12,0">
+                <TextBlock x:Name="Heading" Text="{DynamicResource Localization.Adeap.DevHeading}" FontSize="21" FontWeight="SemiBold"/>
+                <TextBlock Text="{DynamicResource Localization.Adeap.DevIntro}" Classes="editorMuted" TextWrapping="Wrap"/>
+                <Grid ColumnDefinitions="104,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                    <TextBlock Classes="field" Text="{DynamicResource Localization.Adeap.DevBase}"/>
+                    <ComboBox x:Name="Baseline" Grid.Column="1" Grid.ColumnSpan="2"/>
+                    <Button x:Name="Prepare" Grid.Column="3" Click="OnPrepare" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Localization.Adeap.DevPrepare}"/>
+                    <TextBlock Classes="field" Grid.Row="1" Text="{DynamicResource Localization.Adeap.DevCandidate}"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Candidates" SelectionChanged="OnCandidate"/>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="Inspect" Click="OnInspect" Content="{DynamicResource Localization.Adeap.DevInspect}"/>
+                        <Button x:Name="Publish" Click="OnPublish" Content="{DynamicResource Localization.Adeap.DevPublish}"/>
+                    </StackPanel>
+                    <Button Grid.Row="1" Grid.Column="3" x:Name="Run" Classes="accent" Click="OnRun" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Localization.Adeap.DevRun}"/>
+                    <TextBlock Grid.Row="2" Classes="field" Text="{DynamicResource Localization.Adeap.DevPublished}"/>
+                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="Published" SelectionChanged="OnPublished"/>
+                    <Button Grid.Row="2" Grid.Column="2" x:Name="SwitchDefault" Click="OnSwitch" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Localization.Adeap.DevSwitch}"/>
+                    <Button Grid.Row="2" Grid.Column="3" x:Name="Rollback" Click="OnRollback" HorizontalAlignment="Stretch"
+                            Content="{DynamicResource Localization.Adeap.DevRollback}"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock x:Name="CurrentLabel" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <Button Grid.Column="1" Click="OnRefresh" Content="{DynamicResource Localization.Adeap.DevRefresh}"/>
+                </Grid>
+                <Border x:Name="Confirmation" IsVisible="False" Padding="12" CornerRadius="6"
+                        Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <TextBlock x:Name="Question" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" x:Name="Confirm" Classes="accent" Click="OnConfirm"
+                                Content="{DynamicResource Localization.Adeap.DevConfirm}"/>
+                        <Button Grid.Column="2" x:Name="CancelAction" Click="OnCancelAction"
+                                Content="{DynamicResource Localization.Adeap.DevCancel}"/>
+                    </Grid>
+                </Border>
+                <Expander Header="{DynamicResource Localization.Adeap.DevResources}" HorizontalAlignment="Stretch" x:Name="Bindings">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="120,*,110,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+                            <TextBlock Classes="field" Text="{DynamicResource Localization.Adeap.DevEndpoint}"/>
+                            <TextBox Grid.Column="1" Grid.ColumnSpan="3" x:Name="ModelEndpoint"/>
+                            <TextBlock Grid.Row="1" Classes="field" Text="{DynamicResource Localization.Adeap.DevAlias}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="ModelAlias"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Classes="field" Text="{DynamicResource Localization.Adeap.DevModelVersion}"/>
+                            <TextBox Grid.Row="1" Grid.Column="3" x:Name="ModelVersion"/>
+                        </Grid>
+                        <TextBlock Classes="editorMuted" Text="{DynamicResource Localization.Adeap.DevResourceHint}" TextWrapping="Wrap"/>
+                        <StackPanel x:Name="BriefSection" IsVisible="False" Spacing="4">
+                            <TextBlock Classes="editorMuted" TextWrapping="Wrap" Text="{DynamicResource Localization.Adeap.DevBrief}"/>
+                            <TextBox x:Name="Brief" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2048" MaxHeight="116"/>
+                        </StackPanel>
+                        <Grid x:Name="UnityResource" IsVisible="False" ColumnDefinitions="115,*,Auto" ColumnSpacing="10">
+                            <TextBlock Classes="field" Text="Unity Editor"/>
+                            <TextBox Grid.Column="1" x:Name="Unity" PlaceholderText="ADEAP_UNITY_EDITOR"/>
+                            <Button Grid.Column="2" Click="Browse" Tag="Unity" Content="{DynamicResource Localization.Adeap.DevBrowse}"/>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+                <Border Height="1" Background="{DynamicResource SystemControlForegroundBaseLowBrush}"/>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{DynamicResource Localization.Adeap.DevResults}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="17"/>
+                    <Button Grid.Column="1" x:Name="Deliveries" Click="OnDeliveries" Content="{DynamicResource Localization.Adeap.DevDeliveries}"/>
+                </Grid>
+                <Grid ColumnDefinitions="104,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                    <TextBlock Classes="field" Text="{DynamicResource Localization.Adeap.DevBatch}"/>
+                    <ComboBox Grid.Column="1" x:Name="Batches" SelectionChanged="OnBatch"/>
+                    <Button Grid.Column="2" x:Name="Rescore" Click="OnRescore" Content="{DynamicResource Localization.Adeap.DevRescore}"/>
+                    <TextBlock Grid.Row="1" Classes="field" Text="{DynamicResource Localization.Adeap.DevHistory}"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Prior" SelectionChanged="OnPrior"/>
+                    <Button Grid.Row="1" Grid.Column="2" x:Name="Clear" Click="OnClear" Content="{DynamicResource Localization.Adeap.DevClear}"/>
+                </Grid>
+                <TextBlock x:Name="Empty" Classes="editorMuted" TextWrapping="Wrap" Text="{DynamicResource Localization.Adeap.DevEmpty}"/>
+                <Grid x:Name="Metrics" ColumnDefinitions="1.3*,*,*,*" ColumnSpacing="8" RowSpacing="6"/>
+                <SelectableTextBlock x:Name="Location" FontSize="12" Classes="editorMuted" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Spacing="6">
+            <ProgressBar x:Name="Busy" Height="3" IsIndeterminate="True" IsVisible="False"/>
+            <SelectableTextBlock x:Name="Status" TextWrapping="Wrap" MaxHeight="78"/>
+        </StackPanel>
+    </Grid>
+</Window>

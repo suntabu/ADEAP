@@ -1,0 +1,57 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "TaskPlan",
+  "taskId": "baseline-cooldown-feature",
+  "targetRevision": {
+    "uri": "../../agents/solo/revision.v1.json",
+    "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+  },
+  "input": {
+    "requirement": "增加获准重新充能功能。",
+    "acceptanceCriteria": [
+      "冷却结束后允许重新充能。"
+    ]
+  },
+  "initialState": {
+    "uri": "../../evaluation/initial-state.json",
+    "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+  },
+  "members": [
+    {
+      "memberId": "solo",
+      "instanceId": "baseline-cooldown-feature/solo",
+      "revision": {
+        "uri": "../../agents/solo/revision.v1.json",
+        "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+      },
+      "writeScope": [
+        "Assets/Cooldown.json"
+      ]
+    }
+  ],
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "submitBy": "solo",
+  "requiredChecks": [
+    "compile"
+  ],
+  "delegations": [],
+  "checkRules": [
+    {
+      "checkId": "compile",
+      "rule": {
+        "checkerId": "urn:adeap:checker:process-tests",
+        "configuration": {
+          "uri": "../../evaluation/public-compile.rule.json",
+          "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+        },
+        "version": "1"
+      }
+    }
+  ]
+}

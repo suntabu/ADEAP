@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <RestorePackagesWithLockFile Condition="'$(MSBuildProjectExtension)' == '.csproj' and Exists('$(MSBuildProjectFullPath)')">true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

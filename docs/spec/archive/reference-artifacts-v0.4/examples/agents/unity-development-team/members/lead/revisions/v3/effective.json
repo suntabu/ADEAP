@@ -1,0 +1,92 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:lead"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "3"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "项目负责人",
+        "objective": "负责根任务，审查本次暂存变更并汇总任务验收结果。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "review-change-set",
+          "description": "读取当前任务的封存变更集，依据任务要求给出带 changeSetId 的结构化审查结论。"
+        },
+        {
+          "responsibilityId": "summarize-delivery",
+          "description": "汇总工作流的已完成事项、审查结论、测试回执和仍需处理的验收项。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:read-project-file",
+        "binding": {
+          "uri": "../../../../bindings/read-project-file.binding.json",
+          "digest": "sha256:6abb6da2f62e106a807b2cb15410c7490c25d632d274e6a5b1ab91461e77391f"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/workspace-read-scope.json",
+          "digest": "sha256:b77899518c7fdbe5251a5726eaffb7320a6e901c00e832ee1d93d764e5a7d072"
+        }
+      },
+      {
+        "toolId": "urn:example:tool:read-staged-diff",
+        "binding": {
+          "uri": "../../../../bindings/read-staged-diff.binding.json",
+          "digest": "sha256:625dce340541137a9792f9786748fa60b5c025347aeae2b5ed456526ad3e13d7"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/staged-diff-read-scope.json",
+          "digest": "sha256:7d678fb3b05a029744c1e621449f1c5e179fd9b0244586fc4c70350f74a54ecc"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:read-project-file",
+          "urn:example:tool:read-staged-diff"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-development-renderer-v3",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 4
+  }
+}

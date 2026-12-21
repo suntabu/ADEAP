@@ -1,0 +1,76 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "TaskPlan",
+  "taskId": "R102",
+  "targetSnapshot": {
+    "uri": "binding-1.json",
+    "digest": "sha256:a2bfe3c68c78f1608678bf8937f8184349e107a1448e487b71d44f27d3731af8"
+  },
+  "initialState": {
+    "uri": "case-0.initial.json",
+    "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "input": {
+    "orderId": "R102",
+    "sku": "B08",
+    "quantity": 3
+  },
+  "members": [
+    {
+      "memberId": "supervisor",
+      "instanceId": "case-0-0",
+      "snapshot": {
+        "uri": "binding-2.json",
+        "digest": "sha256:7467697ff4b20698b0391fc4370f1c58942183cf99814cf60158ee648b7203a2"
+      },
+      "writeScope": []
+    },
+    {
+      "memberId": "clerk",
+      "instanceId": "case-0-1",
+      "snapshot": {
+        "uri": "binding-3.json",
+        "digest": "sha256:171c63803caa7ac69098e108457025bd0fa35dd9da654715b5e72f5053ce0081"
+      },
+      "writeScope": [
+        "dispatch.json",
+        "notice.json"
+      ]
+    }
+  ],
+  "submitBy": "supervisor",
+  "delegations": [
+    {
+      "from": "supervisor",
+      "to": "clerk",
+      "writeScope": [
+        "dispatch.json",
+        "notice.json"
+      ],
+      "objective": "必须依次使用两个工具。第一轮调用 lookup_stock 查询订单 SKU，第二轮按查询结果调用 record_order 同时保存两张单据。orderId 须逐字复制 input.orderId，不可递增、递减或另编编号。最后返回状态 JSON。 库存不足时核对发货动作与客户通知，禁止部分发货。"
+    }
+  ],
+  "requiredChecks": [
+    "association"
+  ],
+  "checkRules": [
+    {
+      "checkId": "association",
+      "rule": {
+        "checkerId": "urn:adeap:checker:json-equals",
+        "version": "1",
+        "configuration": {
+          "uri": "case-0-rule-0.json",
+          "digest": "sha256:e9e601c31f9722f54439bf0452e532ea7066df3648e4b590b536f7725e09ce63"
+        }
+      }
+    }
+  ],
+  "budget": {
+    "modelRequests": 5,
+    "toolCalls": 2,
+    "inputTokens": 20000,
+    "outputTokens": 2200,
+    "elapsedMs": 180000
+  }
+}

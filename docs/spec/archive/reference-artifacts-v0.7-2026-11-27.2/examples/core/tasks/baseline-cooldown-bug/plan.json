@@ -1,0 +1,57 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "TaskPlan",
+  "taskId": "baseline-cooldown-bug",
+  "targetSnapshot": {
+    "uri": "../../agents/solo/snapshot.v1.json",
+    "digest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681"
+  },
+  "input": {
+    "requirement": "修复第二次冷却错误。",
+    "acceptanceCriteria": [
+      "第二次到期时刻为30。"
+    ]
+  },
+  "initialState": {
+    "uri": "../../evaluation/initial-state.json",
+    "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+  },
+  "members": [
+    {
+      "memberId": "solo",
+      "instanceId": "baseline-cooldown-bug/solo",
+      "snapshot": {
+        "uri": "../../agents/solo/snapshot.v1.json",
+        "digest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681"
+      },
+      "writeScope": [
+        "Assets/Cooldown.json"
+      ]
+    }
+  ],
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "submitBy": "solo",
+  "requiredChecks": [
+    "compile"
+  ],
+  "delegations": [],
+  "checkRules": [
+    {
+      "checkId": "compile",
+      "rule": {
+        "checkerId": "urn:adeap:checker:process-tests",
+        "configuration": {
+          "uri": "../../evaluation/public-compile.rule.json",
+          "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+        },
+        "version": "1"
+      }
+    }
+  ]
+}

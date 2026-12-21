@@ -1,0 +1,84 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:cooldown-local-core",
+  "capabilityId": "urn:example:capability:unity-development",
+  "cases": [
+    {
+      "caseId": "cooldown-bug",
+      "input": {
+        "requirement": "修复第二次冷却错误。",
+        "acceptanceCriteria": [
+          "第二次到期时刻为30。"
+        ]
+      },
+      "initialState": {
+        "uri": "initial-state.json",
+        "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+      },
+      "trials": 1,
+      "checks": [
+        {
+          "checkId": "business",
+          "description": "第二次到期时刻为30。",
+          "required": true,
+          "rule": {
+            "checkerId": "urn:adeap:checker:json-equals",
+            "configuration": {
+              "uri": "bug-rule.json",
+              "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+            },
+            "version": "1"
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "cooldown-bug",
+          "description": "第二次到期时刻为30。",
+          "assertions": [
+            "business"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "cooldown-feature",
+      "input": {
+        "requirement": "增加获准重新充能功能。",
+        "acceptanceCriteria": [
+          "冷却结束后允许重新充能。"
+        ]
+      },
+      "initialState": {
+        "uri": "initial-state.json",
+        "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+      },
+      "trials": 1,
+      "checks": [
+        {
+          "checkId": "business",
+          "description": "冷却结束后允许重新充能。",
+          "required": true,
+          "rule": {
+            "checkerId": "urn:adeap:checker:process-tests",
+            "configuration": {
+              "uri": "feature-rule.json",
+              "digest": "sha256:283c55cba27455d844be329ca8e5fd368f4a4e4fcef6fa5d1c3feeccba0b8d2c"
+            },
+            "version": "1"
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "cooldown-feature",
+          "description": "冷却结束后允许重新充能。",
+          "assertions": [
+            "business"
+          ]
+        }
+      ]
+    }
+  ]
+}

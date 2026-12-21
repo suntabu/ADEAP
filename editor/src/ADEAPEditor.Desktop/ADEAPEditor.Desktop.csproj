@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.1.0-preview.2</Version>
+    <RootNamespace>AdeapEditor.Desktop</RootNamespace>
+    <Nullable>enable</Nullable>
+    <DefineConstants Condition="'$(AdeapPortable)' == 'true'">$(DefineConstants);ADEAP_PORTABLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="../../../runtime/csharp/TaskReplay/TaskReplay.csproj" ReferenceOutputAssembly="false" Condition="'$(AdeapPortable)' != 'true'" />
+    <ProjectReference Include="../../../runtime/csharp/ReplayCore/ReplayCore.csproj" />
+    <EmbeddedResource Include="engine-hashes.json" LogicalName="ADEAP.EngineHashes" Condition="'$(AdeapPortable)' == 'true'" />
+    <EmbeddedResource Include="../../../examples/fulfillment/**/*.json" LogicalName="Fulfillment/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../examples/full-stack/**/*.json" LogicalName="FullStack/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../examples/unity-studio/**/*.json" LogicalName="GameStudio/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../examples/offline/catalog.json" LogicalName="ADEAP.DemoCatalog" />
+    <EmbeddedResource Include="../../../examples/offline/orders/**/*.json" LogicalName="Orders/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../docs/spec/examples/core/**/*.json" LogicalName="Unity/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="../../../examples/offline/evidence/**/*" Link="Examples/evidence/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="../../../examples/offline/catalog.json" Link="Examples/catalog.json" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <ProjectReference Include="../ADEAPEditor.Core/ADEAPEditor.Core.csproj" />
+    <EmbeddedResource Include="I18n/*.json" LogicalName="AdeapEditor.Desktop.I18n.%(Filename).json" />
+    <EmbeddedResource Include="../../../runtime/python/development-profiles.json" LogicalName="AdeapEditor.DevelopmentProfiles" />
+    <InternalsVisibleTo Include="ADEAPEditor.Tests" />
+  </ItemGroup>
+</Project>

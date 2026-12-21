@@ -1,0 +1,24 @@
+{
+  "model": "synthetic-orders",
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "id": "demo-1",
+            "type": "function",
+            "function": {
+              "name": "record_order",
+              "arguments": "{\"orderId\": \"R102\", \"action\": \"ship\", \"code\": \"ready\"}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20
+  }
+}

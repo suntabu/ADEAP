@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "review",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "verified",
+        "needs_revision"
+      ]
+    },
+    "review": {
+      "enum": [
+        "approved",
+        "changes_requested",
+        "not_reviewed"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterionId",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "criterionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "const": "approved"
+          },
+          "checks": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "state": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review": {
+            "enum": [
+              "changes_requested",
+              "not_reviewed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

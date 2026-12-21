@@ -1,0 +1,8 @@
+{
+  "templates": [
+    {
+      "templateId": "coordination",
+      "content": "按授权处理事件。使用明确的任务标识。归属不清时先追问。由执行组完成业务工作。"
+    }
+  ]
+}

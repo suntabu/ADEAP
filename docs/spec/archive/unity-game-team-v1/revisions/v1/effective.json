@@ -1,0 +1,67 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "1"
+  },
+  "settings": {
+    "entryMemberId": "lead",
+    "allowedRoutes": [
+      {
+        "from": "lead",
+        "to": "gameplay",
+        "actions": [
+          "delegate"
+        ]
+      },
+      {
+        "from": "lead",
+        "to": "ui",
+        "actions": [
+          "delegate"
+        ]
+      },
+      {
+        "from": "lead",
+        "to": "qa",
+        "actions": [
+          "delegate"
+        ]
+      }
+    ],
+    "maxChildren": 3,
+    "maxParallel": 2,
+    "members": [
+      {
+        "memberId": "lead",
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:066c276148fecd7b32940303e560b5fdb2fb9e10ccbf0a9fbd3f2eece8da8947"
+      },
+      {
+        "memberId": "gameplay",
+        "agentId": "urn:example:agent:unity-game-team:gameplay",
+        "revisionDigest": "sha256:4139dda0a7f16fad624da6f04e1b11de3a772da27188c5fc679f45f053c7e4f5"
+      },
+      {
+        "memberId": "ui",
+        "agentId": "urn:example:agent:unity-game-team:ui",
+        "revisionDigest": "sha256:a6ac4970a4404071e0c4c514163bd9dd2721093ecca0153c86e9c3d13351ee76"
+      },
+      {
+        "memberId": "qa",
+        "agentId": "urn:example:agent:unity-game-team:qa",
+        "revisionDigest": "sha256:b7126f6ba8e5719bd6e1c8645d5762d5dabe3dffe789b60ae204ed7331161d13"
+      }
+    ],
+    "routingMode": "workflow",
+    "workflow": {
+      "uri": "../../workflow/feature-delivery.workflow.json",
+      "digest": "sha256:7e1ec6e3706f2d36762111bbea53964a77683b247d220aadd62f0465f076516f"
+    }
+  }
+}

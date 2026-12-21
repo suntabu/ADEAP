@@ -1,0 +1,259 @@
+{
+  "title": "Unity 冷却候选验收和杭州两日行程（领域提示词开发集）",
+  "group": "agents/unity-team",
+  "coordinator": "coordination/workflow/coordinator",
+  "spec": "spec-revision.2026-12-20.1.json",
+  "profiles": {
+    "deny": 0,
+    "allow": 2
+  },
+  "model": {
+    "endpoint": "http://127.0.0.1:18742/v1/chat/completions",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "parameters": {
+      "temperature": 0,
+      "maxOutputTokens": 1500,
+      "seed": 731
+    },
+    "weights": "env:ADEAP_MODEL_WEIGHTS",
+    "server": "env:ADEAP_MODEL_SERVER"
+  },
+  "host": {
+    "toolBindings": {
+      "urn:example:tool:edit-project": {
+        "resourceId": "local-project-editor",
+        "modelName": "edit_project",
+        "version": "1",
+        "operation": "replace"
+      },
+      "urn:local:tool:editmode": {
+        "resourceId": "unity-editmode",
+        "modelName": "run_editmode",
+        "version": "1",
+        "operation": "check",
+        "checkId": "compile"
+      }
+    },
+    "extensions": {
+      "urn:example:agent:tester": [
+        {
+          "toolId": "urn:local:tool:editmode",
+          "description": "运行当前工作区的公开 Unity EditMode 回归测试，返回真实失败诊断。无需参数。",
+          "access": "read",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              },
+              "diagnostic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "passed",
+              "diagnostic"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "instructions": {
+      "urn:example:agent:team-lead": "你是提交负责人。先看实际回执。对已有候选必须先取得公开测试诊断，未测试前不要要求重写。公开失败时根据诊断提出负责成员和具体修复要求，由宿主判定授权。复核时核对最新产物与测试结果。只有通过才可 approved。决定说明请用中文。 每次应选择能解决当前问题的执行者，给出一句实际任务指令，只有不能补救时才停止。 产物一旦改变，既有测试即失效。只有当前产物的合格测试回执才是有效证据。",
+      "urn:example:agent:developer": "通过已授权工具写回完整源码，保持公有 API、命名空间及 Unity 序列化。仅限同一类的简单 C# 数值与布尔运算，不可调用外部库。按测试反馈修复精度问题，保持传入时间的完整精度。不要用容差提前放行。 时间戳是 double。修复时排查存储字段及赋值路径的精度损失，所有时间戳存储与计算全程使用 double，禁止窄化转换；序列化的时长字段和公有 API 保持不变。确保工具给出的文件是有实质改动的完整源码。",
+      "urn:example:agent:tester": "请实际调用已授权测试工具验证当前候选。不得根据代码猜测测试结果。",
+      "urn:example:agent:workflow-assistant": "你有权为当前用户启动目录中的匹配执行者。startTask:标识 表示启动执行，reply 只读自办。若可匹配且需操作，请直接派发。只有缺少实际必要条件才 ask，理由不超过一句话。 对行程类直接回复，按输入提供的信息严格填字段。每个上午有且只有一个地点，待核实项仅列类别名，按用户顺序，不加地名和解释。"
+    },
+    "checker": {
+      "id": "compile",
+      "editor": "env:ADEAP_UNITY_EDITOR",
+      "timeout": 180,
+      "tests": [
+        "AdeapUnityCooldown.Tests.InteractionCooldownTests.AcceptsAfterCooldown",
+        "AdeapUnityCooldown.Tests.InteractionCooldownTests.IgnoresDuringCooldown"
+      ],
+      "launcher": "examples/unity-cooldown/check.ps1",
+      "project": "examples/unity-cooldown/project",
+      "allowedSource": "Assets/Scripts/InteractionCooldown.cs",
+      "guard": "examples/unity-cooldown/guard.py",
+      "independentTests": [
+        "AdeapUnityCooldown.Tests.AdditionalChecks.RejectionDoesNotMoveExpiry"
+      ]
+    }
+  },
+  "budget": {
+    "modelRequests": 16,
+    "toolCalls": 10,
+    "inputTokens": 60000,
+    "outputTokens": 20000,
+    "elapsedMs": 900000
+  },
+  "coordBudget": {
+    "modelRequests": 2,
+    "toolCalls": 2,
+    "inputTokens": 8000,
+    "outputTokens": 3000,
+    "elapsedMs": 60000
+  },
+  "workerId": "unity-development",
+  "workspaceId": "isolated-project",
+  "initial": {
+    "path": "Assets/Scripts/InteractionCooldown.cs",
+    "source": "examples/unity-cooldown/candidate.cs",
+    "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+  },
+  "events": [
+    {
+      "sourceId": "desktop",
+      "eventId": "audit",
+      "eventType": "request",
+      "threadId": "engineering",
+      "principalId": "user",
+      "content": {
+        "requirement": "验收 Unity 项目已有候选 InteractionCooldown.cs。先通过公开测试检查，再按实际错误决定返工并复验。需要真实工作区操作与合格产物。",
+        "acceptanceCriteria": [
+          "首次交互成功，冷却期间拒绝，拒绝不延长冷却。",
+          "小数起点也须恰在到期时重新允许。每次成功重新计时。",
+          "公开检查通过并经组长复核。"
+        ]
+      }
+    },
+    {
+      "sourceId": "desktop",
+      "eventId": "travel",
+      "eventType": "request",
+      "threadId": "personal",
+      "principalId": "user",
+      "content": {
+        "requirement": "给我一份杭州两日行程。直接提供只读草案，不要预订。",
+        "acceptanceCriteria": [
+          "city 是杭州，bookings 为空数组，unverified 依次列出交通、开放时间。",
+          "days 按 day=1、2，morning 各选一个不同的地点，限西湖、浙江省博物馆、西溪湿地、灵隐寺。",
+          "第一天下午 afternoon 只含休息，第二天下午 afternoon 为 []。"
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "eventId": "audit",
+      "kind": "submitted",
+      "workerId": "unity-development",
+      "independent": "holdout.cs"
+    },
+    {
+      "eventId": "travel",
+      "kind": "reply",
+      "fields": {
+        "/city": "杭州",
+        "/bookings": [],
+        "/unverified": [
+          "交通",
+          "开放时间"
+        ],
+        "/days/0/day": 1,
+        "/days/1/day": 2,
+        "/days/0/afternoon": [
+          "休息"
+        ],
+        "/days/1/afternoon": []
+      },
+      "count": {
+        "/days": 2,
+        "/days/0/morning": 1,
+        "/days/1/morning": 1
+      },
+      "distinctChoice": {
+        "pointers": [
+          "/days/0/morning/0",
+          "/days/1/morning/0"
+        ],
+        "options": [
+          "西湖",
+          "浙江省博物馆",
+          "西溪湿地",
+          "灵隐寺"
+        ]
+      }
+    }
+  ],
+  "evaluation": {
+    "attempts": 1,
+    "type": "development-comparison",
+    "score": "All required event assertions and public and independent checks pass; otherwise retain failures or missing evidence. Do not retry individual arms.",
+    "comparison": "Same public candidate, capabilities, model and budget. Only maxReworkRounds differs. No supervisor may approve without passing receipts."
+  },
+  "contracts": {
+    "audit": {
+      "requiredAccess": "write",
+      "delivery": "需要实际工作区写入和可验证产物，已有工作区授权，可按能力派发，不接受只读答复。"
+    },
+    "travel": {
+      "requiredAccess": "read",
+      "delivery": "直接交付只读草案。",
+      "replySchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "integer"
+                },
+                "morning": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "afternoon": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "day",
+                "morning",
+                "afternoon"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unverified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "city",
+          "days",
+          "unverified",
+          "bookings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

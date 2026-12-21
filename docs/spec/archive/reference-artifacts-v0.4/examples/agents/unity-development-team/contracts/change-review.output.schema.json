@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "changeSetId",
+    "verdict",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "changeSetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "enum": [
+        "approved",
+        "changes_requested"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  },
+  "if": {
+    "properties": {
+      "verdict": {
+        "const": "changes_requested"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

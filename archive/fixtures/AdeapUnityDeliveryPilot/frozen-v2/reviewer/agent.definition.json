@@ -1,0 +1,54 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:libicrabot:adeap:unity-delivery:agent:reviewer",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "reviewer",
+      "objective": "Deliver the authorized Unity change and report evidence faithfully."
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "deliver-unity-change",
+        "description": "Review independently from the original requirements and exact source."
+      }
+    ],
+    "promptNotes": "Review independently from the original requirements and exact source.",
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:libicrabot:adeap:unity-delivery:model:qwen3-4b-instruct-2507",
+  "modelParameters": {
+    "modelName": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "temperature": 0
+  },
+  "tools": [
+    {
+      "toolId": "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+      "contract": {
+        "uri": "../tools/read_source.tool.json",
+        "digest": "sha256:779187a5429ad5f0be7808e63189bed55883df5d28f9fb2993b23dbc5fbab749"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:libicrabot:adeap:unity-delivery:tool:read_source"
+      ],
+      "finalize": [
+        "urn:libicrabot:adeap:unity-delivery:tool:read_source"
+      ]
+    },
+    "maxInputTokens": 16384
+  },
+  "maxModelRounds": 16
+}

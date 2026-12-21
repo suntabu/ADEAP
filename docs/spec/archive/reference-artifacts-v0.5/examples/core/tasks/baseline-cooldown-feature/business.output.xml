@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run result="Passed" total="1" passed="1" failed="0" skipped="0">
+  <test-suite name="CooldownTests" result="Passed">
+    <test-case fullname="CooldownTests.RechargeAllowed" name="RechargeAllowed" result="Passed" />
+  </test-suite>
+</test-run>

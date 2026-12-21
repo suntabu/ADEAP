@@ -1,0 +1,10 @@
+{
+  "classification": "synthetic",
+  "manifest": "agent.manifest.json",
+  "evaluatedAt": "2026-11-27T07:10:00Z",
+  "purpose": "production_enablement",
+  "expected": {
+    "status": "denied",
+    "reason": "demonstration_not_eligible"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "CollaborationTrace",
+  "runId": "app-cooldown-demo-insufficient",
+  "caseId": "app-cooldown-regression",
+  "trialIndex": 1,
+  "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+  "groupRevisionDigest": "sha256:c1f68e475c858dcb5caddbb372e0c7c2470d54481add96be3f9f923e0dcec837",
+  "coverage": {
+    "tasks": "partial",
+    "routing": "partial",
+    "modelCalls": "unknown",
+    "toolCalls": "partial"
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "atMs": 0,
+      "event": "task_started",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient",
+      "agentId": "urn:example:agent:unity-game-team:lead",
+      "memberId": "lead",
+      "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:lead",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "lead"
+      }
+    },
+    {
+      "sequence": 2,
+      "atMs": 100,
+      "event": "delegated",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient",
+      "agentId": "urn:example:agent:unity-game-team:lead",
+      "memberId": "lead",
+      "childTaskId": "urn:example:task:unity-app-cooldown:insufficient:tester",
+      "targetMemberId": "tester",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:lead",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "lead"
+      }
+    },
+    {
+      "sequence": 3,
+      "atMs": 120,
+      "event": "task_started",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient:tester",
+      "agentId": "urn:example:agent:unity-game-team:tester",
+      "memberId": "tester",
+      "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:tester",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "tester"
+      }
+    },
+    {
+      "sequence": 4,
+      "atMs": 130,
+      "event": "tool_call_started",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient:tester",
+      "agentId": "urn:example:agent:unity-game-team:tester",
+      "memberId": "tester",
+      "callId": "run-project-checks",
+      "toolId": "urn:example:tool:run-project-checks",
+      "bindingDigest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a",
+      "origin": "host",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:tester",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "tester"
+      },
+      "executionGeneration": 1,
+      "stepId": "test",
+      "toolAttemptId": "test-1"
+    },
+    {
+      "sequence": 5,
+      "atMs": 250,
+      "event": "tool_call_finished",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient:tester",
+      "agentId": "urn:example:agent:unity-game-team:tester",
+      "memberId": "tester",
+      "callId": "run-project-checks",
+      "toolId": "urn:example:tool:run-project-checks",
+      "bindingDigest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a",
+      "origin": "host",
+      "outcome": "succeeded",
+      "receipt": {
+        "uri": "./trial.evidence.json",
+        "digest": "sha256:8048bfd570fa2a56046dc856d2e1335c42cfe46f68afe1af34198e83f1e5be36"
+      },
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:tester",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "tester"
+      },
+      "executionGeneration": 1,
+      "stepId": "test",
+      "toolAttemptId": "test-1"
+    },
+    {
+      "sequence": 6,
+      "atMs": 270,
+      "event": "task_finished",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient:tester",
+      "agentId": "urn:example:agent:unity-game-team:tester",
+      "memberId": "tester",
+      "outcome": "succeeded",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:tester",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "tester"
+      }
+    },
+    {
+      "sequence": 7,
+      "atMs": 300,
+      "event": "task_finished",
+      "taskId": "urn:example:task:unity-app-cooldown:insufficient",
+      "agentId": "urn:example:agent:unity-game-team:lead",
+      "memberId": "lead",
+      "outcome": "succeeded",
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:insufficient:lead",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:insufficient",
+        "memberId": "lead"
+      }
+    }
+  ],
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "attemptId": "insufficient-attempt-1"
+}

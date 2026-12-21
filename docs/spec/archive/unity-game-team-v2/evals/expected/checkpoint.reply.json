@@ -1,0 +1,28 @@
+{
+  "structured": {
+    "status": "verified",
+    "checks": [
+      {
+        "checkId": "asset_import_valid",
+        "state": "passed"
+      },
+      {
+        "checkId": "checkpoint_respawn_restores_position",
+        "state": "passed"
+      },
+      {
+        "checkId": "gameplay_compile",
+        "state": "passed"
+      },
+      {
+        "checkId": "scene_asset_refs_resolve",
+        "state": "passed"
+      },
+      {
+        "checkId": "scene_refs_valid",
+        "state": "passed"
+      }
+    ],
+    "pendingMembers": []
+  }
+}

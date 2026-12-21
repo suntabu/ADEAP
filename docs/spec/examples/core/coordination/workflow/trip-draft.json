@@ -1,0 +1,36 @@
+{
+  "days": [
+    {
+      "day": 1,
+      "morning": [
+        "西湖"
+      ],
+      "afternoon": [
+        "休息"
+      ]
+    },
+    {
+      "day": 2,
+      "morning": [
+        "浙江省博物馆"
+      ],
+      "afternoon": []
+    }
+  ],
+  "unverified": [
+    "开放时间",
+    "交通"
+  ],
+  "sourceAvailability": [
+    {
+      "sourceRef": {
+        "id": "profile-confirmation",
+        "version": 1
+      },
+      "status": "source_unavailable",
+      "reason": "source_access_denied"
+    }
+  ],
+  "city": "杭州",
+  "bookings": []
+}

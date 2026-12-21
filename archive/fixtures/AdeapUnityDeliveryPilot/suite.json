@@ -1,0 +1,53 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:unity-delivery-pilot",
+  "suiteVersion": "1",
+  "capabilityId": "urn:example:capability:unity-delivery-pilot:1",
+  "cases": [
+    {
+      "caseId": "event-subscription",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Fix the Unity EventSubscription component in Assets/Scripts/EventSubscription.cs. Keep its public API and preserve the ExecuteAlways attribute so EditMode checks exercise the component lifecycle. While enabled it handles each event from its current Source exactly once; while disabled it handles none. Repeated disable/enable, swapping or clearing Source, and destruction must not leave stale or duplicate subscriptions. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "interaction-cooldown",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Implement repeatable interaction cooldown in the Unity component Assets/Scripts/InteractionCooldown.cs without changing its public API. TryInteract receives finite nondecreasing timestamps and a nonnegative configured duration. The first interaction succeeds. Reject interactions before the current cooldown deadline. Accept at the exact deadline and make each successful interaction start a fresh cooldown. Sample the configured duration when an interaction is accepted, even if the setting changes while waiting. Failed attempts do not move the deadline, and a zero duration allows repeated interactions at the same timestamp. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

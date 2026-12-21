@@ -1,0 +1,43 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AcceptancePolicy",
+  "policyId": "urn:example:policy:unity-app-cooldown-demo",
+  "policyVersion": "3",
+  "purpose": "demonstration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "skillId": "unity-development-delivery",
+  "suite": {
+    "uri": "./cooldown.suite.json",
+    "digest": "sha256:b772e9602d785cbc6aba7291b59778ff21fd2e8695390e176b9763a299624a02"
+  },
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "evaluatorProfile": {
+    "uri": "./evaluator.json",
+    "digest": "sha256:7ca5a6a80ad431c958c86e95c0feed4bd91b8a771a8a462489dea30b5a3be753"
+  },
+  "environment": {
+    "uri": "./environment.json",
+    "digest": "sha256:5bb17097558ae84317eeffefd09aad6009279c4a1ce0ad9bd6c77a3a6c8d88b6"
+  },
+  "allowedBindings": [
+    "unverified"
+  ],
+  "allowedExecutionModes": [
+    "synthetic"
+  ],
+  "requireCheckEvidence": true,
+  "caseGates": [
+    {
+      "caseId": "app-cooldown-regression",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-reply",
+        "cooldown-passes-on-approved-change"
+      ]
+    }
+  ]
+}

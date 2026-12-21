@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "3"
+  },
+  "settings": {
+    "members": [
+      {
+        "memberId": "lead",
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2"
+      },
+      {
+        "memberId": "developer",
+        "agentId": "urn:example:agent:unity-game-team:developer",
+        "revisionDigest": "sha256:f15efb936d3ff1698f7290eee34ffb3aedf86375b4a6bf318786ccca252d028f"
+      },
+      {
+        "memberId": "tester",
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4"
+      }
+    ],
+    "entryMemberId": "lead",
+    "allowedRoutes": [
+      {
+        "from": "lead",
+        "to": "developer",
+        "actions": [
+          "delegate"
+        ]
+      },
+      {
+        "from": "lead",
+        "to": "tester",
+        "actions": [
+          "delegate"
+        ]
+      }
+    ],
+    "maxChildren": 4,
+    "maxParallel": 1,
+    "routingMode": "workflow",
+    "workflow": {
+      "uri": "../../workflow/development-delivery.workflow.json",
+      "digest": "sha256:f919cc3fb0653749412fe503d32e655b407698d654f673fd51b4dc05113896a9"
+    }
+  }
+}

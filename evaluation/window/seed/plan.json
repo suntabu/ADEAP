@@ -1,0 +1,109 @@
+{
+  "profile": "urn:adeap:live-window:1",
+  "windowId": "redacted-offline-control",
+  "spec": {
+    "revision": "2026-11-27.3",
+    "normativeDocumentDigest": "sha256:65cf796f914bfc8cb5f6e7b2aed9b8f1a921903ec542459dc6097fff0feaacdb",
+    "schemaDigest": "sha256:1b3bdb973c9106bc8894c85c756fd9227ad0e6e7bdce0e484fbc92d03e9784b1"
+  },
+  "model": {
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "temperature": 0,
+    "stages": {
+      "worker-a": 1024,
+      "itinerary": 384,
+      "worker-b": 1024
+    }
+  },
+  "unity": {
+    "version": "6000.3.0f1",
+    "sourceFile": "Assets/Scripts/InteractionCooldown.cs",
+    "timeoutSeconds": 180,
+    "tests": [
+      "AdeapUnityCooldown.Tests.InteractionCooldownTests.AcceptsAfterCooldown",
+      "AdeapUnityCooldown.Tests.InteractionCooldownTests.IgnoresDuringCooldown"
+    ]
+  },
+  "budget": {
+    "modelRequests": 3,
+    "toolCalls": 4,
+    "inputTokens": 16000,
+    "outputTokens": 2432,
+    "elapsedMs": 480000
+  },
+  "scope": {
+    "workspace": "worktree",
+    "allowedWrite": "Assets/Scripts/InteractionCooldown.cs",
+    "modelEndpoint": "http://127.0.0.1:18742/v1/messages"
+  },
+  "trip": {
+    "days": 2,
+    "unverified": [
+      "交通",
+      "开放时间"
+    ]
+  },
+  "initialSource": {
+    "uri": "frozen/project/Assets/Scripts/InteractionCooldown.cs",
+    "digest": "sha256:9263a07ae01afcf02fcef724bbc44b97f8a486bdda65b718130f6e016702855a"
+  },
+  "prompts": {
+    "worker-a": "You are developer A for a small Unity EditMode fixture. Repair InteractionCooldown so the first interaction succeeds, interactions before the full cooldown fail, and a subsequent interaction exactly at the interval is accepted. Base the interval on the most recent successful interaction. Keep the namespace, public API and Unity serialization. Keep the code self-contained: no file, network, thread, process, editor or reflection APIs. Return one JSON object with the single key code and the entire C# source as its string value.",
+    "worker-b": "You are the replacement Unity developer after the original developer stopped. Use the actual recovered source below. Make sure the first interaction succeeds, any interaction strictly before the cooldown expires fails, and the next interaction at the exact boundary succeeds. Each successful interaction starts a fresh cooldown; rejected attempts do not change the boundary. Keep the namespace, public API and Unity serialization. Keep the code self-contained: no file, network, thread, process, editor or reflection APIs. Return one JSON object with the single key code and the entire C# source as its string value.",
+    "itinerary": "Make an illustrative two-day Hangzhou itinerary, in Chinese. Keep the second afternoon free. Do not verify live schedules or book anything. Return only one compact JSON object: days is an array of exactly two objects with integer day (1, then 2) and nonempty string plan, and unverified is exactly [\"交通\",\"开放时间\"]."
+  },
+  "frozenInputs": [
+    {
+      "uri": "frozen/project/Assets/Scripts/AdeapUnityCooldown.asmdef",
+      "digest": "sha256:1e80ab7ad55167fb78213b83efad87c19516df08284dfae06017bb1e8bab5ad9"
+    },
+    {
+      "uri": "frozen/project/Assets/Scripts/AdeapUnityCooldown.asmdef.meta",
+      "digest": "sha256:7060115e0b374aaa324d9b161fce9be0bb222d8be67aab1fce09da9290fd099d"
+    },
+    {
+      "uri": "frozen/project/Assets/Scripts/InteractionCooldown.cs",
+      "digest": "sha256:9263a07ae01afcf02fcef724bbc44b97f8a486bdda65b718130f6e016702855a"
+    },
+    {
+      "uri": "frozen/project/Assets/Scripts/InteractionCooldown.cs.meta",
+      "digest": "sha256:4942036a405a634c0f3b683c8ea084b80505505124f9cc57168d48e2aea8f377"
+    },
+    {
+      "uri": "frozen/project/Assets/Scripts.meta",
+      "digest": "sha256:38e44933774c5a80913b5ae7f8f8a2b238d21315a5fb065c7305cee767f276cb"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests/Editor/AdeapUnityCooldown.Tests.asmdef",
+      "digest": "sha256:9b29d8fe4c07c58d8f67e469e1317a7b24b0e4fde670017a3a016e843b2492e5"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests/Editor/AdeapUnityCooldown.Tests.asmdef.meta",
+      "digest": "sha256:0b6f26c9fc69c06fb10cbd6f45feac09fc83498267f0916ed928f83ea56d1356"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests/Editor/InteractionCooldownTests.cs",
+      "digest": "sha256:33dee972d01ff2745a8b0cfc3f499ff3f2e73977d93e54640e99167732739c4f"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests/Editor/InteractionCooldownTests.cs.meta",
+      "digest": "sha256:9e129c717ca39a834aba9da4e1665db39f893c6f5347474ce8acae5a12f2a8c9"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests/Editor.meta",
+      "digest": "sha256:dcbe0445794321a866464c855bf7e554a82188ea36410327716430aaad5180cb"
+    },
+    {
+      "uri": "frozen/project/Assets/Tests.meta",
+      "digest": "sha256:48d7d660f0c3f2fd307bdacd886fa3a5711c04960f64e8b270588e56625d6586"
+    },
+    {
+      "uri": "frozen/project/Packages/manifest.json",
+      "digest": "sha256:ac32363f1409c3a816ae8eec208c839dbb85ef7d8b2f139c63b93b6a15271ca2"
+    },
+    {
+      "uri": "frozen/project/ProjectSettings/ProjectVersion.txt",
+      "digest": "sha256:7908da7c92a5c4f94140c141bbc49ca973aba82716d649f39b7cbff1a70cb361"
+    }
+  ]
+}

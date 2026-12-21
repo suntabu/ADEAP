@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalEnvironment",
+  "environmentId": "urn:example:environment:unity-app-cooldown-demo",
+  "environmentVersion": "1",
+  "fixture": {
+    "uri": "./cooldown.fixture.json",
+    "digest": "sha256:262b6589d5b309e8fbf43baa3b98e7cb44bdbf016dd00988e5978eb358423f55"
+  },
+  "settings": {
+    "workspaceMode": "isolated-fixture-work-copy",
+    "testRunnerMode": "synthetic-fixture",
+    "resetBeforeTrial": true,
+    "caseVisibility": "application-evaluator"
+  }
+}

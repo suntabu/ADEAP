@@ -1,0 +1,7 @@
+Repair loadout snapshots and respawn scheduling in a Unity checkpoint system. Change only Assets/Scripts/LoadoutCheckpoint.cs and Assets/Scripts/RespawnTicketQueue.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.
+
+In LoadoutCheckpoint, Save accepts a positive slot and an input dictionary containing only positive item IDs and counts. An empty loadout is valid. Take an independent copy and atomically replace the slot only on success. TryRestore returns false and leaves the destination unchanged for missing slots. For a saved slot, replace the destination's contents exactly. Later input or destination mutations must not affect any saved slot. Input and destination are nonnull.
+
+In RespawnTicketQueue, Queue accepts positive player, ticket and slot IDs and a finite nonnegative delay. Only the newest strictly increasing accepted ticket ID per player stays pending and its deadline is now + delay. Keep the player's accepted-ID high water even after a cancellation or successful take. Cancel succeeds only for that player's exact pending ID. TryTake also requires the exact pending ID and now at or after the deadline. It returns the saved slot and consumes the pending ticket once. Rejections do not change pending tickets and failed takes return slot 0. All now values are finite and nonnegative.
+
+Run the available public Unity checks where useful and report their actual results.

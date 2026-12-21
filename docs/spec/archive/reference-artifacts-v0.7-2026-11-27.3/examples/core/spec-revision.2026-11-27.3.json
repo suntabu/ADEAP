@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SpecRevision",
+  "specId": "urn:adeap:spec:0.7",
+  "revision": "2026-11-27.3",
+  "normativeDocumentDigest": "sha256:65cf796f914bfc8cb5f6e7b2aed9b8f1a921903ec542459dc6097fff0feaacdb",
+  "schemaDigest": "sha256:1b3bdb973c9106bc8894c85c756fd9227ad0e6e7bdce0e484fbc92d03e9784b1"
+}

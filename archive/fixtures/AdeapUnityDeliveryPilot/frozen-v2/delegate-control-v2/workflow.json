@@ -1,0 +1,57 @@
+{
+  "format": "adeap-unity-delivery-workflow-v2",
+  "delegateWhen": [
+    {
+      "fact": "componentCount",
+      "minimum": 1
+    },
+    {
+      "fact": "independentCheckGroups",
+      "minimum": 2
+    }
+  ],
+  "members": {
+    "implementation": "developer",
+    "review": "reviewer"
+  },
+  "stages": {
+    "direct": {
+      "maxModelCalls": 16,
+      "instruction": "Own the task end-to-end. Read, edit, use public checks, rework as useful, and submit."
+    },
+    "implementation": {
+      "maxModelCalls": 6,
+      "instruction": "Read requirements and all relevant sources. Implement the change, then run a public check where useful. Return a truthful brief handoff."
+    },
+    "review": {
+      "maxModelCalls": 2,
+      "instruction": "Read the current source once. Review it against the task and any public check outcome supplied. On your final response give APPROVED or CHANGES_REQUESTED on its own line, followed by a concrete reason. Do not claim that unobserved checks ran."
+    },
+    "rework": {
+      "maxModelCalls": 4,
+      "instruction": "Fix the concrete reported problem. Use the existing checked source/evidence when it still applies. Return a truthful brief handoff."
+    },
+    "rereview": {
+      "maxModelCalls": 2,
+      "instruction": "Read the current source once. Apply the same independent review to this version. Return APPROVED or CHANGES_REQUESTED on its own line followed by a concrete reason."
+    },
+    "submit": {
+      "maxModelCalls": 2,
+      "instruction": "Decide final delivery from the supplied exact source digest, independent review, and public check facts. Only claim checked events you were given. Return SUBMITTED or NOT_SUBMITTED on its own line and a brief honest summary."
+    }
+  },
+  "reserves": {
+    "review": {
+      "modelCalls": 2,
+      "outputTokens": 1536,
+      "elapsedMs": 30000,
+      "toolCalls": 1
+    },
+    "submit": {
+      "modelCalls": 2,
+      "outputTokens": 1024,
+      "elapsedMs": 20000,
+      "toolCalls": 0
+    }
+  }
+}

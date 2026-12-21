@@ -1,0 +1,82 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-coordinator",
+  "name": "Unity 项目协调器",
+  "capability": {
+    "capabilityId": "urn:example:capability:unity-coordination",
+    "description": "在 Unity 项目中协调多个独立任务。",
+    "inputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/CoordinationEvent"
+    },
+    "outputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/CoordinationAction"
+    }
+  },
+  "agentType": "super-agent",
+  "responsibilities": [
+    {
+      "responsibilityId": "coordinate",
+      "description": "选择协调动作，并提交给宿主核准。"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "coordination"
+    ],
+    "maxInputTokens": 4000
+  },
+  "tools": [],
+  "maxModelRounds": 2,
+  "parameters": {
+    "scopeId": "unity-project",
+    "eventRules": [
+      {
+        "sourceId": "desktop",
+        "eventType": "request",
+        "actions": [
+          "startTask",
+          "cancelTask",
+          "reply",
+          "ask",
+          "ignore"
+        ]
+      },
+      {
+        "sourceId": "unity-build",
+        "eventType": "build.completed",
+        "actions": [
+          "deliverEvent"
+        ]
+      }
+    ],
+    "workers": [
+      {
+        "workerId": "unity-development",
+        "target": {
+          "kind": "group",
+          "id": "urn:example:group:unity-development"
+        },
+        "binding": "owner-group"
+      }
+    ],
+    "maxRunningTasks": 2,
+    "maxPendingActions": 8,
+    "coordinationBudget": {
+      "modelRequests": 2,
+      "toolCalls": 0,
+      "inputTokens": 5000,
+      "outputTokens": 500,
+      "elapsedMs": 5000
+    }
+  }
+}

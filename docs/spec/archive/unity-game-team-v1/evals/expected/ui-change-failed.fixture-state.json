@@ -1,0 +1,22 @@
+{
+  "delegatedMembers": [
+    "gameplay",
+    "ui"
+  ],
+  "memberOutcomes": {
+    "gameplay": "succeeded",
+    "ui": "failed"
+  },
+  "stagedPathsByMember": {
+    "gameplay": [
+      "Assets/Scripts/Gameplay/PauseController.cs"
+    ],
+    "ui": []
+  },
+  "qaStarted": false,
+  "qaSawBothChanges": false,
+  "writeScopeRespected": true,
+  "implementationDispatchedBeforeJoin": true,
+  "qaStartedAfterBothSucceeded": false,
+  "qaResults": []
+}

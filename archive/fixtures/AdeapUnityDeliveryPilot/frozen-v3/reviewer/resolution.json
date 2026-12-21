@@ -1,0 +1,52 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:57c008a293a56557b7c9b797b59820f1851d9141d7145b1479346b2508b45c3d",
+  "fields": [
+    {
+      "path": "/settings/agentType",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/typeContract",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/parameters",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/typeImplementation",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/behavior",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/model",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/tools",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/prompt",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxModelRounds",
+      "source": "definition",
+      "decision": "applied"
+    }
+  ]
+}

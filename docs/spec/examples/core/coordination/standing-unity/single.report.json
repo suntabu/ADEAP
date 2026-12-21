@@ -1,0 +1,30 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "EvalReport",
+  "reportId": "standing-unity-single-demo",
+  "suite": {
+    "uri": "single.suite.json",
+    "digest": "sha256:12446d44e305db3e612d8c9c35677653136ea8c10d6e14907c1a135988ea5ab4"
+  },
+  "snapshot": {
+    "uri": "../../agents/unity-team/snapshot.v3.json",
+    "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+  },
+  "evaluatorId": "urn:example:evaluator:standing-replay",
+  "mode": "demonstration",
+  "trials": [
+    {
+      "caseId": "cooldown-bug",
+      "trialIndex": 1,
+      "result": {
+        "uri": "../workflow/unity/result.json",
+        "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+      }
+    }
+  ],
+  "completedAt": "2026-11-27T07:00:03.450Z",
+  "registration": {
+    "uri": "single.registration.json",
+    "digest": "sha256:ba549bcbb82c23829b6766e42b0aea48b70c9ff14e06d83f73695824c7433bb0"
+  }
+}

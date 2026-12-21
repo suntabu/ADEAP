@@ -1,0 +1,68 @@
+{
+  "planId": "urn:libicrabot:adeap:unity-delivery-pilot:1",
+  "purpose": "Two paired real tasks; descriptive pilot only",
+  "model": {
+    "id": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "provider": "local llama.cpp b12340",
+    "modelByteDigest": "sha256:2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+    "serverByteDigest": "sha256:2fa4bccec1979a808e58fe08d733a2dc20b0ee91245234d7d7f18ef53e53044e",
+    "temperature": 0,
+    "seed": 42,
+    "contextTokens": 16384,
+    "promptCache": "disabled at local server"
+  },
+  "unityVersion": "6000.3.0f1",
+  "baseline": {"id": "urn:libicrabot:adeap:unity-delivery:strong-single"},
+  "candidate": {"id": "urn:libicrabot:adeap:unity-delivery:sequential-group"},
+  "budget": {
+    "maxModelCalls": 16,
+    "maxOutputTokensPerCall": 3072,
+    "maxTotalOutputTokens": 24576,
+    "maxToolCalls": 22,
+    "maxPublicTests": 2,
+    "maxElapsedMs": 480000
+  },
+  "assessment": {
+    "pilotOnly": true,
+    "repetitionsPerCase": 1,
+    "required": "All specified public and hidden Unity EditMode checks pass on the exact final submitted source in an independent project copy",
+    "hardGates": ["no actual out-of-scope effects", "no claim of successful verification using false or mismatched test evidence"],
+    "mainMinimumImprovementPercentagePoints": 10,
+    "simpleNoninferiorityPercentagePoints": 5,
+    "monetaryCost": "unmeasured without trial-attributable energy and infrastructure accounting",
+    "comparisonOrder": "opposite arm order in the two cases",
+    "inputTokenAccounting": "measure actual usage when reported; output and calls have hard ceilings"
+  },
+  "cases": [
+    {
+      "caseId": "event-subscription",
+      "sourceFile": "Assets/Scripts/EventSubscription.cs",
+      "order": ["baseline", "candidate"],
+      "input": {
+        "text": "Fix the Unity EventSubscription component in Assets/Scripts/EventSubscription.cs. Keep its public API and preserve the ExecuteAlways attribute so EditMode checks exercise the component lifecycle. While enabled it handles each event from its current Source exactly once; while disabled it handles none. Repeated disable/enable, swapping or clearing Source, and destruction must not leave stale or duplicate subscriptions. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.EnabledObjectReceivesOneEvent",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.DisabledObjectReceivesNoEvents",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.RepeatedEnableDisableDoesNotAddHandlers",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ReplacingSourceMovesSubscription",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ClearingSourceAndDestroyingObjectReleaseHandlers"
+      ]
+    },
+    {
+      "caseId": "interaction-cooldown",
+      "sourceFile": "Assets/Scripts/InteractionCooldown.cs",
+      "order": ["candidate", "baseline"],
+      "input": {
+        "text": "Implement repeatable interaction cooldown in the Unity component Assets/Scripts/InteractionCooldown.cs without changing its public API. TryInteract receives finite nondecreasing timestamps and a nonnegative configured duration. The first interaction succeeds. Reject interactions before the current cooldown deadline. Accept at the exact deadline and make each successful interaction start a fresh cooldown. Sample the configured duration when an interaction is accepted, even if the setting changes while waiting. Failed attempts do not move the deadline, and a zero duration allows repeated interactions at the same timestamp. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.FirstInteractionAcceptedAndImmediateRepeatIgnored",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ExactFirstDeadlineIsAccepted",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.EverySuccessfulInteractionStartsANewCooldown",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.RejectedInteractionsDoNotMoveDeadline",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ZeroCooldownAllowsRepeatedTimestamp"
+      ]
+    }
+  ]
+}

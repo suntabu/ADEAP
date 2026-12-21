@@ -1,0 +1,9 @@
+{
+  "policyId": "urn:example:unity-write-scope:assets",
+  "policyVersion": "2",
+  "pathBase": "project-root",
+  "allowedPrefixes": [
+    "Assets/GameArt/"
+  ],
+  "restrictToRequestedWorkItemPaths": true
+}

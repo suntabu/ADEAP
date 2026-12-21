@@ -1,0 +1,40 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:tester"
+  },
+  "definition": {
+    "uri": "source.v1.json",
+    "digest": "sha256:e9e5b54be8ba3304f225a6c0aa38c61eee64ab88193cfb84db9451dead53885c"
+  },
+  "settings": {
+    "model": {
+      "modelId": "urn:example:model:local-strong",
+      "parameters": {
+        "temperature": 0,
+        "reasoningEffort": "high",
+        "maxOutputTokens": 2000
+      },
+      "binding": {
+        "resourceId": "local-model/strong",
+        "version": "2026-11-23-fixed"
+      }
+    },
+    "prompt": {
+      "renderer": {
+        "uri": "../shared/renderer.json",
+        "digest": "sha256:b6dc82a3501c51d96aa9322c6fc968b04aaec8fec32def05cd98150b1ef5519e"
+      },
+      "templates": {
+        "uri": "../shared/templates.json",
+        "digest": "sha256:f7d433eb5e1988aa69c763b8d6f3a39673fd62687ec3fe866278648e2820d9b4"
+      },
+      "maxInputTokens": 10000
+    },
+    "tools": [],
+    "maxModelRounds": 6,
+    "parameters": {}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvaluatorProfile",
+  "scoringVersion": "unity-delivery-frozen-v2",
+  "adapterId": "urn:libicrabot:evaluator:unity-delivery-frozen-pilot:v2",
+  "adapterVersion": "2",
+  "settings": {
+    "producerId": "urn:libicrabot:evaluator:unity-delivery-frozen-pilot:v2",
+    "assertion": "confirmed-delivery"
+  },
+  "evidenceProfile": {
+    "uri": "./evidence-profile.json",
+    "digest": "sha256:43861c02176cd05e6dec3efd3752eca5ad41acfb3288b0bd4283f2e568bae068"
+  }
+}

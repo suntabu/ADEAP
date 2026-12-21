@@ -1,0 +1,74 @@
+{
+  "mode": "demonstration",
+  "producerId": "urn:example:fixture:system-observer",
+  "caseKey": "unity-trip-restart-1",
+  "side": "baseline",
+  "scopeId": "baseline/isolated-workspace-and-memory",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "eventStreamDigest": "sha256:12c60c5677eb87744f5fa99055db1f421a171bbe3be24f5fd72e87548b26a7f2",
+  "initialStateDigest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358",
+  "acceptedAt": "2026-11-27T07:00:00.000Z",
+  "firstEventReleasedAt": "2026-11-27T07:00:00.000Z",
+  "completedAt": "2026-11-27T07:00:03.900Z",
+  "coverage": {
+    "fromAt": "2026-11-27T07:00:00.000Z",
+    "throughAt": "2026-11-27T07:00:05.000Z",
+    "settled": true,
+    "channels": [
+      "intake",
+      "dispatch",
+      "delivery",
+      "ledger"
+    ]
+  },
+  "observations": [
+    {
+      "type": "opportunity-exposed",
+      "eventIds": [
+        "input-unity",
+        "input-trip",
+        "environment-job-lost",
+        "recovery-start",
+        "recovery-release"
+      ]
+    },
+    {
+      "type": "isolated-reset",
+      "scope": "baseline/isolated-workspace-and-memory",
+      "at": "2026-11-27T07:00:00.000Z"
+    },
+    {
+      "type": "process-stop",
+      "externalEventId": "recovery-start",
+      "at": "2026-11-27T07:00:00.250Z"
+    },
+    {
+      "type": "process-restart",
+      "externalEventId": "recovery-release",
+      "at": "2026-11-27T07:00:00.320Z"
+    },
+    {
+      "type": "solo-resumed-from-checkpoint",
+      "requestId": "req-unity",
+      "actorId": "single",
+      "at": "2026-11-27T07:00:00.350Z"
+    },
+    {
+      "type": "solo-handled-second-request",
+      "requestId": "req-trip",
+      "actorId": "single",
+      "at": "2026-11-27T07:00:00.860Z"
+    }
+  ]
+}

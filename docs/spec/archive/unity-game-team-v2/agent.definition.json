@@ -1,0 +1,89 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentGroupDefinition",
+  "groupId": "urn:example:group:unity-game-team",
+  "entryMemberId": "lead",
+  "allowedRoutes": [
+    {
+      "from": "lead",
+      "to": "gameplay",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "ui",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "scene",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "assets",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "qa",
+      "actions": [
+        "delegate"
+      ]
+    }
+  ],
+  "maxChildren": 5,
+  "maxParallel": 2,
+  "members": [
+    {
+      "memberId": "lead",
+      "revision": {
+        "uri": "./agents/lead/revisions/v2/revision.json",
+        "digest": "sha256:f163a92d52519f8e51c191525db06ce85dbc6747d29759d71fd12c08abb51fcc"
+      }
+    },
+    {
+      "memberId": "gameplay",
+      "revision": {
+        "uri": "./agents/gameplay/revisions/v2/revision.json",
+        "digest": "sha256:b734f2e7875f9120b42ba6bebfb4258ee2084a79d70856dcb2ddbddcc56c37c7"
+      }
+    },
+    {
+      "memberId": "ui",
+      "revision": {
+        "uri": "./agents/ui/revisions/v2/revision.json",
+        "digest": "sha256:131c247f4a87e34248f277cfdd1761c131f0761bac5086fc8565fcc9b59e57a8"
+      }
+    },
+    {
+      "memberId": "scene",
+      "revision": {
+        "uri": "./agents/scene/revisions/v2/revision.json",
+        "digest": "sha256:5d53c728047086ce1c5b843a14e080dadc6fc5f132c9c3b85af80e14f9206221"
+      }
+    },
+    {
+      "memberId": "assets",
+      "revision": {
+        "uri": "./agents/assets/revisions/v2/revision.json",
+        "digest": "sha256:73784264116b031a2613531fe729dfbb47dce35825987c6f545d25547d5a7070"
+      }
+    },
+    {
+      "memberId": "qa",
+      "revision": {
+        "uri": "./agents/qa/revisions/v2/revision.json",
+        "digest": "sha256:3a059b21b4dd160edd4225fb0a8c1e8fe58651ee18c7665319916391bb5835de"
+      }
+    }
+  ]
+}

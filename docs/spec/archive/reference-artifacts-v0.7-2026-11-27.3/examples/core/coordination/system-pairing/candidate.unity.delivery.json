@@ -1,0 +1,21 @@
+{
+  "mode": "demonstration",
+  "source": "urn:example:fixture:delivery-observer",
+  "requestId": "req-unity",
+  "at": "2026-11-27T07:00:03.650Z",
+  "audienceId": "mei",
+  "evidenceKind": "delivered",
+  "taskResult": {
+    "uri": "../workflow/unity/result.json",
+    "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+  },
+  "independentCheck": {
+    "uri": "../workflow/unity/business-b.receipt.json",
+    "digest": "sha256:0905b9cdf83c67a23dd9c116be96787b8fa4c7ed9ebec0d7dc5e720cd4b2ae20"
+  },
+  "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+  "sealedArtifact": {
+    "uri": "../workflow/unity/Assets/Cooldown.json",
+    "digest": "sha256:52995d8b596ec92912d3ef50ae940109bb49aafb396208116e60827129976c8a"
+  }
+}

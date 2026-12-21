@@ -1,0 +1,15 @@
+{
+  "model": "synthetic-orders",
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\": \"recorded\"}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20
+  }
+}

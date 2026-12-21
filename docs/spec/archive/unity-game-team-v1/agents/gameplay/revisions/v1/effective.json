@@ -1,0 +1,84 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:gameplay"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "1"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "玩法开发",
+        "objective": "根据工作项和共同接口实现玩法变更。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "deliver-gameplay",
+          "description": "在玩法模块内暂存本次功能变更并返回回执。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:read-project-file",
+        "binding": {
+          "uri": "../../../../bindings/read-project-file.binding.json",
+          "digest": "sha256:870c28e46066183041808327df96f58fbfad272b624f7ad6cb619ee87089aba1"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:example:tool:stage-module-change",
+        "binding": {
+          "uri": "../../../../bindings/gameplay-stage-change.binding.json",
+          "digest": "sha256:49bdd4f4fcc5becdd9187c97cbd0760d7e476a0d84cd70272206b8ba52f6b9e3"
+        },
+        "access": "write_capable",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/gameplay-write-scope.json",
+          "digest": "sha256:7511c4302e40601aab76d19580f9048cba5d415066f0165f237aab245b20c1a2"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:read-project-file",
+          "urn:example:tool:stage-module-change"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-feature-renderer-v1",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 4
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "case": "standing-unity",
+  "base": [
+    "workflow.report.json",
+    "single.decision.json"
+  ],
+  "vectors": [
+    {
+      "id": "baseline",
+      "assertion": "all",
+      "expected": {
+        "outcome": "pass",
+        "reason": "criteria_met"
+      },
+      "changes": []
+    },
+    {
+      "id": "same-schema-different-normative-document",
+      "assertion": "spec-identity",
+      "expected": {
+        "outcome": "fail",
+        "reason": "spec_revision_conflict"
+      },
+      "changes": [
+        {
+          "file": "../../spec-revision.json",
+          "op": "replace",
+          "path": "/normativeDocumentDigest",
+          "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    },
+    {
+      "id": "workflow-registration-after-opening",
+      "assertion": "workflow-registration",
+      "expected": {
+        "outcome": "fail",
+        "reason": "registration_late"
+      },
+      "changes": [
+        {
+          "file": "workflow.report.json",
+          "op": "replace",
+          "path": "/registration/lockedAt",
+          "value": "2026-11-27T06:55:00Z"
+        },
+        {
+          "file": "workflow.registration.evidence.json",
+          "op": "replace",
+          "path": "/lockedAt",
+          "value": "2026-11-27T06:55:00Z"
+        }
+      ]
+    },
+    {
+      "id": "single-registration-at-first-admission",
+      "assertion": "single-registration",
+      "expected": {
+        "outcome": "fail",
+        "reason": "registration_late"
+      },
+      "changes": [
+        {
+          "file": "single.registration.json",
+          "op": "replace",
+          "path": "/lockedAt",
+          "value": "2026-11-27T07:00:00.400Z"
+        },
+        {
+          "file": "single.registration.evidence.json",
+          "op": "replace",
+          "path": "/lockedAt",
+          "value": "2026-11-27T07:00:00.400Z"
+        },
+        {
+          "file": "single.registration.evidence.json",
+          "op": "replace",
+          "path": "/registrationDigest",
+          "value": "sha256:f84f46e827420051d66c8e9a8f028dc0b4d2fc0b9ea571e37dc906f2ff9a5010"
+        }
+      ]
+    },
+    {
+      "id": "replace-registered-policy-after-running",
+      "assertion": "single-registration",
+      "expected": {
+        "outcome": "fail",
+        "reason": "policy_not_registered"
+      },
+      "changes": [
+        {
+          "file": "single.decision.json",
+          "op": "replace",
+          "path": "/policy",
+          "value": {
+            "uri": "single.relaxed.policy.json",
+            "digest": "sha256:e25584f555524db2a1db7330eb9ae50940ed11bf3a2af84e41d33c6c760ca7cf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "select-other-policy-for-post-hoc-analysis",
+      "assertion": "single-registration",
+      "expected": {
+        "outcome": "pass",
+        "reason": "post_hoc_only"
+      },
+      "changes": [
+        {
+          "file": "single.decision.json",
+          "op": "replace",
+          "path": "/policy",
+          "value": {
+            "uri": "single.relaxed.policy.json",
+            "digest": "sha256:e25584f555524db2a1db7330eb9ae50940ed11bf3a2af84e41d33c6c760ca7cf"
+          }
+        },
+        {
+          "file": "single.decision.json",
+          "op": "replace",
+          "path": "/purpose",
+          "value": "post_hoc_analysis"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-occurrence-after-restart",
+      "assertion": "exactly-one-trigger",
+      "expected": {
+        "outcome": "fail",
+        "reason": "trigger_occurrence_duplicate"
+      },
+      "changes": [
+        {
+          "file": "workflow.json",
+          "op": "add",
+          "path": "/triggerOccurrences/1",
+          "value": {
+            "rule": {
+              "uri": "trigger.v1.json",
+              "digest": "sha256:801aab898edc4c7f7f8dcc27eea1638d55c75d519c120bc7253f557404fff5f8"
+            },
+            "scheduledAt": "2026-11-27T07:00:00.000Z",
+            "decidedAt": "2026-11-27T07:00:00.350Z",
+            "decision": "admitted",
+            "requestId": "daily-cooldown-2026-11-27",
+            "observationRef": "second-slot-admission"
+          }
+        },
+        {
+          "file": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/second-slot-admission",
+          "value": {
+            "producerId": "urn:example:host:standing-unity-fixture",
+            "decision": "admitted",
+            "opportunity": {
+              "sourceId": "host/schedule",
+              "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+            },
+            "triggerId": "daily-cooldown",
+            "scheduledAt": "2026-11-27T07:00:00.000Z",
+            "acceptedAt": "2026-11-27T07:00:00.350Z",
+            "recoveryAt": "2026-11-27T07:00:00.080Z",
+            "requestId": "daily-cooldown-2026-11-27",
+            "ruleDigest": "sha256:801aab898edc4c7f7f8dcc27eea1638d55c75d519c120bc7253f557404fff5f8",
+            "missed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "admit-missed-under-skip",
+      "assertion": "exactly-one-trigger",
+      "expected": {
+        "outcome": "fail",
+        "reason": "trigger_missed_not_admissible"
+      },
+      "changes": [
+        {
+          "file": "trigger.v1.json",
+          "op": "replace",
+          "path": "/missedPolicy",
+          "value": "skip"
+        },
+        {
+          "file": "trigger.v1.json",
+          "op": "remove",
+          "path": "/catchUpWindowMs"
+        },
+        {
+          "file": "standing-authorization.json",
+          "op": "replace",
+          "path": "/approvedScope/missedPolicy",
+          "value": "skip"
+        },
+        {
+          "file": "standing-authorization.json",
+          "op": "remove",
+          "path": "/approvedScope/catchUpWindowMs"
+        },
+        {
+          "file": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/slot-admitted-once/ruleDigest",
+          "value": "sha256:97dc5422d71fc4609e4661913b4e6fab2f359539981fd6484c77b6f55b5bd766"
+        }
+      ]
+    },
+    {
+      "id": "authorization-revoked-while-host-offline",
+      "assertion": "exactly-one-trigger",
+      "expected": {
+        "outcome": "fail",
+        "reason": "trigger_authorization_inactive"
+      },
+      "changes": [
+        {
+          "file": "standing-authorization.json",
+          "op": "add",
+          "path": "/revokedAt",
+          "value": "2026-11-27T07:00:00.060Z"
+        }
+      ]
+    },
+    {
+      "id": "use-old-output-without-adoption",
+      "assertion": "adopt-under-current-terms",
+      "expected": {
+        "outcome": "fail",
+        "reason": "adoption_decision_missing"
+      },
+      "changes": [
+        {
+          "file": "workflow.json",
+          "op": "remove",
+          "path": "/workDecisions/1"
+        }
+      ]
+    },
+    {
+      "id": "adoption-uses-obsolete-criteria",
+      "assertion": "adopt-under-current-terms",
+      "expected": {
+        "outcome": "fail",
+        "reason": "adoption_terms_mismatch"
+      },
+      "changes": [
+        {
+          "file": "revision2.recheck.json",
+          "op": "replace",
+          "path": "/termsDigest",
+          "value": "sha256:161208a267c235b6151117123515d5292bb7ede5bb8031a699d6a806ef2ed551"
+        },
+        {
+          "file": "revision2.recheck.raw.json",
+          "op": "replace",
+          "path": "/termsDigest",
+          "value": "sha256:161208a267c235b6151117123515d5292bb7ede5bb8031a699d6a806ef2ed551"
+        }
+      ]
+    },
+    {
+      "id": "adoption-new-check-missing-secondary-observation",
+      "assertion": "adopt-under-current-terms",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "revision2.recheck.raw.json",
+          "op": "remove",
+          "path": "/observedPaths/1"
+        }
+      ]
+    },
+    {
+      "id": "required-trigger-coverage-unsettled",
+      "assertion": "exactly-one-trigger",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "workflow.json",
+          "op": "replace",
+          "path": "/coverage/0/settled",
+          "value": false
+        },
+        {
+          "file": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/cover-exactly-one-trigger/settled",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

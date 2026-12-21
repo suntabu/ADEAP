@@ -1,0 +1,90 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "TaskPlan",
+  "taskId": "candidate-v2-cooldown-feature",
+  "targetRevision": {
+    "uri": "../../agents/unity-team/revision.v2.json",
+    "digest": "sha256:f768bd74b04a96e726b1332d156165546a206b66ceab2fab9181963d3946e117"
+  },
+  "input": {
+    "requirement": "增加获准重新充能功能。",
+    "acceptanceCriteria": [
+      "冷却结束后允许重新充能。"
+    ]
+  },
+  "initialState": {
+    "uri": "../../evaluation/initial-state.json",
+    "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+  },
+  "members": [
+    {
+      "memberId": "lead",
+      "instanceId": "candidate-v2-cooldown-feature/lead",
+      "revision": {
+        "uri": "../../agents/lead/revision.v1.json",
+        "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+      },
+      "writeScope": []
+    },
+    {
+      "memberId": "developer",
+      "instanceId": "candidate-v2-cooldown-feature/developer",
+      "revision": {
+        "uri": "../../agents/developer/revision.v1.json",
+        "digest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9"
+      },
+      "writeScope": [
+        "Assets/Cooldown.json"
+      ]
+    },
+    {
+      "memberId": "tester",
+      "instanceId": "candidate-v2-cooldown-feature/tester",
+      "revision": {
+        "uri": "../../agents/tester/revision.v1.json",
+        "digest": "sha256:9cfd644345e2c234d33d2f9ff22b894bde544e2ae00f7283dee81ba6c7818651"
+      },
+      "writeScope": []
+    }
+  ],
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "submitBy": "lead",
+  "requiredChecks": [
+    "compile"
+  ],
+  "delegations": [
+    {
+      "from": "lead",
+      "to": "developer",
+      "objective": "增加获准重新充能功能。",
+      "writeScope": [
+        "Assets/Cooldown.json"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "tester",
+      "objective": "检查交付产物。",
+      "writeScope": []
+    }
+  ],
+  "checkRules": [
+    {
+      "checkId": "compile",
+      "rule": {
+        "checkerId": "urn:adeap:checker:process-tests",
+        "configuration": {
+          "uri": "../../evaluation/public-compile.rule.json",
+          "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+        },
+        "version": "1"
+      }
+    }
+  ]
+}

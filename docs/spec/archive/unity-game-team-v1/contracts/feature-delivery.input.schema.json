@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "featureId",
+    "objective",
+    "sharedInterface",
+    "workItems",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "featureId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sharedInterface": {
+      "type": "object",
+      "required": [
+        "name",
+        "contract"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "workItems": {
+      "type": "object",
+      "required": [
+        "gameplay",
+        "ui"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gameplay": {
+          "type": "object",
+          "required": [
+            "deliverable",
+            "writePaths"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "deliverable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "writePaths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        "ui": {
+          "type": "object",
+          "required": [
+            "deliverable",
+            "writePaths"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "deliverable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "writePaths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

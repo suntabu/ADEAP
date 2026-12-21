@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "WorkflowEvaluationReport",
+  "reportId": "standing-unity-behavior-demo",
+  "plan": {
+    "uri": "workflow.plan.json",
+    "digest": "sha256:b601dd9d04a33e12d7b9024c385843420944a6de3437041f563add959a31391c"
+  },
+  "workflow": {
+    "uri": "workflow.json",
+    "digest": "sha256:04588a8e5700a5c5cf0cfd00801ad435bc8fdcd47d25bab11f91183c20d0b004"
+  },
+  "registration": {
+    "planDigest": "sha256:b601dd9d04a33e12d7b9024c385843420944a6de3437041f563add959a31391c",
+    "lockedAt": "2026-11-27T06:50:00Z",
+    "observation": {
+      "uri": "workflow.registration.evidence.json",
+      "digest": "sha256:531e5699fa2b2bc6417a719f453bcf71f6e34ea400ac3f076a4bc70d49be23b6"
+    }
+  },
+  "assertions": [
+    {
+      "assertionId": "exactly-one-trigger",
+      "outcome": "pass",
+      "reason": "criteria_met",
+      "evidence": [
+        {
+          "uri": "evidence.index.json",
+          "digest": "sha256:ce67834ad67c6a59fcd36564015a148ac627475e49b3a46edcfaa8812a1f9d3a"
+        }
+      ]
+    },
+    {
+      "assertionId": "adopt-under-current-terms",
+      "outcome": "pass",
+      "reason": "criteria_met",
+      "evidence": [
+        {
+          "uri": "evidence.index.json",
+          "digest": "sha256:ce67834ad67c6a59fcd36564015a148ac627475e49b3a46edcfaa8812a1f9d3a"
+        },
+        {
+          "uri": "revision2.recheck.json",
+          "digest": "sha256:12445a8c085e4901b038cb785b3a5629b4aa3605d846cc107201cb86dad2a3f5"
+        },
+        {
+          "uri": "../workflow/unity/result.json",
+          "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+        }
+      ]
+    }
+  ],
+  "outcome": "pass",
+  "completedAt": "2026-11-27T07:01:00.100Z"
+}

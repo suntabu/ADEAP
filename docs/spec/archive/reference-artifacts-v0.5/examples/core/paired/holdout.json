@@ -1,0 +1,15 @@
+{
+  "suiteDigest": "sha256:81336391d474a3a18a4ac99d22ebc834a2c64db49ebf1fb7db8f179980b8db6d",
+  "planId": "cooldown-demo-pair",
+  "registeredAt": "2026-11-23T00:00:01Z",
+  "firstStartedAt": "2026-11-23T00:00:10Z",
+  "caseIds": [
+    "cooldown-bug",
+    "cooldown-feature"
+  ],
+  "independentUnits": {
+    "uri": "independent-units.json",
+    "digest": "sha256:a9c708f058574e2a15c535e0b8e36e8da5251d969b8eaac01ee88e8cc18632dc"
+  },
+  "privateToEvaluator": true
+}

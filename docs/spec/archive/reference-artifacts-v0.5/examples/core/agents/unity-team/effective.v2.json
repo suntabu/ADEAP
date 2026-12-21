@@ -1,0 +1,75 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-development"
+  },
+  "definition": {
+    "uri": "source.v2.json",
+    "digest": "sha256:80a509dc27a33a27ae5bdfdfcf2d8d3048ba702a1669176034423d9b9ab52aee"
+  },
+  "settings": {
+    "members": [
+      {
+        "memberId": "lead",
+        "revision": {
+          "uri": "../lead/revision.v1.json",
+          "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+        },
+        "role": "分配工作并审核提交",
+        "writeScope": []
+      },
+      {
+        "memberId": "developer",
+        "revision": {
+          "uri": "../developer/revision.v1.json",
+          "digest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9"
+        },
+        "role": "实现已分配的代码变更",
+        "writeScope": [
+          "Assets/"
+        ]
+      },
+      {
+        "memberId": "tester",
+        "revision": {
+          "uri": "../tester/revision.v1.json",
+          "digest": "sha256:9cfd644345e2c234d33d2f9ff22b894bde544e2ae00f7283dee81ba6c7818651"
+        },
+        "role": "检查已提交产物",
+        "writeScope": []
+      }
+    ],
+    "policy": {
+      "selection": "on_demand",
+      "delegateBy": [
+        "lead"
+      ],
+      "submitBy": "lead",
+      "requiredChecks": [
+        "compile"
+      ],
+      "maxParallel": 2,
+      "execution": {
+        "review": "on_delegation",
+        "maxReworkRounds": 2,
+        "finalBudgetReserve": {
+          "modelRequests": 1,
+          "toolCalls": 2,
+          "inputTokens": 2000,
+          "outputTokens": 400,
+          "elapsedMs": 1500
+        },
+        "reviewRule": {
+          "checkerId": "urn:adeap:checker:json-equals",
+          "version": "1",
+          "configuration": {
+            "uri": "../../evaluation/review.rule.json",
+            "digest": "sha256:5f2803bf26bb6a408322cb3701049400916f844c9a2a254a87a754e28925747e"
+          }
+        }
+      }
+    }
+  }
+}

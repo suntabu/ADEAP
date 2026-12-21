@@ -1,0 +1,69 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:unity-app-cooldown",
+  "suiteVersion": "2",
+  "capabilityId": "urn:example:capability:unity-development-delivery:v3",
+  "fixture": {
+    "uri": "./cooldown.fixture.json",
+    "digest": "sha256:262b6589d5b309e8fbf43baa3b98e7cb44bdbf016dd00988e5978eb358423f55"
+  },
+  "cases": [
+    {
+      "caseId": "app-cooldown-regression",
+      "repetitions": 1,
+      "turnTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "workId": "add-interaction-cooldown",
+              "objective": "为 Unity 交互组件添加可配置冷却，冷却期间忽略重复交互，到期后恢复响应。",
+              "acceptanceCriteria": [
+                {
+                  "criterionId": "accepts-after-cooldown",
+                  "description": "冷却时间到期后，下一次交互触发成功。"
+                },
+                {
+                  "criterionId": "ignores-during-cooldown",
+                  "description": "冷却时间内重复交互不会触发第二次操作。"
+                }
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-reply",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "verified",
+                "review": "approved",
+                "checks": [
+                  {
+                    "criterionId": "accepts-after-cooldown",
+                    "state": "passed"
+                  },
+                  {
+                    "criterionId": "ignores-during-cooldown",
+                    "state": "passed"
+                  }
+                ]
+              }
+            },
+            {
+              "checkId": "cooldown-passes-on-approved-change",
+              "source": "fixtureState",
+              "pointer": "/cooldownPassedOnApprovedChange",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ],
+      "effectsTimeoutMs": 1000
+    }
+  ]
+}

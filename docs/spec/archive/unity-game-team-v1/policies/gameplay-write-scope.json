@@ -1,0 +1,9 @@
+{
+  "policyId": "urn:example:unity-write-scope:gameplay",
+  "policyVersion": "1",
+  "pathBase": "project-root",
+  "allowedPrefixes": [
+    "Assets/Scripts/Gameplay/"
+  ],
+  "restrictToRequestedWorkItemPaths": true
+}

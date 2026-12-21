@@ -1,0 +1,56 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:example:tool:run-editmode-checks",
+  "description": "在隔离工作副本检查指定的 Unity EditMode 验收项。",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "checkIds"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "checkIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "checkId",
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "checkId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "enum": [
+                "passed",
+                "failed"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

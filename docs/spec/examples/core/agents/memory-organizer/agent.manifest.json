@@ -1,0 +1,25 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:memory-organizer"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v1.json",
+    "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+    }
+  ],
+  "spec": {
+    "uri": "../../spec-revision.2026-12-20.1.json",
+    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+  }
+}

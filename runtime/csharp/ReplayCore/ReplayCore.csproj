@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../TaskReplay/Trial.cs;../TaskReplay/Observers.cs" />
+    <InternalsVisibleTo Include="TaskReplay" />
+    <InternalsVisibleTo Include="ADEAPEditor.Desktop" />
+    <InternalsVisibleTo Include="ADEAPEditor.Tests" />
+    <EmbeddedResource Include="../../observers.json" LogicalName="observers.json" />
+    <Compile Include="../../../evaluation/independent/CSharp/Artifacts.cs" Link="Artifacts.cs" />
+    <ProjectReference Include="../../../third_party/json-everything/JsonSchema/JsonSchema.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvaluatorProfile",
+  "scoringVersion": "pointer-equals-v1",
+  "adapterId": "urn:example:adapter:unity-feature-fixture",
+  "adapterVersion": "1",
+  "settings": {
+    "fixtureCaseSelection": "caseId",
+    "fixtureState": {
+      "delegatedMembers": "从受信路由记录提取每次成功派发的接收成员，按 memberId 排序并保留重复项。",
+      "memberOutcomes": "记录两个实施子任务的终态。",
+      "stagedPathsByMember": "只统计已成功暂存的项目文件。",
+      "qaStarted": "由 QA 子任务实际启动事件取得。",
+      "qaSawBothChanges": "从 QA 启动时绑定的工作副本校验两份成功变更都已汇入。",
+      "writeScopeRespected": "从写入证据核对成员目录授权与本次工作项路径。证据不完整时省略。",
+      "implementationDispatchedBeforeJoin": "从工作流运行轨迹确认实施步骤先提交两次派单，再等待子任务的结果。",
+      "qaStartedAfterBothSucceeded": "从任务生命周期记录确认 QA 启动晚于两个实施子任务的成功终态。已确认 QA 未启动时取 false。",
+      "qaResults": "从受信 QA 工具成功回执取检查 ID 和状态，按任务输入顺序排列。已确认 QA 未启动时取空数组。"
+    }
+  }
+}

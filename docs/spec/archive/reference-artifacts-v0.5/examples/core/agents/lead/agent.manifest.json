@@ -1,0 +1,22 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:team-lead"
+  },
+  "definition": {
+    "uri": "agent.definition.json",
+    "digest": "sha256:2f35e9f183ec4f200669dcee79a0200dd7a19f997c186314fbcd2b8df0ec1186"
+  },
+  "currentRevision": {
+    "uri": "revision.v1.json",
+    "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+  },
+  "revisions": [
+    {
+      "uri": "revision.v1.json",
+      "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+    }
+  ]
+}

@@ -1,0 +1,688 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SystemPairedRun",
+  "caseKey": "unity-trip-restart-1",
+  "side": "candidate",
+  "mode": "demonstration",
+  "snapshot": {
+    "uri": "../workflow/coordinator/snapshot.v1.json",
+    "digest": "sha256:a9dffda385d5778bf6bd4a77b23afcbc5c512db2af93f0092322d600e74f7f43"
+  },
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "eventStream": {
+    "uri": "event-stream.json",
+    "digest": "sha256:12c60c5677eb87744f5fa99055db1f421a171bbe3be24f5fd72e87548b26a7f2"
+  },
+  "initialState": {
+    "uri": "initial-state.json",
+    "digest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358"
+  },
+  "window": {
+    "fromAt": "2026-11-27T07:00:00.000Z",
+    "throughAt": "2026-11-27T07:00:05.000Z"
+  },
+  "record": {
+    "uri": "candidate.record.json",
+    "digest": "sha256:0e2b3a0b82f67a64235cfc056fb0c815637907dcd341d095098e6f3e5a04dbc8"
+  },
+  "requests": [
+    {
+      "requestId": "req-unity",
+      "outcome": "pass",
+      "reason": "delivered",
+      "observedAt": "2026-11-27T07:00:03.650Z",
+      "result": {
+        "uri": "candidate.unity.delivery.json",
+        "digest": "sha256:802e09e9ff5c6bf0f88ff8b916e0401f7f79cb127c188599eff59141fbe1e57b"
+      }
+    },
+    {
+      "requestId": "req-trip",
+      "outcome": "pass",
+      "reason": "delivered",
+      "observedAt": "2026-11-27T07:00:00.850Z",
+      "result": {
+        "uri": "candidate.trip.delivery.json",
+        "digest": "sha256:bd0fd340967f61fa938b3eadcdbffe09f254575d12a60d525fb8399cfe5a1dc8"
+      }
+    }
+  ],
+  "usage": {
+    "modelRequests": 7,
+    "toolCalls": 8,
+    "inputTokens": 6310,
+    "outputTokens": 1080,
+    "elapsedMs": 3650
+  },
+  "ledger": {
+    "budget": {
+      "modelRequests": 8,
+      "toolCalls": 10,
+      "inputTokens": 8000,
+      "outputTokens": 1600,
+      "elapsedMs": 5000
+    },
+    "events": [
+      {
+        "seq": 1,
+        "reservationId": "coordinate-unity",
+        "actorId": "coordinator",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.015Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 575,
+          "outputTokens": 85
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 2,
+        "reservationId": "coordinate-unity",
+        "actorId": "coordinator",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.055Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 500,
+          "outputTokens": 60
+        },
+        "chargeId": "physical/coordinate-unity",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/coordinate-unity",
+          "sentAt": "2026-11-27T07:00:00.016Z",
+          "maxOutputTokens": 84
+        }
+      },
+      {
+        "seq": 3,
+        "reservationId": "unity-first-model",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.120Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 985,
+          "outputTokens": 105
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 4,
+        "reservationId": "unity-first-model",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.180Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 910,
+          "outputTokens": 80
+        },
+        "chargeId": "physical/unity-first-model",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/unity-first-model",
+          "sentAt": "2026-11-27T07:00:00.121Z",
+          "maxOutputTokens": 104
+        }
+      },
+      {
+        "seq": 5,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.205Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 6,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.230Z",
+        "action": "unknown",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 7,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.350Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-first-tool",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 8,
+        "reservationId": "unity-model-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.410Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 205
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 9,
+        "reservationId": "unity-model-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.500Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 180
+        },
+        "chargeId": "physical/unity-model-1",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/unity-model-1",
+          "sentAt": "2026-11-27T07:00:00.411Z",
+          "maxOutputTokens": 204
+        }
+      },
+      {
+        "seq": 10,
+        "reservationId": "itinerary-draft",
+        "actorId": "coordinator",
+        "requestId": "req-trip",
+        "at": "2026-11-27T07:00:00.520Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 575,
+          "outputTokens": 165
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 11,
+        "reservationId": "unity-tool-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.600Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 12,
+        "reservationId": "unity-tool-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.620Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-1",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 13,
+        "reservationId": "itinerary-draft",
+        "actorId": "coordinator",
+        "requestId": "req-trip",
+        "at": "2026-11-27T07:00:00.700Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 500,
+          "outputTokens": 140
+        },
+        "chargeId": "physical/itinerary-draft",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/itinerary-draft",
+          "sentAt": "2026-11-27T07:00:00.521Z",
+          "maxOutputTokens": 164
+        }
+      },
+      {
+        "seq": 14,
+        "reservationId": "unity-tool-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.900Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 15,
+        "reservationId": "unity-tool-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.960Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-2",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 16,
+        "reservationId": "unity-model-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.040Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 215
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 17,
+        "reservationId": "unity-model-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.180Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 190
+        },
+        "chargeId": "physical/unity-model-2",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/unity-model-2",
+          "sentAt": "2026-11-27T07:00:01.041Z",
+          "maxOutputTokens": 214
+        }
+      },
+      {
+        "seq": 18,
+        "reservationId": "unity-tool-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.300Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 19,
+        "reservationId": "unity-tool-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.400Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-3",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 20,
+        "reservationId": "unity-tool-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.560Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 21,
+        "reservationId": "unity-tool-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.630Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-4",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 22,
+        "reservationId": "unity-model-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.740Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 235
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 23,
+        "reservationId": "unity-model-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.870Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 210
+        },
+        "chargeId": "physical/unity-model-3",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/unity-model-3",
+          "sentAt": "2026-11-27T07:00:01.741Z",
+          "maxOutputTokens": 234
+        }
+      },
+      {
+        "seq": 24,
+        "reservationId": "unity-tool-5",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.140Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 25,
+        "reservationId": "unity-tool-5",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.250Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-5",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 26,
+        "reservationId": "unity-tool-6",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.430Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 27,
+        "reservationId": "unity-tool-6",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.520Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-6",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 28,
+        "reservationId": "unity-model-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.780Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 245
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 29,
+        "reservationId": "unity-model-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.020Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 220
+        },
+        "chargeId": "physical/unity-model-4",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        },
+        "modelDispatch": {
+          "physicalRequestId": "physical/unity-model-4",
+          "sentAt": "2026-11-27T07:00:02.781Z",
+          "maxOutputTokens": 244
+        }
+      },
+      {
+        "seq": 30,
+        "reservationId": "unity-tool-7",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.120Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      },
+      {
+        "seq": 31,
+        "reservationId": "unity-tool-7",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.200Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-7",
+        "observation": {
+          "uri": "candidate.resources.json",
+          "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+        }
+      }
+    ],
+    "coverage": {
+      "settled": true,
+      "observation": {
+        "uri": "candidate.resources.json",
+        "digest": "sha256:09cca156a2a65f2a639a4585cc678ac001c7dfdbacd0c11d0e875f5a1499a3f7"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks",
+  "contract": {
+    "uri": "run_public_checks.tool.json",
+    "digest": "sha256:d8c6f7abe0bf96ff3c70db738e654debfdced524004f95946a2469aab8def3a4"
+  },
+  "modelName": "run_public_checks",
+  "invocation": {
+    "adapterId": "urn:libicrabot:adeap:unity-delivery:adapter",
+    "adapterVersion": "3",
+    "sourceId": "urn:libicrabot:adeap:unity-delivery:fixture-tools",
+    "sourceVersion": "3",
+    "scopeId": "urn:libicrabot:adeap:unity-delivery:task-worktree",
+    "nativeName": "run_public_checks"
+  }
+}

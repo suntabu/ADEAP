@@ -1,0 +1,19 @@
+{
+  "taskId": "candidate-v3-cooldown-bug",
+  "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+  "checkerId": "urn:adeap:checker:process-tests",
+  "independent": false,
+  "checkerVersion": "1",
+  "producerId": "urn:example:host:workflow-build",
+  "process": {
+    "completed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "invocationDigest": "sha256:73ee6de9a6f2c7ca8ba327cff892e0491a40e59d54d42ed147691d543b7f76be"
+  },
+  "output": {
+    "uri": "compile.output.txt",
+    "digest": "sha256:8ab79b4d0dc0bc19fbdbe5f53a8d7df19b98cc6bfc8673a9cae12affa70cf5ad",
+    "mediaType": "text/plain"
+  }
+}

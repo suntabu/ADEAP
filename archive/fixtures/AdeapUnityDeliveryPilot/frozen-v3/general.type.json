@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentType",
+  "typeId": "urn:agent-capability-evaluation:agent-type:general:1",
+  "parametersSchema": {
+    "type": "object",
+    "additionalProperties": false
+  }
+}

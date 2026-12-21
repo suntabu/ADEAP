@@ -1,0 +1,16 @@
+{
+  "taskId": "R102",
+  "artifactSetDigest": "sha256:1d81b9dacf6d590799892d46345b5051b27d6442e784bd98f162fbd8e4b98657",
+  "independent": false,
+  "checkerId": "urn:adeap:checker:json-equals",
+  "checkerVersion": "1",
+  "observation": {
+    "status": "approved"
+  },
+  "producerId": "urn:fulfillment:supervisor",
+  "review": {
+    "memberId": "supervisor",
+    "instanceId": "case-0-0",
+    "round": 0
+  }
+}

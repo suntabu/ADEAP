@@ -1,0 +1,46 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:qa",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "验收测试",
+      "objective": "对已汇合的隔离工作副本执行本次任务所需的 Unity 检查。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "verify-feature",
+        "description": "按宿主核准的检查 ID 和类别执行检查，提供逐项可核对的结果。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:run-project-checks",
+      "contract": {
+        "uri": "../../contracts/run-project-checks.tool.json",
+        "digest": "sha256:84dd91f6d3a40ea4956169e89d75b430e13a21aa8d0835ec6025a228016bcf85"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:run-project-checks"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 3
+}

@@ -1,0 +1,46 @@
+{
+  "linked-records": {
+    "type": "linked-strings",
+    "documents": [
+      "dispatch.json",
+      "notice.json"
+    ],
+    "key": "orderId"
+  },
+  "editmode": {
+    "type": "nunit-editmode",
+    "source": "Assets/Scripts/InteractionCooldown.cs",
+    "fixture": "examples/unity-cooldown/project/Assets/Tests/Editor/InteractionCooldownTests.cs",
+    "fixtureDigest": "sha256:f1673f7989f0b0845cb2a4e1bea72f5f49eaaaa6e5451f93dea8ce6fb2bd0ff5",
+    "tests": [
+      "AdeapUnityCooldown.Tests.InteractionCooldownTests.AcceptsAfterCooldown",
+      "AdeapUnityCooldown.Tests.InteractionCooldownTests.IgnoresDuringCooldown"
+    ]
+  },
+  "all-equal": {
+    "type": "all-equal"
+  },
+  "full-stack-links": {
+    "type": "linked-strings",
+    "documents": [
+      "product.json",
+      "backend.json",
+      "frontend.json",
+      "qa.json",
+      "release.json"
+    ],
+    "key": "featureId"
+  },
+  "unity-studio-links": {
+    "type": "linked-strings",
+    "documents": [
+      "design.json",
+      "gameplay.json",
+      "world.json",
+      "interface.json",
+      "qa.json",
+      "release.json"
+    ],
+    "key": "featureId"
+  }
+}

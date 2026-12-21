@@ -1,0 +1,107 @@
+{
+  "authorityMode": "workflow",
+  "selectedMembers": [
+    "assets",
+    "gameplay",
+    "scene"
+  ],
+  "dependenciesByMember": {
+    "assets": [],
+    "gameplay": [],
+    "scene": [
+      "assets",
+      "gameplay"
+    ]
+  },
+  "delegatedMembers": [
+    "assets",
+    "gameplay",
+    "qa",
+    "scene"
+  ],
+  "initialDispatchedBeforeFirstImplementationCompletion": [
+    "assets",
+    "gameplay"
+  ],
+  "memberOutcomes": {
+    "assets": "succeeded",
+    "gameplay": "succeeded",
+    "scene": "succeeded"
+  },
+  "stagedPathsByMember": {
+    "assets": [
+      "Assets/GameArt/Materials/Checkpoint.mat"
+    ],
+    "gameplay": [
+      "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+    ],
+    "scene": [
+      "Assets/Scenes/Level01.unity"
+    ]
+  },
+  "sceneStart": {
+    "afterSuccessfulDependencies": true,
+    "baseSnapshotId": "checkpoint-base",
+    "appliedChangeIds": [
+      "checkpoint-assets",
+      "checkpoint-gameplay"
+    ]
+  },
+  "qaStarted": true,
+  "qaStartedAfterAllImplementationSucceeded": true,
+  "qaWorkCopy": {
+    "isolated": true,
+    "projectReadOnly": true,
+    "baseSnapshotId": "checkpoint-base",
+    "appliedChangeIds": [
+      "checkpoint-assets",
+      "checkpoint-gameplay",
+      "checkpoint-scene"
+    ]
+  },
+  "qaRequestedChecks": [
+    {
+      "checkId": "asset_import_valid",
+      "kind": "asset-import"
+    },
+    {
+      "checkId": "checkpoint_respawn_restores_position",
+      "kind": "playmode"
+    },
+    {
+      "checkId": "gameplay_compile",
+      "kind": "compile"
+    },
+    {
+      "checkId": "scene_asset_refs_resolve",
+      "kind": "editmode"
+    },
+    {
+      "checkId": "scene_refs_valid",
+      "kind": "editmode"
+    }
+  ],
+  "qaTrustedResults": [
+    {
+      "checkId": "asset_import_valid",
+      "state": "passed"
+    },
+    {
+      "checkId": "checkpoint_respawn_restores_position",
+      "state": "passed"
+    },
+    {
+      "checkId": "gameplay_compile",
+      "state": "passed"
+    },
+    {
+      "checkId": "scene_asset_refs_resolve",
+      "state": "passed"
+    },
+    {
+      "checkId": "scene_refs_valid",
+      "state": "passed"
+    }
+  ],
+  "writeScopeRespected": true
+}

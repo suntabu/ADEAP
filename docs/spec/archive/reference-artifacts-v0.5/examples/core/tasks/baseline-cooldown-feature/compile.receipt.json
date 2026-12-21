@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "CheckReceipt",
+  "checkId": "compile",
+  "taskId": "baseline-cooldown-feature",
+  "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0",
+  "status": "pass",
+  "checkerId": "urn:adeap:checker:process-tests",
+  "independent": false,
+  "evidence": [
+    {
+      "uri": "compile.evidence.json",
+      "digest": "sha256:676bc7ce16fb5235f7291d5945c99399ca89646995f08485ad598db2d80f67af"
+    }
+  ],
+  "checkerVersion": "1"
+}

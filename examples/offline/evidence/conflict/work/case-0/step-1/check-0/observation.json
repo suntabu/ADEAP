@@ -1,0 +1,11 @@
+{
+  "taskId": "R102",
+  "artifactSetDigest": "sha256:800886e0f8521bef89a3e7c40ba74a9b37d3bd8a05ae2e82112c41af66909c25",
+  "independent": false,
+  "checkerId": "urn:adeap:checker:json-equals",
+  "checkerVersion": "1",
+  "observation": {
+    "linked": true
+  },
+  "producerId": "urn:adeap:host:local"
+}

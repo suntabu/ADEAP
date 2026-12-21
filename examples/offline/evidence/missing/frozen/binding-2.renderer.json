@@ -1,0 +1,13 @@
+{
+  "rendererId": "urn:fulfillment:standard",
+  "version": "1",
+  "implementationDigest": "sha256:6332705095de60cb1aa317240fbf4f41e238d11e7014f2d167ea53283d683cbb",
+  "rules": {
+    "order": [
+      "system_templates",
+      "input",
+      "authorized_tool_results"
+    ],
+    "expandOnce": true
+  }
+}

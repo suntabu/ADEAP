@@ -1,0 +1,115 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentType": "general",
+  "parameters": {},
+  "model": {
+    "modelId": "urn:unity-studio:chat",
+    "parameters": {
+      "temperature": 0,
+      "seed": 731,
+      "maxOutputTokens": 900
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:unity-studio:standard",
+    "templateIds": [
+      "rules"
+    ],
+    "maxInputTokens": 16384
+  },
+  "agentId": "urn:unity-studio:design",
+  "name": "玩法与制作设计",
+  "maxModelRounds": 2,
+  "capability": {
+    "capabilityId": "urn:unity-studio:design:deliver",
+    "description": "定义目标、核心循环、状态转换、失败恢复和验收指标。标出可调参数、存档兼容与平台约束，不预设二维或三维。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "featureId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "featureId",
+        "brief"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "recorded",
+            "blocked"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "design",
+      "description": "第一轮必须调用 save_design，原样复制 input.featureId，在 content 中提交本阶段成果（建议 350 字以内），verification 写可复现的验证步骤和预期结果。成功后仅返回状态 recorded，受阻返回 blocked。"
+    }
+  ],
+  "tools": [
+    {
+      "toolId": "urn:unity-studio:write:design",
+      "description": "保存玩法与制作设计交付物，限当前职责范围。",
+      "access": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "featureId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          }
+        },
+        "required": [
+          "featureId",
+          "content",
+          "verification"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

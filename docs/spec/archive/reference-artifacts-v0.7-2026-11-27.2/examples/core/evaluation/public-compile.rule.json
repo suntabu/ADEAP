@@ -1,0 +1,14 @@
+{
+  "format": "process",
+  "successExitCode": 0,
+  "requiredTests": [],
+  "invocation": {
+    "resourceId": "fixture-dotnet-build",
+    "version": "fixture-1",
+    "arguments": [
+      "build",
+      "UnityProject.csproj"
+    ],
+    "implementationDigest": "sha256:eb077930dc1537082923df033857d25edf92435e9f61096dd86218934204dcbc"
+  }
+}

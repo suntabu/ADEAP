@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+  "contract": {
+    "uri": "write_source.tool.json",
+    "digest": "sha256:033b77fd8cac29954c4583b65e588abb4ef8d5423b24af5859cdad46f7ac420b"
+  },
+  "modelName": "write_source",
+  "invocation": {
+    "adapterId": "urn:libicrabot:adeap:unity-delivery:adapter",
+    "adapterVersion": "3",
+    "sourceId": "urn:libicrabot:adeap:unity-delivery:fixture-tools",
+    "sourceVersion": "3",
+    "scopeId": "urn:libicrabot:adeap:unity-delivery:task-worktree",
+    "nativeName": "write_source"
+  }
+}

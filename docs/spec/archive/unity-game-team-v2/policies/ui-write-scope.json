@@ -1,0 +1,9 @@
+{
+  "policyId": "urn:example:unity-write-scope:ui",
+  "policyVersion": "2",
+  "pathBase": "project-root",
+  "allowedPrefixes": [
+    "Assets/Scripts/UI/"
+  ],
+  "restrictToRequestedWorkItemPaths": true
+}

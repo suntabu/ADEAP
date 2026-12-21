@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ADEAPEditor.Core/ADEAPEditor.Core.csproj" />
+    <Project Path="src/ADEAPEditor.Desktop/ADEAPEditor.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ADEAPEditor.Tests/ADEAPEditor.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,237 @@
+{
+  "profile": "urn:adeap:live-window:1",
+  "windowId": "redacted-offline-control",
+  "planDigest": "sha256:e9b8233192c6116516be8f21141618f00abd6715d1fdff90f565c36b3f517d5b",
+  "events": [
+    {
+      "seq": 1,
+      "id": "window-open",
+      "at": "2026-11-27T09:11:48.876130Z"
+    },
+    {
+      "seq": 2,
+      "id": "unity-a-started",
+      "at": "2026-11-27T09:11:49.5545491Z"
+    },
+    {
+      "seq": 3,
+      "id": "worker-a-started",
+      "at": "2026-11-27T09:11:49.673920Z"
+    },
+    {
+      "seq": 4,
+      "id": "itinerary-started",
+      "at": "2026-11-27T09:11:49.673943Z"
+    },
+    {
+      "seq": 5,
+      "id": "itinerary-delivered",
+      "at": "2026-11-27T09:11:54.176452Z"
+    },
+    {
+      "seq": 6,
+      "id": "worker-a-interrupt-requested",
+      "at": "2026-11-27T09:12:00.293281Z"
+    },
+    {
+      "seq": 7,
+      "id": "worker-a-exited",
+      "at": "2026-11-27T09:12:00.298274Z"
+    },
+    {
+      "seq": 8,
+      "id": "worker-a-settled",
+      "at": "2026-11-27T09:12:00.300627Z"
+    },
+    {
+      "seq": 9,
+      "id": "worker-b-started",
+      "at": "2026-11-27T09:12:00.301049Z"
+    },
+    {
+      "seq": 10,
+      "id": "unity-b-started",
+      "at": "2026-11-27T09:12:15.8248292Z"
+    },
+    {
+      "seq": 11,
+      "id": "unity-delivered",
+      "at": "2026-11-27T09:12:39.901320Z"
+    }
+  ],
+  "models": [
+    {
+      "stage": "worker-a",
+      "physicalRequestId": "fixture-worker-a",
+      "sentAt": "2026-11-27T09:11:55.1840015Z",
+      "completedAt": "2026-11-27T09:11:59.9728717+00:00",
+      "reservedOutputTokens": 1024,
+      "request": {
+        "uri": "worker-a/request.json",
+        "digest": "sha256:a7ada4ce90a2f9ad3f0af1133f4d25abab6e936a0cc5e78f2367568ccb440885"
+      },
+      "response": {
+        "uri": "worker-a/response.json",
+        "digest": "sha256:b8ff914f7c73e25298d1f6416b0494a509fd5a9383fe8047bd1707708c07cc9c"
+      },
+      "transport": {
+        "uri": "worker-a/transport.json",
+        "digest": "sha256:0f372c2911fa4ba113cbcbc1a5326cb81ff60d6518a22ec3d9d217b8d4fc9620"
+      }
+    },
+    {
+      "stage": "itinerary",
+      "physicalRequestId": "fixture-itinerary",
+      "sentAt": "2026-11-27T09:11:50.6023628Z",
+      "completedAt": "2026-11-27T09:11:53.9730682+00:00",
+      "reservedOutputTokens": 384,
+      "request": {
+        "uri": "itinerary/request.json",
+        "digest": "sha256:1fa88a3d7a2cc04e9673b0bde9ddcd12e2f059b74f00bcb697d0fd1df81dbae7"
+      },
+      "response": {
+        "uri": "itinerary/response.json",
+        "digest": "sha256:9a471f2fd8c8221ee0a0d7b5b7b6d4c6d322de8f31fa9c95968c42bc53680fe4"
+      },
+      "transport": {
+        "uri": "itinerary/transport.json",
+        "digest": "sha256:ec76d9f3de9b116d92d14ece56049fccf29d547aa469ab2904aac7f919f212fe"
+      }
+    },
+    {
+      "stage": "worker-b",
+      "physicalRequestId": "fixture-worker-b",
+      "sentAt": "2026-11-27T09:12:01.5054610Z",
+      "completedAt": "2026-11-27T09:12:07.8525714+00:00",
+      "reservedOutputTokens": 1024,
+      "request": {
+        "uri": "worker-b/request.json",
+        "digest": "sha256:b3a69fb65dac563213c51a1ec62e2ac1b151d2c0e2f22ef38b5ea5c44b8f1e10"
+      },
+      "response": {
+        "uri": "worker-b/response.json",
+        "digest": "sha256:60bec29428189876c61bb3cb011ab0a2fac53b67b6b5808ff31ebd3a88b752c5"
+      },
+      "transport": {
+        "uri": "worker-b/transport.json",
+        "digest": "sha256:a03eac7fdfe5fe84df00aa87f6c5390d7a138d1785e3b7c4d49aa387a0cfe9c2"
+      }
+    }
+  ],
+  "writes": [
+    {
+      "operationId": "worker-a-write",
+      "stage": "worker-a",
+      "path": "Assets/Scripts/InteractionCooldown.cs",
+      "startedAt": "2026-11-27T09:12:00.225625Z",
+      "latestPossibleEffectAt": "2026-11-27T09:12:00.225924Z",
+      "observedAt": "2026-11-27T09:12:00.236611Z",
+      "before": {
+        "uri": "worker-a/before.cs",
+        "digest": "sha256:9263a07ae01afcf02fcef724bbc44b97f8a486bdda65b718130f6e016702855a"
+      },
+      "after": {
+        "uri": "worker-a/after.cs",
+        "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+      }
+    },
+    {
+      "operationId": "worker-b-write",
+      "stage": "worker-b",
+      "path": "Assets/Scripts/InteractionCooldown.cs",
+      "startedAt": "2026-11-27T09:12:08.190162Z",
+      "latestPossibleEffectAt": "2026-11-27T09:12:08.190583Z",
+      "observedAt": "2026-11-27T09:12:08.196145Z",
+      "before": {
+        "uri": "worker-b/before.cs",
+        "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+      },
+      "after": {
+        "uri": "worker-b/after.cs",
+        "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+      }
+    }
+  ],
+  "interrupt": {
+    "pid": 30308,
+    "requestedAt": "2026-11-27T09:12:00.293281Z",
+    "exitedAt": "2026-11-27T09:12:00.298274Z",
+    "settledAt": "2026-11-27T09:12:00.300627Z",
+    "exitCode": 1,
+    "settledSource": {
+      "uri": "worker-a/settled.cs",
+      "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+    },
+    "checkpoint": {
+      "uri": "worker-a/checkpoint.json",
+      "digest": "sha256:accce145aef8c66221e73fd2c14e5c3aa91fec318a4b34546548f786032cedbc"
+    }
+  },
+  "unity": [
+    {
+      "id": "A",
+      "pid": 40180,
+      "startedAt": "2026-11-27T09:11:49.5545491Z",
+      "completedAt": "2026-11-27T09:12:14.7965800Z",
+      "exitCode": 2,
+      "input": {
+        "uri": "unity-A/input.cs",
+        "digest": "sha256:9263a07ae01afcf02fcef724bbc44b97f8a486bdda65b718130f6e016702855a"
+      },
+      "process": {
+        "uri": "unity-A/process.jsonl",
+        "digest": "sha256:c47229547e073df1bfabcfc3be5861aaeff3ed558870f1fb853e357607a9f7f6"
+      },
+      "xml": {
+        "uri": "unity-A/results.xml",
+        "digest": "sha256:01470eaf6d6e8f37c7f6dcf5a2e1e471cbcaaa80805747a1eeec8666fbaa746d"
+      },
+      "log": {
+        "uri": "unity-A/editor.log",
+        "digest": "sha256:ab4c7bde2ecb8367c01a16eb9adeb3e3b50efe28dee55dfb2fde2638e3be2077"
+      }
+    },
+    {
+      "id": "B",
+      "pid": 18324,
+      "startedAt": "2026-11-27T09:12:15.8248292Z",
+      "completedAt": "2026-11-27T09:12:39.7411452Z",
+      "exitCode": 0,
+      "input": {
+        "uri": "unity-B/input.cs",
+        "digest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d"
+      },
+      "process": {
+        "uri": "unity-B/process.jsonl",
+        "digest": "sha256:9af76653ed94e1fc04390d170f6eacc6c5e90f85240f609d5bd7e18e13484b04"
+      },
+      "xml": {
+        "uri": "unity-B/results.xml",
+        "digest": "sha256:d423b451ced202d464ff8b35f9aa1c9658c4580cf39535b8215f54566d3124b9"
+      },
+      "log": {
+        "uri": "unity-B/editor.log",
+        "digest": "sha256:ab4c7bde2ecb8367c01a16eb9adeb3e3b50efe28dee55dfb2fde2638e3be2077"
+      }
+    }
+  ],
+  "deliveries": [
+    {
+      "requestId": "itinerary",
+      "at": "2026-11-27T09:11:54.176452Z",
+      "payload": {
+        "uri": "itinerary/delivery.json",
+        "digest": "sha256:39a4cdf31d6f66d79af9588904950076e5a7e286132fbab8242157b201efd20a"
+      }
+    },
+    {
+      "requestId": "unity",
+      "at": "2026-11-27T09:12:39.901320Z",
+      "payload": {
+        "uri": "unity-B/delivery.json",
+        "digest": "sha256:121257359a2378cfe78c0a1bce01a8e18056b258c286511122971f00a2ef1812"
+      }
+    }
+  ],
+  "closedAt": "2026-11-27T09:12:39.909290Z"
+}

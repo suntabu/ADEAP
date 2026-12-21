@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SnapshotChange",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:strong-single"
+  },
+  "before": {
+    "uri": "snapshot.v2.json",
+    "digest": "sha256:08f524d1e63db6ed25b9bb0e50be015a774671a154714b93f1241481c8ddac95"
+  },
+  "after": {
+    "uri": "snapshot.v1.json",
+    "digest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681"
+  },
+  "changes": [
+    {
+      "pointer": "/settings/maxModelRounds",
+      "op": "replace",
+      "before": 5,
+      "after": 6
+    }
+  ],
+  "reason": "rollback",
+  "at": "2026-11-23T00:02:00Z"
+}

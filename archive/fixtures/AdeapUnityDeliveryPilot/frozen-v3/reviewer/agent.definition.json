@@ -1,0 +1,41 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:libicrabot:adeap:unity-delivery:agent:reviewer",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "reviewer",
+      "objective": "Deliver the authorized Unity change and report evidence faithfully."
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "deliver-unity-change",
+        "description": "Provide a concrete independent review verdict based on the supplied snapshot."
+      }
+    ],
+    "promptNotes": "Provide a concrete independent review verdict based on the supplied snapshot.",
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:libicrabot:adeap:unity-delivery:model:qwen3-4b-instruct-2507",
+  "modelParameters": {
+    "modelName": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "temperature": 0
+  },
+  "tools": [],
+  "prompt": {
+    "toolSets": {
+      "act": [],
+      "finalize": []
+    },
+    "maxInputTokens": 16384
+  },
+  "maxModelRounds": 16
+}

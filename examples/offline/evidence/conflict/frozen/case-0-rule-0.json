@@ -1,0 +1,5 @@
+{
+  "pointer": "/observation/linked",
+  "op": "equals",
+  "expected": true
+}

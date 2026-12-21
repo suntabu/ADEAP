@@ -1,0 +1,11 @@
+{
+  "taskId": "candidate-cooldown-bug",
+  "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "observation": {
+    "secondExpiry": 30
+  },
+  "independent": true,
+  "checkerVersion": "1",
+  "producerId": "urn:example:checker:independent"
+}

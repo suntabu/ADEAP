@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AdeapEditor.Desktop"
+        x:Class="AdeapEditor.Desktop.EditorDiffWindow"
+        Title="{DynamicResource Localization.Adeap.DiffTitle}"
+        Width="1040" Height="650" MinWidth="640" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="16" RowDefinitions="Auto,*" RowSpacing="12">
+        <StackPanel Spacing="12">
+            <Grid x:Name="SnapshotDiffOptions" IsVisible="False" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="editorMuted" Text="{DynamicResource Localization.Adeap.DiffLeftSnapshot}" />
+                    <ComboBox x:Name="LeftSnapshot" HorizontalAlignment="Stretch" SelectionChanged="OnSnapshotInputChanged"
+                              AutomationProperties.Name="{DynamicResource Localization.Adeap.DiffLeftSnapshot}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="editorMuted" Text="{DynamicResource Localization.Adeap.DiffRightSnapshot}" />
+                    <ComboBox x:Name="RightSnapshot" HorizontalAlignment="Stretch" SelectionChanged="OnSnapshotInputChanged"
+                              AutomationProperties.Name="{DynamicResource Localization.Adeap.DiffRightSnapshot}" />
+                </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="DiffSummaryText" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DiffLocationText" Classes="editorMuted" />
+                </StackPanel>
+                <StackPanel x:Name="SnapshotDiffContentOptions" Grid.Column="1" IsVisible="False"
+                            Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Classes="editorMuted" VerticalAlignment="Center"
+                               Text="{DynamicResource Localization.Adeap.DiffContent}" />
+                    <ComboBox x:Name="SnapshotDiffContent" SelectionChanged="OnSnapshotInputChanged"
+                              AutomationProperties.Name="{DynamicResource Localization.Adeap.DiffContent}">
+                        <ComboBoxItem Content="{DynamicResource Localization.Adeap.DiffEffectiveConfiguration}" />
+                        <ComboBoxItem Content="{DynamicResource Localization.Adeap.DiffFullJson}" />
+                    </ComboBox>
+                </StackPanel>
+                <Button x:Name="PreviousChange" Grid.Column="2" Click="OnPrevious"
+                        Content="{DynamicResource Localization.Adeap.DiffPrevious}" IsEnabled="False" />
+                <Button x:Name="NextChange" Grid.Column="3" Click="OnNext"
+                        Content="{DynamicResource Localization.Adeap.DiffNext}" IsEnabled="False" />
+            </Grid>
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock x:Name="LeftLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <local:ProtocolJsonEditor x:Name="LeftDocument" Grid.Row="1" IsReadOnly="True"
+                                          FontFamily="{StaticResource EditorFontFamily}" FontSize="13" />
+            </Grid>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock x:Name="RightLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <local:ProtocolJsonEditor x:Name="RightDocument" Grid.Row="1" IsReadOnly="True"
+                                          FontFamily="{StaticResource EditorFontFamily}" FontSize="13" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

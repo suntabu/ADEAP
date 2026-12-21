@@ -1,0 +1,59 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:lead",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "项目负责人",
+      "objective": "负责根任务，审查本次暂存变更并汇总任务验收结果。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "review-change-set",
+        "description": "读取当前任务的封存变更集，依据任务要求给出带 changeSetId 的结构化审查结论。"
+      },
+      {
+        "responsibilityId": "summarize-delivery",
+        "description": "汇总工作流的已完成事项、审查结论、测试回执和仍需处理的验收项。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:read-project-file",
+      "contract": {
+        "uri": "../../../../contracts/read-project-file.tool.json",
+        "digest": "sha256:0a8d8b697db84f38e2270f82c299b2f1648f717096a8bacf0d7bdf2fefc54a11"
+      },
+      "exposure": "model"
+    },
+    {
+      "toolId": "urn:example:tool:read-staged-diff",
+      "contract": {
+        "uri": "../../../../contracts/read-staged-diff.tool.json",
+        "digest": "sha256:f4f30c3217806b76dfba8386c9f500c7be71580bf92d7cb0fdb241ca3b6d87e9"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:read-project-file",
+        "urn:example:tool:read-staged-diff"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 4
+}

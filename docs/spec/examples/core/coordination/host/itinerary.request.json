@@ -1,0 +1,70 @@
+{
+  "requestId": "request-hangzhou-itinerary",
+  "threadId": "personal-inbox",
+  "principalId": "mei",
+  "coordinatorSnapshot": {
+    "uri": "../../agents/personal-coordinator/snapshot.v1.json",
+    "digest": "sha256:38c56b1695aff904eed1ec033a67d12b097411ddb4e7cf529fae8c58c736a31d"
+  },
+  "budget": {
+    "modelRequests": 8,
+    "toolCalls": 16,
+    "inputTokens": 12000,
+    "outputTokens": 2400,
+    "elapsedMs": 10000
+  },
+  "usage": {
+    "modelRequests": 1,
+    "toolCalls": 2,
+    "inputTokens": 900,
+    "outputTokens": 140,
+    "elapsedMs": 200
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "goal": "为杭州两天行程拟一份慢节奏草案。",
+      "constraints": [
+        "行程安排保持宽松。",
+        "周边实时数据待核实，不发生预订。"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "seq": 1,
+      "operationId": "discover-trip-planner",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "trip-request",
+      "operation": "discoverAgents",
+      "observedAt": "2026-11-24T08:00:01.250Z",
+      "status": "completed",
+      "inputDigest": "sha256:8d5e43cc824cf61a01511d01c6b4dead03b24936573871a3664440bf0d6b42c7",
+      "input": {
+        "capabilityId": "urn:example:capability:itinerary-planning"
+      },
+      "result": {
+        "candidates": []
+      }
+    },
+    {
+      "seq": 2,
+      "operationId": "reply-trip-draft",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "trip-request",
+      "operation": "reply",
+      "observedAt": "2026-11-24T08:00:01.400Z",
+      "status": "completed",
+      "inputDigest": "sha256:4c321e8bfe32db4d2961756ee1fc73eb7ac76218bb8656cba6be4bde3701e203",
+      "input": {
+        "audienceId": "mei"
+      },
+      "result": {
+        "disposition": "draft",
+        "contentDigest": "sha256:783e1247f9edc80645c1c859b05f6b6a951f91fa14bd056b774f90bd4f299220"
+      }
+    }
+  ]
+}

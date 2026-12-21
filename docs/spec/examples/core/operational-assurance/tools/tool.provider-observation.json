@@ -1,0 +1,23 @@
+{
+  "classification": "synthetic",
+  "issuer": "urn:example:authority:isolated-tool-provider",
+  "proofId": "provider-proof-observed",
+  "guarantee": "atomic_deduplication",
+  "observedAt": "2026-11-27T08:00:01.100Z",
+  "validFrom": "2026-11-27T08:00:00.000Z",
+  "validUntil": "2026-11-27T08:00:05.000Z",
+  "binding": {
+    "taskId": "offline-tool-recovery-unity",
+    "operationId": "edit-cooldown",
+    "actorInstanceId": "offline-tool-recovery-unity/developer",
+    "toolId": "urn:example:tool:edit-project",
+    "bindingDigest": "sha256:19bab6d1b47af2387ca64cc2b1441617a8d241bd2cceeda0d534f5e0bc47f8c5",
+    "argumentsDigest": "sha256:046d6d5c653a9d5d19ce437e40ee6d7b47e58c2cf62b28b20ff0ca6146721b67",
+    "target": {
+      "kind": "file",
+      "id": "fixture-workspace/Assets/Cooldown.json"
+    },
+    "idempotencyKey": "offline-tool-recovery-unity/edit-cooldown"
+  },
+  "returnsOriginalResult": true
+}

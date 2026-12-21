@@ -1,0 +1,17 @@
+{
+  "full-stack": {
+    "product": "product.json",
+    "backend": "backend.json",
+    "frontend": "frontend.json",
+    "qa": "qa.json",
+    "release": "release.json"
+  },
+  "unity-studio": {
+    "design": "design.json",
+    "gameplay": "gameplay.json",
+    "world": "world.json",
+    "interface": "interface.json",
+    "qa": "qa.json",
+    "release": "release.json"
+  }
+}

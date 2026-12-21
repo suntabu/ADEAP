@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "checks",
+    "pendingMembers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "verified",
+        "needs_revision"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "checkId",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    "pendingMembers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "gameplay",
+          "ui",
+          "qa"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "verified"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "pendingMembers": {
+        "maxItems": 0
+      },
+      "checks": {
+        "minItems": 1,
+        "items": {
+          "properties": {
+            "state": {
+              "const": "passed"
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "pendingMembers": {
+        "minItems": 1
+      }
+    }
+  }
+}

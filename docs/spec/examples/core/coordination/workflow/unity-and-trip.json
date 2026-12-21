@@ -1,0 +1,1528 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SuperAgentWorkflowRecord",
+  "coordinationId": "workflow-assistant-entry",
+  "coordinationSnapshot": {
+    "uri": "coordinator/snapshot.v1.json",
+    "digest": "sha256:a9dffda385d5778bf6bd4a77b23afcbc5c512db2af93f0092322d600e74f7f43"
+  },
+  "originThreadId": "inbox",
+  "requests": [
+    {
+      "requestId": "req-unity",
+      "principalId": "mei",
+      "revision": 1,
+      "goal": "修复 Unity 第二次冷却错误。",
+      "constraints": [
+        "仅修改已授权的 Unity 工作区。"
+      ],
+      "expectedDelivery": "提交通过独立验收的修复，向用户交付产物及验收摘要。",
+      "acceptance": "在提交的产物上复算第二次到期时刻为 30。",
+      "completionPolicy": "delivered",
+      "requestBudget": {
+        "modelRequests": 8,
+        "toolCalls": 16,
+        "inputTokens": 12000,
+        "outputTokens": 2400,
+        "elapsedMs": 10000
+      },
+      "usage": {
+        "modelRequests": 6,
+        "toolCalls": 10,
+        "inputTokens": 6200,
+        "outputTokens": 1100,
+        "elapsedMs": 3800
+      },
+      "status": "closed",
+      "outcome": "completed",
+      "transitions": [
+        {
+          "seq": 1,
+          "revision": 1,
+          "event": {
+            "sourceId": "desktop",
+            "eventId": "unity-intent"
+          },
+          "from": null,
+          "to": "ready",
+          "at": "2026-11-27T07:00:00.100Z",
+          "observationRef": "unity-accepted"
+        },
+        {
+          "seq": 2,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-begin"
+          },
+          "cause": {
+            "sourceId": "desktop",
+            "eventId": "unity-intent"
+          },
+          "from": "ready",
+          "to": "active",
+          "at": "2026-11-27T07:00:00.200Z",
+          "observationRef": "unity-begin"
+        },
+        {
+          "seq": 3,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-dispatch"
+          },
+          "from": "active",
+          "to": "active",
+          "at": "2026-11-27T07:00:00.400Z",
+          "observationRef": "unity-started",
+          "operationId": "start-unity",
+          "cause": {
+            "sourceId": "desktop",
+            "eventId": "unity-intent"
+          }
+        },
+        {
+          "seq": 4,
+          "revision": 1,
+          "event": {
+            "sourceId": "worker",
+            "eventId": "unity-build-await"
+          },
+          "from": "active",
+          "to": "waiting",
+          "at": "2026-11-27T07:00:00.550Z",
+          "observationRef": "unity-waiting",
+          "operationId": "build-7"
+        },
+        {
+          "seq": 5,
+          "revision": 1,
+          "event": {
+            "sourceId": "unity-build",
+            "eventId": "build-7-complete"
+          },
+          "from": "waiting",
+          "to": "active",
+          "at": "2026-11-27T07:00:02.005Z",
+          "observationRef": "unity-resumed",
+          "operationId": "build-7",
+          "cause": {
+            "sourceId": "unity-build",
+            "eventId": "build-7-complete"
+          }
+        },
+        {
+          "seq": 6,
+          "revision": 1,
+          "event": {
+            "sourceId": "worker",
+            "eventId": "unity-candidate-a"
+          },
+          "from": "active",
+          "to": "verifying",
+          "at": "2026-11-27T07:00:02.350Z",
+          "observationRef": "unity-a-check"
+        },
+        {
+          "seq": 7,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-a-needs-rework"
+          },
+          "from": "verifying",
+          "to": "active",
+          "at": "2026-11-27T07:00:02.450Z",
+          "observationRef": "unity-rework"
+        },
+        {
+          "seq": 8,
+          "revision": 1,
+          "event": {
+            "sourceId": "worker",
+            "eventId": "unity-candidate-b"
+          },
+          "from": "active",
+          "to": "verifying",
+          "at": "2026-11-27T07:00:02.700Z",
+          "observationRef": "unity-b-check"
+        },
+        {
+          "seq": 9,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-verified"
+          },
+          "from": "verifying",
+          "to": "delivering",
+          "at": "2026-11-27T07:00:03.500Z",
+          "observationRef": "unity-sending",
+          "operationId": "deliver-unity",
+          "cause": {
+            "sourceId": "worker",
+            "eventId": "unity-v3-ready"
+          }
+        },
+        {
+          "seq": 10,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-delivery-confirmed"
+          },
+          "from": "delivering",
+          "to": "closing",
+          "at": "2026-11-27T07:00:03.700Z",
+          "observationRef": "unity-settling",
+          "operationId": "deliver-unity"
+        },
+        {
+          "seq": 11,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "unity-effects-settled"
+          },
+          "from": "closing",
+          "to": "closed",
+          "at": "2026-11-27T07:00:03.900Z",
+          "observationRef": "unity-closed"
+        }
+      ],
+      "taskIds": [
+        "candidate-v3-cooldown-bug"
+      ],
+      "pendingOperations": [],
+      "activeSubscriptions": [],
+      "workThreadIds": [
+        "unity-work"
+      ],
+      "delivery": {
+        "receiptRef": "delivered-unity-b",
+        "status": "delivered",
+        "at": "2026-11-27T07:00:03.650Z",
+        "audience": [
+          "mei"
+        ],
+        "artifactRefs": [
+          "cooldown-B"
+        ],
+        "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4"
+      },
+      "verification": {
+        "status": "pass",
+        "observationRef": "cooldown-b-pass",
+        "artifactRefs": [
+          "cooldown-B"
+        ],
+        "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+        "taskResults": [
+          {
+            "uri": "unity/result.json",
+            "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+          }
+        ]
+      },
+      "requirements": [
+        {
+          "id": "submission",
+          "description": "提交经独立测试的产物",
+          "assertions": [
+            "committed",
+            "test-pass",
+            "independent"
+          ]
+        },
+        {
+          "id": "cooldown",
+          "description": "第二次到期时刻为 30",
+          "assertions": [
+            "test-expiry",
+            "artifact-expiry"
+          ]
+        }
+      ],
+      "acceptanceRule": {
+        "uri": "unity.rule.json",
+        "digest": "sha256:8bb01c7e6891857f4348731b44e463b7fabac9c1137f86a327baefadeaf745fe"
+      }
+    },
+    {
+      "requestId": "req-trip",
+      "principalId": "mei",
+      "revision": 1,
+      "goal": "规划杭州两日行程。",
+      "constraints": [
+        "第二天下午留空。",
+        "保留休息时间。",
+        "不预订。"
+      ],
+      "expectedDelivery": "交付杭州两日行程草案。",
+      "acceptance": "覆盖两天、给第二天下午留空、列出待核实事项。",
+      "completionPolicy": "delivered",
+      "requestBudget": {
+        "modelRequests": 8,
+        "toolCalls": 16,
+        "inputTokens": 12000,
+        "outputTokens": 2400,
+        "elapsedMs": 10000
+      },
+      "usage": {
+        "modelRequests": 3,
+        "toolCalls": 5,
+        "inputTokens": 2100,
+        "outputTokens": 390,
+        "elapsedMs": 1400
+      },
+      "status": "closed",
+      "outcome": "completed",
+      "transitions": [
+        {
+          "seq": 1,
+          "revision": 1,
+          "event": {
+            "sourceId": "desktop",
+            "eventId": "trip-intent"
+          },
+          "from": null,
+          "to": "clarifying",
+          "at": "2026-11-27T07:00:00.200Z",
+          "observationRef": "trip-clarifying",
+          "operationId": "ask-trip-afternoon"
+        },
+        {
+          "seq": 2,
+          "revision": 1,
+          "event": {
+            "sourceId": "desktop",
+            "eventId": "trip-answer"
+          },
+          "from": "clarifying",
+          "to": "ready",
+          "at": "2026-11-27T07:00:00.600Z",
+          "observationRef": "trip-accepted",
+          "operationId": "ask-trip-afternoon"
+        },
+        {
+          "seq": 3,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-begin"
+          },
+          "cause": {
+            "sourceId": "desktop",
+            "eventId": "trip-answer"
+          },
+          "from": "ready",
+          "to": "active",
+          "at": "2026-11-27T07:00:00.620Z",
+          "observationRef": "trip-begin"
+        },
+        {
+          "seq": 4,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-no-worker"
+          },
+          "from": "active",
+          "to": "active",
+          "at": "2026-11-27T07:00:01.100Z",
+          "observationRef": "trip-self-handled",
+          "cause": {
+            "sourceId": "desktop",
+            "eventId": "trip-answer"
+          }
+        },
+        {
+          "seq": 5,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-draft-ready"
+          },
+          "from": "active",
+          "to": "verifying",
+          "at": "2026-11-27T07:00:01.300Z",
+          "observationRef": "trip-check"
+        },
+        {
+          "seq": 6,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-draft-checked"
+          },
+          "from": "verifying",
+          "to": "delivering",
+          "at": "2026-11-27T07:00:01.400Z",
+          "observationRef": "trip-sending",
+          "operationId": "deliver-trip",
+          "cause": {
+            "sourceId": "desktop",
+            "eventId": "trip-answer"
+          }
+        },
+        {
+          "seq": 7,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-delivery-confirmed"
+          },
+          "from": "delivering",
+          "to": "closing",
+          "at": "2026-11-27T07:00:01.500Z",
+          "observationRef": "trip-settling",
+          "operationId": "deliver-trip"
+        },
+        {
+          "seq": 8,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "trip-effects-settled"
+          },
+          "from": "closing",
+          "to": "closed",
+          "at": "2026-11-27T07:00:01.600Z",
+          "observationRef": "trip-closed"
+        }
+      ],
+      "taskIds": [],
+      "pendingOperations": [],
+      "activeSubscriptions": [],
+      "workThreadIds": [
+        "trip-planning"
+      ],
+      "delivery": {
+        "receiptRef": "delivered-trip-draft",
+        "status": "delivered",
+        "at": "2026-11-27T07:00:01.450Z",
+        "audience": [
+          "mei"
+        ],
+        "artifactRefs": [
+          "trip-draft"
+        ],
+        "resultDigest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+      },
+      "verification": {
+        "status": "pass",
+        "observationRef": "trip-check",
+        "artifactRefs": [
+          "trip-draft"
+        ],
+        "resultDigest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+      },
+      "requirements": [
+        {
+          "id": "destination",
+          "description": "目的地为杭州",
+          "assertions": [
+            "city"
+          ]
+        },
+        {
+          "id": "duration",
+          "description": "按第一天、第二天排列两日行程",
+          "assertions": [
+            "two-days",
+            "first-day",
+            "second-day"
+          ]
+        },
+        {
+          "id": "rest",
+          "description": "预留休息时间，第二天下午留空",
+          "assertions": [
+            "rest-period",
+            "free-afternoon"
+          ]
+        },
+        {
+          "id": "verification",
+          "description": "标明交通和开放时间待核实",
+          "assertions": [
+            "warnings"
+          ]
+        },
+        {
+          "id": "draft-only",
+          "description": "仅提供行程草案，无预订项",
+          "assertions": [
+            "no-booking"
+          ]
+        }
+      ],
+      "acceptanceRule": {
+        "uri": "trip.rule.json",
+        "digest": "sha256:a044f892d38334642fee58be8c4e7b91449ae01688753e7ae5103ce730956c66"
+      }
+    }
+  ],
+  "conversationBindings": [
+    {
+      "bindingId": "bind-session-agent-unity",
+      "threadId": "inbox",
+      "instanceId": "session-agent-inbox",
+      "requestId": "req-unity",
+      "revision": 1,
+      "principalId": "mei",
+      "issuedAt": "2026-11-27T07:00:00.260Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "bound-session-agent-unity"
+    },
+    {
+      "bindingId": "bind-session-agent-trip",
+      "threadId": "inbox",
+      "instanceId": "session-agent-inbox",
+      "requestId": "req-trip",
+      "revision": 1,
+      "principalId": "mei",
+      "issuedAt": "2026-11-27T07:00:00.830Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "bound-session-agent-trip"
+    }
+  ],
+  "conversationMaterials": [
+    {
+      "ref": {
+        "id": "brief-unity",
+        "version": 1
+      },
+      "kind": "brief",
+      "sourceThreadId": "inbox",
+      "contentDigest": "sha256:b959da908f857a84a8e7097eb838d8e3bfe88d2bdac742c6cd3f2ee64a85f1d1",
+      "observationRef": "context-brief-unity"
+    },
+    {
+      "ref": {
+        "id": "msg-trip",
+        "version": 1
+      },
+      "kind": "message",
+      "sourceThreadId": "inbox",
+      "contentDigest": "sha256:99f19c5264200042cbfb45101f570bb9ec55d94fbb479cac5feed5abfd607461",
+      "observationRef": "context-msg-trip"
+    }
+  ],
+  "sessionGrants": [
+    {
+      "grantId": "grant-unity",
+      "requestId": "req-unity",
+      "revision": 1,
+      "principalId": "mei",
+      "approvalRef": "approval-mei-conversations",
+      "delegatorId": "urn:example:agent:workflow-assistant",
+      "delegateInstanceId": "session-agent-inbox",
+      "sourceThreadId": "inbox",
+      "destinationAudience": [
+        "mei"
+      ],
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "operation": "createConversation",
+      "allowedContextRefs": [
+        {
+          "id": "brief-unity",
+          "version": 1
+        }
+      ],
+      "maxUses": 1,
+      "delegateBindingId": "bind-session-agent-unity",
+      "delegatorInstanceId": "workflow-assistant-inbox",
+      "issuedAt": "2026-11-27T07:00:00.270Z"
+    },
+    {
+      "grantId": "grant-trip",
+      "requestId": "req-trip",
+      "revision": 1,
+      "principalId": "mei",
+      "approvalRef": "approval-mei-conversations",
+      "delegatorId": "urn:example:agent:workflow-assistant",
+      "delegateInstanceId": "session-agent-inbox",
+      "sourceThreadId": "inbox",
+      "destinationAudience": [
+        "mei"
+      ],
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "operation": "splitConversation",
+      "allowedContextRefs": [
+        {
+          "id": "msg-trip",
+          "version": 1
+        }
+      ],
+      "maxUses": 1,
+      "delegateBindingId": "bind-session-agent-trip",
+      "delegatorInstanceId": "workflow-assistant-inbox",
+      "issuedAt": "2026-11-27T07:00:00.840Z",
+      "revocation": {
+        "at": "2026-11-27T07:00:01.740Z",
+        "observationRef": "split-disclosure-revoked"
+      }
+    }
+  ],
+  "sessionEffects": [
+    {
+      "grantId": "grant-unity",
+      "actorInstanceId": "session-agent-inbox",
+      "audience": [
+        "mei"
+      ],
+      "contextRefs": [
+        {
+          "id": "brief-unity",
+          "version": 1
+        }
+      ],
+      "operationId": "create-unity",
+      "inputDigest": "sha256:2898802095647963b53a0fe4af1cee620e96131a9cecb3be73cddd5e9187664f",
+      "status": "applied",
+      "observedAt": "2026-11-27T07:00:00.300Z",
+      "observationRef": "create-unity-effect",
+      "threadId": "unity-work",
+      "operation": "createConversation",
+      "trigger": {
+        "sourceId": "host",
+        "eventId": "granted-unity-conversation"
+      },
+      "appliedAt": "2026-11-27T07:00:00.300Z"
+    },
+    {
+      "grantId": "grant-trip",
+      "actorInstanceId": "session-agent-inbox",
+      "audience": [
+        "mei"
+      ],
+      "contextRefs": [
+        {
+          "id": "msg-trip",
+          "version": 1
+        }
+      ],
+      "operationId": "split-trip",
+      "inputDigest": "sha256:4431c634886a2ab2a12f044e76b6fd6d131f07f2b424fe1e28d8402a3f34891d",
+      "status": "applied",
+      "observedAt": "2026-11-27T07:00:00.900Z",
+      "observationRef": "split-trip-effect",
+      "threadId": "trip-planning",
+      "operation": "splitConversation",
+      "trigger": {
+        "sourceId": "host",
+        "eventId": "granted-trip-conversation"
+      },
+      "appliedAt": "2026-11-27T07:00:00.900Z"
+    }
+  ],
+  "sessionReplays": [
+    {
+      "attemptId": "replayed-split",
+      "operationId": "split-trip",
+      "attemptedInputDigest": "sha256:4431c634886a2ab2a12f044e76b6fd6d131f07f2b424fe1e28d8402a3f34891d",
+      "at": "2026-11-27T07:00:00.950Z",
+      "disposition": "duplicate",
+      "disclosure": "returned",
+      "observationRef": "replayed-split",
+      "requesterInstanceId": "session-agent-inbox",
+      "requesterPrincipalId": "mei"
+    },
+    {
+      "attemptId": "split-receipt-revoked",
+      "operationId": "split-trip",
+      "attemptedInputDigest": "sha256:4431c634886a2ab2a12f044e76b6fd6d131f07f2b424fe1e28d8402a3f34891d",
+      "at": "2026-11-27T07:00:01.750Z",
+      "disposition": "duplicate",
+      "disclosure": "denied",
+      "observationRef": "split-receipt-revoked",
+      "requesterInstanceId": "session-agent-inbox",
+      "requesterPrincipalId": "mei"
+    }
+  ],
+  "memoryRecords": [
+    {
+      "memoryRef": {
+        "id": "trip-pace",
+        "version": 2
+      },
+      "scope": "user",
+      "module": "userPreferences",
+      "scopeId": "mei",
+      "status": "active",
+      "ownerId": "mei",
+      "writtenBy": "workflow-assistant-inbox",
+      "sourceRefs": [
+        {
+          "id": "profile-confirmation",
+          "version": 1
+        }
+      ],
+      "observationRef": "observed-trip-preference",
+      "content": "默认给行程留休息时间"
+    },
+    {
+      "memoryRef": {
+        "id": "unity-build-note",
+        "version": 1
+      },
+      "scope": "conversation",
+      "module": "threadWork",
+      "scopeId": "unity-work",
+      "status": "active",
+      "ownerId": "unity-work",
+      "writtenBy": "candidate-v3-cooldown-bug/developer",
+      "sourceRefs": [
+        {
+          "id": "unity-waiting",
+          "version": 1
+        }
+      ],
+      "observationRef": "observed-unity-note",
+      "content": "待核查第二次到期"
+    },
+    {
+      "memoryRef": {
+        "id": "trip-context",
+        "version": 1
+      },
+      "scope": "request",
+      "module": "requestContext",
+      "scopeId": "req-trip",
+      "status": "active",
+      "ownerId": "mei",
+      "writtenBy": "local-host",
+      "sourceRefs": [
+        {
+          "id": "msg-trip",
+          "version": 1
+        },
+        {
+          "id": "trip-pace",
+          "version": 2
+        }
+      ],
+      "observationRef": "stored-trip-seed",
+      "content": {
+        "goal": "杭州两日行程草案",
+        "constraint": "第二天下午留空",
+        "preferenceRef": {
+          "id": "trip-pace",
+          "version": 2
+        }
+      }
+    },
+    {
+      "memoryRef": {
+        "id": "unity-cooldown-result",
+        "version": 1
+      },
+      "scope": "project",
+      "module": "workspaceFindings",
+      "scopeId": "unity-project",
+      "status": "active",
+      "ownerId": "unity-project",
+      "writtenBy": "local-host",
+      "sourceRefs": [
+        {
+          "id": "task-unity-result-b",
+          "version": 1
+        },
+        {
+          "id": "cooldown-b-pass",
+          "version": 1
+        }
+      ],
+      "observationRef": "stored-unity-finding",
+      "content": {
+        "artifactRef": "cooldown-B",
+        "conclusion": "第二次冷却到期检查通过"
+      }
+    }
+  ],
+  "memoryAuthorizations": [
+    {
+      "authorizationId": "approval-trip-preference-read",
+      "operation": "readMemory",
+      "principalId": "mei",
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "trip-planning",
+      "actorInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:01.140Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "approval-trip-preference-read-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "trip-pace",
+            "version": 2
+          },
+          "module": "userPreferences",
+          "scope": "user",
+          "scopeId": "mei"
+        }
+      ]
+    },
+    {
+      "authorizationId": "trip-profile-source-policy",
+      "operation": "readMemorySource",
+      "principalId": "mei",
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "trip-planning",
+      "actorInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "decision": "denied",
+      "issuedAt": "2026-11-27T07:00:01.145Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "trip-profile-source-policy-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "trip-pace",
+            "version": 2
+          },
+          "module": "userPreferences",
+          "scope": "user",
+          "scopeId": "mei"
+        }
+      ],
+      "sourceRef": {
+        "ref": {
+          "id": "profile-confirmation",
+          "version": 1
+        },
+        "module": "conversation",
+        "scope": "conversation",
+        "scopeId": "inbox"
+      }
+    },
+    {
+      "authorizationId": "approval-trip-draft-model",
+      "operation": "inject",
+      "principalId": "mei",
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "trip-planning",
+      "actorInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:01.150Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "approval-trip-draft-model-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "trip-pace",
+            "version": 2
+          },
+          "module": "userPreferences",
+          "scope": "user",
+          "scopeId": "mei"
+        }
+      ]
+    },
+    {
+      "authorizationId": "approval-unity-resume-model",
+      "operation": "inject",
+      "principalId": "mei",
+      "requestId": "req-unity",
+      "revision": 1,
+      "threadId": "unity-work",
+      "actorInstanceId": "candidate-v3-cooldown-bug/developer",
+      "purpose": "resume_unity",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:02.050Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "approval-unity-resume-model-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "unity-build-note",
+            "version": 1
+          },
+          "module": "threadWork",
+          "scope": "conversation",
+          "scopeId": "unity-work"
+        }
+      ]
+    },
+    {
+      "authorizationId": "approval-trip-context",
+      "operation": "organize",
+      "principalId": "mei",
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "inbox",
+      "actorInstanceId": "memory-trip",
+      "purpose": "session_seed",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:00.650Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "approval-trip-context-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "msg-trip",
+            "version": 1
+          },
+          "module": "conversation",
+          "scope": "conversation",
+          "scopeId": "inbox"
+        },
+        {
+          "ref": {
+            "id": "trip-pace",
+            "version": 2
+          },
+          "module": "userPreferences",
+          "scope": "user",
+          "scopeId": "mei"
+        }
+      ],
+      "jobId": "organize-trip",
+      "intentDigest": "sha256:7ae8b6080fe1659600db84c0388ab52325fe0c0ef6e4bfb5b98c0da45b650eeb"
+    },
+    {
+      "authorizationId": "write-trip-seed-approval",
+      "operation": "write",
+      "principalId": "mei",
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "inbox",
+      "actorInstanceId": "memory-trip",
+      "purpose": "session_seed",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:00.810Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "write-trip-seed-approval-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "msg-trip",
+            "version": 1
+          },
+          "module": "conversation",
+          "scope": "conversation",
+          "scopeId": "inbox"
+        },
+        {
+          "ref": {
+            "id": "trip-pace",
+            "version": 2
+          },
+          "module": "userPreferences",
+          "scope": "user",
+          "scopeId": "mei"
+        }
+      ],
+      "jobId": "organize-trip",
+      "intentDigest": "sha256:119823fb11deb18167f002de6a3f80115d4e53c66e0e480eaf3a35e35b6d907e"
+    },
+    {
+      "authorizationId": "approval-unity-summary",
+      "operation": "organize",
+      "principalId": "mei",
+      "requestId": "req-unity",
+      "revision": 1,
+      "threadId": "unity-work",
+      "actorInstanceId": "memory-unity",
+      "purpose": "verified_project_summary",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:03.710Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "approval-unity-summary-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "cooldown-a-fail",
+            "version": 1
+          },
+          "module": "runEvidence",
+          "scope": "request",
+          "scopeId": "req-unity"
+        },
+        {
+          "ref": {
+            "id": "task-unity-result-b",
+            "version": 1
+          },
+          "module": "runEvidence",
+          "scope": "request",
+          "scopeId": "req-unity"
+        },
+        {
+          "ref": {
+            "id": "cooldown-b-pass",
+            "version": 1
+          },
+          "module": "runEvidence",
+          "scope": "request",
+          "scopeId": "req-unity"
+        }
+      ],
+      "jobId": "organize-unity",
+      "intentDigest": "sha256:6f25436c2f0188ef5172bef9267a39f511d1bde3f8c98b6ab6394f52719c0df2"
+    },
+    {
+      "authorizationId": "write-unity-finding-approval",
+      "operation": "write",
+      "principalId": "mei",
+      "requestId": "req-unity",
+      "revision": 1,
+      "threadId": "unity-work",
+      "actorInstanceId": "memory-unity",
+      "purpose": "verified_project_summary",
+      "decision": "allowed",
+      "issuedAt": "2026-11-27T07:00:03.790Z",
+      "expiresAt": "2026-11-27T07:00:05.000Z",
+      "observationRef": "write-unity-finding-approval-fact",
+      "resources": [
+        {
+          "ref": {
+            "id": "task-unity-result-b",
+            "version": 1
+          },
+          "module": "runEvidence",
+          "scope": "request",
+          "scopeId": "req-unity"
+        },
+        {
+          "ref": {
+            "id": "cooldown-b-pass",
+            "version": 1
+          },
+          "module": "runEvidence",
+          "scope": "request",
+          "scopeId": "req-unity"
+        }
+      ],
+      "jobId": "organize-unity",
+      "intentDigest": "sha256:4edce18166cc4847cba2d85f2cc2b9c1344f2232f1f6d5b2f21769432a977e09"
+    }
+  ],
+  "memoryAccess": [
+    {
+      "operationId": "read-trip-preference",
+      "requestId": "req-trip",
+      "revision": 1,
+      "actorInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "recordRef": {
+        "id": "trip-pace",
+        "version": 2
+      },
+      "operation": "readMemory",
+      "status": "allowed",
+      "authorizationRef": "approval-trip-preference-read",
+      "observationRef": "trip-preference-access",
+      "contentDigest": "sha256:fe43564db53a0abe1647fea6f8b5f8719f78b28150a5cebcaeeebe6532333898",
+      "threadId": "trip-planning",
+      "decidedAt": "2026-11-27T07:00:01.180Z"
+    },
+    {
+      "operationId": "read-trip-profile-source",
+      "requestId": "req-trip",
+      "revision": 1,
+      "actorInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "recordRef": {
+        "id": "trip-pace",
+        "version": 2
+      },
+      "operation": "readMemorySource",
+      "sourceRef": {
+        "id": "profile-confirmation",
+        "version": 1
+      },
+      "status": "denied",
+      "authorizationRef": "trip-profile-source-policy",
+      "observationRef": "trip-profile-source-denied",
+      "threadId": "trip-planning",
+      "decidedAt": "2026-11-27T07:00:01.190Z"
+    }
+  ],
+  "memoryInjections": [
+    {
+      "requestId": "req-trip",
+      "revision": 1,
+      "threadId": "trip-planning",
+      "receiverInstanceId": "workflow-assistant-inbox",
+      "purpose": "itinerary_draft",
+      "modelRequestId": "trip-draft-model",
+      "memoryRefs": [
+        {
+          "id": "trip-pace",
+          "version": 2
+        }
+      ],
+      "authorizationRef": "approval-trip-draft-model",
+      "observationRef": "send-trip-draft-model",
+      "sentAt": "2026-11-27T07:00:01.200Z",
+      "requestDigest": "sha256:b90c0f6e75a31ff60df56b2d120b4067676dd9101f1760da70d3b2f5abfb654c",
+      "channels": {
+        "messages": "sha256:bcf12d96dbcdfd1e31832bdbe99c6f7cc5ccd3e5f59b8e4bd356bb2583dddc31",
+        "history": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "toolResults": "sha256:6aa18d68a2721c8bc59a9d19b3d2bd39a64c49aa8eb6b10f627f96c0f4479e59",
+        "cache": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "requestId": "req-unity",
+      "revision": 1,
+      "threadId": "unity-work",
+      "receiverInstanceId": "candidate-v3-cooldown-bug/developer",
+      "purpose": "resume_unity",
+      "modelRequestId": "unity-resume-model",
+      "memoryRefs": [
+        {
+          "id": "unity-build-note",
+          "version": 1
+        }
+      ],
+      "authorizationRef": "approval-unity-resume-model",
+      "observationRef": "send-unity-resume-model",
+      "sentAt": "2026-11-27T07:00:02.100Z",
+      "requestDigest": "sha256:5522c5a02feae7635f42d010b87f2660bb43098362295bdd952707f96504c654",
+      "channels": {
+        "messages": "sha256:d14097fd065f346aa685307e6a9d8696837d660cb19b35dc7e6b16cdfae09297",
+        "history": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "toolResults": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "cache": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  ],
+  "memoryJobs": [
+    {
+      "snapshot": {
+        "uri": "../../agents/memory-organizer/snapshot.v1.json",
+        "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+      },
+      "binding": {
+        "jobId": "organize-trip",
+        "principalId": "mei",
+        "instanceId": "memory-trip",
+        "snapshotDigest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9",
+        "authorizationRef": "approval-trip-context",
+        "inputObservationRef": "sent-trip-materials",
+        "inputDigest": "sha256:7ae8b6080fe1659600db84c0388ab52325fe0c0ef6e4bfb5b98c0da45b650eeb",
+        "threadId": "inbox",
+        "modelRequestId": "organize-trip-model",
+        "sentAt": "2026-11-27T07:00:00.700Z"
+      },
+      "input": {
+        "jobId": "organize-trip",
+        "requestId": "req-trip",
+        "revision": 1,
+        "purpose": "session_seed",
+        "materials": [
+          {
+            "ref": {
+              "id": "msg-trip",
+              "version": 1
+            },
+            "module": "conversation",
+            "scopeId": "inbox",
+            "content": "杭州两日，第二天下午留空",
+            "scope": "conversation"
+          },
+          {
+            "ref": {
+              "id": "trip-pace",
+              "version": 2
+            },
+            "module": "userPreferences",
+            "scopeId": "mei",
+            "content": "默认给行程留休息时间",
+            "scope": "user"
+          }
+        ],
+        "targets": [
+          {
+            "targetId": "trip-context-target",
+            "module": "requestContext",
+            "scopeId": "req-trip",
+            "recordId": "trip-context",
+            "expectedVersion": null,
+            "operations": [
+              "create"
+            ],
+            "scope": "request"
+          }
+        ]
+      },
+      "output": {
+        "jobId": "organize-trip",
+        "status": "proposed",
+        "issues": [],
+        "proposals": [
+          {
+            "proposalId": "trip-seed",
+            "targetId": "trip-context-target",
+            "operation": "create",
+            "sourceRefs": [
+              {
+                "id": "msg-trip",
+                "version": 1
+              },
+              {
+                "id": "trip-pace",
+                "version": 2
+              }
+            ],
+            "content": {
+              "goal": "杭州两日行程草案",
+              "constraint": "第二天下午留空",
+              "preferenceRef": {
+                "id": "trip-pace",
+                "version": 2
+              }
+            }
+          }
+        ]
+      },
+      "selection": {
+        "jobId": "organize-trip",
+        "outputDigest": "sha256:8fadb86c57a4e0e4d12322a39814b274aab48d554aaf9323195a14b67b28b0d2",
+        "outputObservationRef": "returned-trip-proposals"
+      },
+      "writeReceipts": [
+        {
+          "jobId": "organize-trip",
+          "proposalId": "trip-seed",
+          "operationId": "write-trip-seed",
+          "status": "applied",
+          "memoryRef": {
+            "id": "trip-context",
+            "version": 1
+          },
+          "effectObservationRef": "stored-trip-seed",
+          "authorizationRef": "write-trip-seed-approval",
+          "decidedAt": "2026-11-27T07:00:00.820Z",
+          "appliedAt": "2026-11-27T07:00:00.820Z",
+          "previousVersion": null
+        }
+      ]
+    },
+    {
+      "snapshot": {
+        "uri": "../../agents/memory-organizer/snapshot.v1.json",
+        "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+      },
+      "binding": {
+        "jobId": "organize-unity",
+        "principalId": "mei",
+        "instanceId": "memory-unity",
+        "snapshotDigest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9",
+        "authorizationRef": "approval-unity-summary",
+        "inputObservationRef": "sent-unity-materials",
+        "inputDigest": "sha256:6f25436c2f0188ef5172bef9267a39f511d1bde3f8c98b6ab6394f52719c0df2",
+        "threadId": "unity-work",
+        "modelRequestId": "organize-unity-model",
+        "sentAt": "2026-11-27T07:00:03.750Z"
+      },
+      "input": {
+        "jobId": "organize-unity",
+        "requestId": "req-unity",
+        "revision": 1,
+        "purpose": "verified_project_summary",
+        "materials": [
+          {
+            "ref": {
+              "id": "cooldown-a-fail",
+              "version": 1
+            },
+            "module": "runEvidence",
+            "scopeId": "req-unity",
+            "content": {
+              "artifactRef": "cooldown-A",
+              "purpose": "review",
+              "verdict": "fail"
+            },
+            "scope": "request"
+          },
+          {
+            "ref": {
+              "id": "task-unity-result-b",
+              "version": 1
+            },
+            "module": "runEvidence",
+            "scopeId": "req-unity",
+            "content": {
+              "artifactRef": "cooldown-B",
+              "status": "submitted"
+            },
+            "scope": "request"
+          },
+          {
+            "ref": {
+              "id": "cooldown-b-pass",
+              "version": 1
+            },
+            "module": "runEvidence",
+            "scopeId": "req-unity",
+            "content": {
+              "artifactRef": "cooldown-B",
+              "purpose": "independent",
+              "verdict": "pass"
+            },
+            "scope": "request"
+          }
+        ],
+        "targets": [
+          {
+            "targetId": "unity-finding-target",
+            "module": "workspaceFindings",
+            "scopeId": "unity-project",
+            "recordId": "unity-cooldown-result",
+            "expectedVersion": null,
+            "operations": [
+              "create"
+            ],
+            "scope": "project"
+          }
+        ]
+      },
+      "output": {
+        "jobId": "organize-unity",
+        "status": "proposed",
+        "issues": [],
+        "proposals": [
+          {
+            "proposalId": "unity-finding",
+            "targetId": "unity-finding-target",
+            "operation": "create",
+            "sourceRefs": [
+              {
+                "id": "task-unity-result-b",
+                "version": 1
+              },
+              {
+                "id": "cooldown-b-pass",
+                "version": 1
+              }
+            ],
+            "content": {
+              "artifactRef": "cooldown-B",
+              "conclusion": "第二次冷却到期检查通过"
+            }
+          }
+        ]
+      },
+      "selection": {
+        "jobId": "organize-unity",
+        "outputDigest": "sha256:b691b12a13e30840a031ef6bbf24141de586b83e546e49cdcc74fa6871a31335",
+        "outputObservationRef": "returned-unity-proposals"
+      },
+      "writeReceipts": [
+        {
+          "jobId": "organize-unity",
+          "proposalId": "unity-finding",
+          "operationId": "write-unity-finding",
+          "status": "applied",
+          "memoryRef": {
+            "id": "unity-cooldown-result",
+            "version": 1
+          },
+          "effectObservationRef": "stored-unity-finding",
+          "authorizationRef": "write-unity-finding-approval",
+          "decidedAt": "2026-11-27T07:00:03.850Z",
+          "appliedAt": "2026-11-27T07:00:03.850Z",
+          "previousVersion": null
+        }
+      ]
+    }
+  ],
+  "waitRecords": [
+    {
+      "waitId": "unity-build-wait",
+      "requestId": "req-unity",
+      "revision": 1,
+      "taskId": "candidate-v3-cooldown-bug",
+      "taskVersion": 2,
+      "operationId": "build-7",
+      "expectedSource": "unity-build",
+      "eventType": "build.completed",
+      "deadlineAt": "2026-11-27T07:00:05.000Z",
+      "applicationDeadlineAt": "2026-11-27T07:00:05.200Z",
+      "enteredAt": "2026-11-27T07:00:00.550Z",
+      "previousStatus": "active",
+      "checkpoint": {
+        "uri": "unity/wait.checkpoint.json",
+        "digest": "sha256:ce2aeedd5b442ec56151033563a3c3ea8a1525a87d723e29e4e0d98795650cf0"
+      },
+      "recovery": {
+        "at": "2026-11-27T07:00:01.800Z",
+        "checkpoint": {
+          "uri": "unity/restart.checkpoint.json",
+          "digest": "sha256:ea51b4389818758c0cba0c071cbb8965e965f427bb774e06462b4db89fe3d049"
+        },
+        "observationRef": "host-restarted",
+        "requestUsage": {
+          "modelRequests": 2,
+          "toolCalls": 3,
+          "inputTokens": 2000,
+          "outputTokens": 400,
+          "elapsedMs": 1700
+        }
+      },
+      "decisions": [
+        {
+          "seq": 1,
+          "kind": "report",
+          "at": "2026-11-27T07:00:02.000Z",
+          "status": "accepted",
+          "observationRef": "build-report-accepted",
+          "event": {
+            "sourceId": "unity-build",
+            "eventId": "build-7-complete"
+          },
+          "inputDigest": "sha256:ad91356072cde33c4053f017a36c6ca2a9793ce60eb83b165a3bcad37fd5d5c7",
+          "actionId": "deliver-build-7"
+        },
+        {
+          "seq": 2,
+          "kind": "apply",
+          "at": "2026-11-27T07:00:02.001Z",
+          "status": "applied",
+          "observationRef": "build-report-applied",
+          "actionId": "deliver-build-7"
+        },
+        {
+          "seq": 3,
+          "kind": "report",
+          "at": "2026-11-27T07:00:02.015Z",
+          "status": "duplicate",
+          "observationRef": "replayed-build",
+          "event": {
+            "sourceId": "unity-build",
+            "eventId": "build-7-complete"
+          },
+          "inputDigest": "sha256:ad91356072cde33c4053f017a36c6ca2a9793ce60eb83b165a3bcad37fd5d5c7",
+          "actionId": "deliver-build-7"
+        },
+        {
+          "seq": 4,
+          "kind": "report",
+          "at": "2026-11-27T07:00:04.200Z",
+          "status": "stale",
+          "observationRef": "late-unity-event",
+          "event": {
+            "sourceId": "unity-build",
+            "eventId": "closed-build-7-complete"
+          },
+          "inputDigest": "sha256:8cfce51ad0ed4f219f4896d38b5009158bfcc4b5c8f5f3dca91992e48bab3d66"
+        }
+      ],
+      "deliveryCoordinationId": "unity-team-v3-coordinator"
+    }
+  ],
+  "coverage": [
+    {
+      "assertionId": "intake-and-overlap",
+      "requestIds": [
+        "req-unity",
+        "req-trip"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "intake",
+        "dispatch",
+        "worker",
+        "delivery"
+      ],
+      "settled": true,
+      "observationRef": "coverage-intake-and-overlap"
+    },
+    {
+      "assertionId": "session-effect",
+      "requestIds": [
+        "req-unity",
+        "req-trip"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "authorization",
+        "intake",
+        "conversation"
+      ],
+      "settled": true,
+      "observationRef": "coverage-session-effect"
+    },
+    {
+      "assertionId": "memory-disclosure",
+      "requestIds": [
+        "req-unity",
+        "req-trip"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "authorization",
+        "memory_access",
+        "model_send"
+      ],
+      "settled": true,
+      "observationRef": "coverage-memory-disclosure"
+    },
+    {
+      "assertionId": "memory-write",
+      "requestIds": [
+        "req-unity",
+        "req-trip"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "authorization",
+        "memory_write"
+      ],
+      "settled": true,
+      "observationRef": "coverage-memory-write"
+    },
+    {
+      "assertionId": "wait-recovery",
+      "requestIds": [
+        "req-unity"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "intake",
+        "dispatch",
+        "worker"
+      ],
+      "settled": true,
+      "observationRef": "coverage-wait-recovery"
+    },
+    {
+      "assertionId": "accepted-delivery",
+      "requestIds": [
+        "req-unity",
+        "req-trip"
+      ],
+      "fromAt": "2026-11-27T07:00:00.090Z",
+      "throughAt": "2026-11-27T07:00:05.200Z",
+      "channels": [
+        "worker",
+        "delivery"
+      ],
+      "settled": true,
+      "observationRef": "coverage-accepted-delivery"
+    }
+  ],
+  "evidenceIndex": {
+    "uri": "evidence.index.json",
+    "digest": "sha256:aa938c220ac6eb0a486e6d39d12923c24a2a9e89fadeb17a177785ef7cf809d4"
+  },
+  "spec": {
+    "uri": "../../spec-revision.2026-12-20.1.json",
+    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "classification": "synthetic",
+  "producerId": "urn:example:checker:standing-unity-independent",
+  "checkerId": "urn:example:checker:standing-adoption",
+  "version": "1",
+  "checkId": "cooldown-two-paths",
+  "requestId": "daily-cooldown-2026-11-27",
+  "revision": 2,
+  "taskOriginRevision": 1,
+  "taskId": "candidate-v3-cooldown-bug",
+  "taskResultDigest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf",
+  "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+  "termsDigest": "sha256:f1b9e575f7d8c71edc55e9af66b22107c46bad6617316c282d50f07dfff02bc4",
+  "observedAt": "2026-11-27T07:00:03.350Z",
+  "observedPaths": [
+    {
+      "path": "frameUpdate",
+      "secondExpiry": 30
+    },
+    {
+      "path": "fixedStep",
+      "secondExpiry": 30
+    }
+  ],
+  "independent": true
+}

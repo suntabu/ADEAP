@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AcceptancePolicy",
+  "policyId": "urn:example:acceptance:cooldown",
+  "suite": {
+    "uri": "suite.json",
+    "digest": "sha256:344d283db87eb17ef2fcfe08c472bccdc11998af588f955953807ea7da266f99"
+  },
+  "minPassed": 1,
+  "minDecided": 1,
+  "requiredChecks": [
+    "business"
+  ],
+  "retentionSeconds": 86400
+}

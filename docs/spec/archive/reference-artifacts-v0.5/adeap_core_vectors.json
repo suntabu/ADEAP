@@ -1,0 +1,4683 @@
+{
+  "description": "Versioned offline regression vectors. Formal setup creates new in-memory host observations and explicitly mock-trusted registrations; it does not promote demonstration runs.",
+  "vectors": [
+    {
+      "id": "editable-agent-valid",
+      "check": "shape",
+      "source": "core/agents/solo/agent.definition.json",
+      "expected": [
+        "pass",
+        "schema_valid"
+      ]
+    },
+    {
+      "id": "removed-remote-field-rejected",
+      "check": "shape",
+      "source": "core/agents/solo/agent.definition.json",
+      "mutations": [
+        {
+          "file": "core/agents/solo/agent.definition.json",
+          "pointer": "/model/parameters",
+          "value": {
+            "temperature": 0
+          }
+        },
+        {
+          "file": "core/agents/solo/agent.definition.json",
+          "pointer": "/remoteEndpoint",
+          "value": "https://invalid.test"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "ValidationError"
+      ]
+    },
+    {
+      "id": "active-local-references",
+      "check": "references",
+      "source": "core/paired/plan.json",
+      "expected": [
+        "pass",
+        "references_valid"
+      ]
+    },
+    {
+      "id": "same-template-name-changed-content",
+      "check": "references",
+      "source": "core/paired/plan.json",
+      "mutations": [
+        {
+          "file": "core/agents/shared/templates.json",
+          "pointer": "/templates/0/content",
+          "value": "Changed fixed instruction"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "artifact_digest_mismatch"
+      ]
+    },
+    {
+      "id": "frozen-switch-diff",
+      "check": "version",
+      "source": "core/agents/solo/switch.json",
+      "expected": [
+        "pass",
+        "version_change_valid"
+      ]
+    },
+    {
+      "id": "rollback-preserves-old-version",
+      "check": "version",
+      "source": "core/agents/solo/rollback.json",
+      "expected": [
+        "pass",
+        "version_change_valid"
+      ]
+    },
+    {
+      "id": "incomplete-change-description",
+      "check": "version",
+      "source": "core/agents/solo/switch.json",
+      "mutations": [
+        {
+          "file": "core/agents/solo/switch.json",
+          "pointer": "/changes",
+          "value": []
+        }
+      ],
+      "expected": [
+        "invalid",
+        "version_diff_incomplete"
+      ]
+    },
+    {
+      "id": "on-demand-local-members",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "pass",
+        "task_plan_valid"
+      ]
+    },
+    {
+      "id": "task-cannot-expand-write-scope",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/plan.json",
+          "pointer": "/members/1/writeScope",
+          "value": [
+            "ProjectSettings/Other.json"
+          ]
+        }
+      ],
+      "expected": [
+        "invalid",
+        "write_scope_expanded"
+      ]
+    },
+    {
+      "id": "worker-cannot-grant-delegation",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/plan.json",
+          "pointer": "/delegations/0/from",
+          "value": "developer"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "delegation_not_authorized"
+      ]
+    },
+    {
+      "id": "task-cannot-change-submitter",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/plan.json",
+          "pointer": "/submitBy",
+          "value": "developer"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "submission_not_authorized"
+      ]
+    },
+    {
+      "id": "checkpoint-retains-usage",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "pass",
+        "checkpoint_valid"
+      ]
+    },
+    {
+      "id": "resume-does-not-reset-used-budget",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "previous": [
+        {
+          "pointer": "/sequence",
+          "value": 2
+        },
+        {
+          "pointer": "/used/modelRequests",
+          "value": 3
+        }
+      ],
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "invalid",
+        "resume_reset_usage"
+      ]
+    },
+    {
+      "id": "resume-does-not-reset-input-rounds",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "previous": [
+        {
+          "pointer": "/sequence",
+          "value": 2
+        },
+        {
+          "pointer": "/inputs/0/modelRequests",
+          "value": 3
+        }
+      ],
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "invalid",
+        "resume_reset_input_usage"
+      ]
+    },
+    {
+      "id": "physical-retry-consumes-shared-budget",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+          "pointer": "/used/modelRequests",
+          "value": 6
+        }
+      ],
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "invalid",
+        "shared_budget_exceeded"
+      ]
+    },
+    {
+      "id": "pending-model-slot-blocks-extra-send",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+          "pointer": "/inputs/0/maxModelRounds",
+          "value": 3
+        }
+      ],
+      "action": {
+        "type": "send_model",
+        "inputId": "original"
+      },
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "invalid",
+        "input_rounds_exhausted"
+      ]
+    },
+    {
+      "id": "unknown-external-write-cannot-blindly-retry",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "action": {
+        "type": "retry",
+        "operationId": "save-1"
+      },
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "invalid",
+        "unknown_write_must_be_reconciled"
+      ]
+    },
+    {
+      "id": "proven-idempotent-replay-can-proceed",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "action": {
+        "type": "retry",
+        "operationId": "save-1",
+        "safeReplayProven": true
+      },
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "expected": [
+        "pass",
+        "checkpoint_valid"
+      ]
+    },
+    {
+      "id": "actual-configuration-must-match-frozen",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/actualConfigurationDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "actual_configuration_mismatch"
+      ]
+    },
+    {
+      "id": "check-must-bind-current-artifacts",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/artifactSetDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "check_artifact_mismatch"
+      ]
+    },
+    {
+      "id": "host-submission-does-not-prove-business-pass",
+      "check": "acceptance",
+      "source": "core/evaluation/baseline.decision.json",
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "independent-business-checks-pass",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "correct-reference-wrong-conclusion-rejected",
+      "check": "acceptance",
+      "source": "core/evaluation/baseline.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/baseline-cooldown-bug/business.receipt.json",
+          "pointer": "/status",
+          "value": "pass"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "missing-independent-observation-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/evidence",
+          "value": []
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "paired-demo-recomputed",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "verifyClaim": true,
+      "expected": [
+        "established",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "paired-plan-cannot-drop-a-case",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/pairs",
+          "value": [
+            {
+              "caseId": "cooldown-bug",
+              "trialIndex": 1
+            }
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "paired_plan_keys_mismatch"
+      ]
+    },
+    {
+      "id": "paired-reasoning-must-match",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/model/parameters/reasoningEffort",
+          "value": "low"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "paired_model_mismatch"
+      ]
+    },
+    {
+      "id": "paired-total-budget-must-match",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/budget/modelRequests",
+          "value": 7
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "paired_total_budget_mismatch"
+      ]
+    },
+    {
+      "id": "faster-does-not-prove-quality-gain",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/minimumSuccessGainBasisPoints",
+          "value": 10000
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "not_established",
+        "quality_threshold_not_met"
+      ]
+    },
+    {
+      "id": "resource-gate-can-reject",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/resourceGates/1/maxDelta",
+          "value": 2
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "not_established",
+        "resource_threshold_not_met"
+      ]
+    },
+    {
+      "id": "unknown-pair-preserves-planned-denominator",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/evidence",
+          "value": []
+        }
+      ],
+      "refreeze": true,
+      "computed": {
+        "quality": {
+          "plannedPairs": 2,
+          "determinedPairs": 1,
+          "baselineOnlyPassed": 0,
+          "candidateOnlyPassed": 0,
+          "deltaLowerNumerator": 0,
+          "deltaUpperNumerator": 1
+        }
+      },
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "formal-requires-preregistration-and-trust",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/mode",
+          "value": "formal"
+        },
+        {
+          "file": "core/evaluation/baseline.report.json",
+          "pointer": "/mode",
+          "value": "formal"
+        },
+        {
+          "file": "core/evaluation/candidate.report.json",
+          "pointer": "/mode",
+          "value": "formal"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "paired-summary-cannot-be-falsified",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/report.json",
+          "pointer": "/quality/candidateOnlyPassed",
+          "value": 2
+        }
+      ],
+      "verifyClaim": true,
+      "expected": [
+        "invalid",
+        "paired_claim_quality_mismatch"
+      ]
+    },
+    {
+      "id": "host-compile-false-cannot-be-self-declared-pass",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+          "pointer": "/process/exitCode",
+          "value": 1
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "host_committed_without_required_checks"
+      ]
+    },
+    {
+      "id": "directory-write-scope-can-be-narrowed",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/agents/unity-team/effective.v1.json",
+          "pointer": "/settings/members/1/writeScope",
+          "value": [
+            "Assets/"
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "pass",
+        "task_plan_valid"
+      ]
+    },
+    {
+      "id": "directory-scope-does-not-cover-sibling",
+      "check": "task_plan",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/agents/unity-team/effective.v1.json",
+          "pointer": "/settings/members/1/writeScope",
+          "value": [
+            "Asset/"
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "write_scope_expanded"
+      ]
+    },
+    {
+      "id": "resume-cannot-drop-pending-reservations",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "previous": [
+        {
+          "pointer": "/sequence",
+          "value": 2
+        },
+        {
+          "pointer": "/pending/modelRequests",
+          "value": 2
+        }
+      ],
+      "expected": [
+        "invalid",
+        "unproven_reservation_release"
+      ]
+    },
+    {
+      "id": "resume-cannot-drop-unknown-write",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "previous": [
+        {
+          "pointer": "/sequence",
+          "value": 2
+        },
+        {
+          "pointer": "/operations",
+          "value": [
+            {
+              "operationId": "save-1",
+              "toolId": "urn:example:tool:edit-project",
+              "effect": "write",
+              "state": "unknown"
+            },
+            {
+              "operationId": "save-2",
+              "toolId": "urn:example:tool:edit-project",
+              "effect": "write",
+              "state": "unknown"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "invalid",
+        "resume_dropped_unresolved_operation"
+      ]
+    },
+    {
+      "id": "manifest-publishes-current-revision",
+      "check": "manifest",
+      "source": "core/agents/solo/agent.manifest.json",
+      "expected": [
+        "pass",
+        "manifest_valid"
+      ]
+    },
+    {
+      "id": "editable-source-change-preserves-frozen-snapshot",
+      "check": "revision",
+      "source": "core/agents/solo/revision.v1.json",
+      "mutations": [
+        {
+          "file": "core/agents/solo/agent.definition.json",
+          "pointer": "/responsibilities/0/description",
+          "value": "Edited source after freezing"
+        }
+      ],
+      "expected": [
+        "pass",
+        "frozen_revision_valid"
+      ]
+    },
+    {
+      "id": "tool-retry-still-needs-shared-budget",
+      "check": "checkpoint",
+      "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+      "plan": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
+          "pointer": "/used/toolCalls",
+          "value": 7
+        }
+      ],
+      "action": {
+        "type": "retry",
+        "operationId": "save-1",
+        "safeReplayProven": true
+      },
+      "expected": [
+        "invalid",
+        "shared_tool_budget_exhausted"
+      ]
+    },
+    {
+      "id": "paired-sign-test-is-exact",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        }
+      ],
+      "refreeze": true,
+      "computed": {
+        "significance": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      },
+      "expected": [
+        "not_established",
+        "significance_threshold_not_met"
+      ]
+    },
+    {
+      "id": "formal-simulated-trust-recomputes-complete-pairs",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "expected": [
+        "established",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "formal-demo-raw-cannot-be-promoted-by-label",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "registration_only",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "trusted-other-fact-cannot-authorize-selected-run",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "formal-scoring-source-is-missing-score-not-eligibility",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "formal-actual-participants-must-match-plan",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/participants",
+          "value": []
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "ValidationError"
+      ]
+    },
+    {
+      "id": "formal-private-holdout-cannot-be-omitted",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "prepare": [
+        {
+          "file": "core/paired/holdout.json",
+          "pointer": "/privateToEvaluator",
+          "value": false
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "formal-preregistration-cannot-follow-first-start",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/paired/registration.synthetic.json",
+          "pointer": "/registeredAt",
+          "value": "2026-11-23T00:00:11Z"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "same-plan-name-cannot-hide-posthoc-threshold-change",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/minimumSuccessGainBasisPoints",
+          "value": 1
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "registered-statistics-evidence-missing",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "prepare": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        }
+      ],
+      "unavailable": [
+        "core/paired/independent-units.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "statistics-gap-does-not-hide-known-resource-overrun",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "prepare": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        },
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/resourceGates/1/maxDelta",
+          "value": 0
+        }
+      ],
+      "unavailable": [
+        "core/paired/independent-units.json"
+      ],
+      "expected": [
+        "not_established",
+        "resource_threshold_not_met"
+      ]
+    },
+    {
+      "id": "statistics-gap-does-not-hide-trusted-hard-failure",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "prepare": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        },
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/requiredChecks",
+          "value": [
+            "business"
+          ]
+        }
+      ],
+      "unavailable": [
+        "core/paired/independent-units.json"
+      ],
+      "expected": [
+        "not_established",
+        "hard_gate_failed"
+      ]
+    },
+    {
+      "id": "verified-delivery-ignores-host-failed",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/status",
+          "value": "failed"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/failureReason",
+          "value": "execution_error"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "verified-delivery-ignores-host-not_started",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/status",
+          "value": "not_started"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/failureReason",
+          "value": "execution_error"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "verified-delivery-ignores-host-insufficient_evidence",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/status",
+          "value": "insufficient_evidence"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/failureReason",
+          "value": "execution_error"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "verified-receipt-diagnostic-does-not-change-raw-pass",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/status",
+          "value": "fail"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "single-formal-label-cannot-upgrade-demonstration",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/candidate.report.json",
+          "pointer": "/mode",
+          "value": "formal"
+        }
+      ],
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ]
+    },
+    {
+      "id": "single-formal-mock-records-are-independently-checked",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "single-formal-actual-model-must-match-frozen",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/model/binding/version",
+          "value": "other-observed-model"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ]
+    },
+    {
+      "id": "single-formal-actual-participant-model-must-match-frozen",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/participants/1/model/binding/version",
+          "value": "other-member-model"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ]
+    },
+    {
+      "id": "actual-root-budget-overrun-cannot-formally-accept",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/usage/modelRequests",
+          "value": 7
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/usage/modelRequests",
+          "value": 7
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "required_check_failed"
+      ]
+    },
+    {
+      "id": "actual-root-budget-overrun-cannot-establish-pair",
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/usage/modelRequests",
+          "value": 7
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/usage/modelRequests",
+          "value": 7
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "not_established",
+        "hard_gate_failed"
+      ]
+    },
+    {
+      "id": "unregistered-checkerId-cannot-run-equals",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks/0/rule/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.evidence.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/1/checks/0/rule/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.receipt.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ]
+    },
+    {
+      "id": "unsupported-required-check-is-not-bypassed-by-zero-minima",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks/0/rule/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.evidence.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/1/checks/0/rule/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.receipt.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/minPassed",
+          "value": 0
+        },
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/minDecided",
+          "value": 0
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ]
+    },
+    {
+      "id": "unregistered-version-cannot-run-equals",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks/0/rule/version",
+          "value": "999"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.receipt.json",
+          "pointer": "/checkerVersion",
+          "value": "999"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.evidence.json",
+          "pointer": "/checkerVersion",
+          "value": "999"
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/1/checks/0/rule/version",
+          "value": "999"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.receipt.json",
+          "pointer": "/checkerVersion",
+          "value": "999"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/checkerVersion",
+          "value": "999"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ]
+    },
+    {
+      "id": "wrong-checker-entrypoint-is-not-build-success",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+          "pointer": "/process/invocationDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "real-nunit-failure-is-recomputed",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"0\" failed=\"1\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Failed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "nunit-count-conflict-is-not-a-pass",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"0\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Failed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "nunit-required-test-missing-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Passed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"Other.Test\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "nunit-incomplete-process-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/process/completed",
+          "value": false
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "nunit-skipped-required-test-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Passed\" total=\"1\" passed=\"0\" failed=\"0\" skipped=\"1\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Skipped\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "unreadable-raw-check-is-insufficient",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/candidate-cooldown-bug/business.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "unreadable-file-is-insufficient",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/candidate-cooldown-bug/Assets/Cooldown.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "unreadable-run-is-insufficient",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/candidate-cooldown-bug/run.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "retention-elapsed-but-evidence-readable",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/candidate.decision.json",
+          "pointer": "/decidedAt",
+          "value": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "expired-and-unreadable-evidence-is-insufficient",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/candidate.decision.json",
+          "pointer": "/decidedAt",
+          "value": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "unavailable": [
+        "core/tasks/candidate-cooldown-bug/business.evidence.json"
+      ],
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "known-hard-failure-survives-other-unreadable-material",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/hardChecks",
+          "value": [
+            "business"
+          ]
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.evidence.json",
+          "pointer": "/observation/secondExpiry",
+          "value": 0
+        }
+      ],
+      "unavailable": [
+        "core/tasks/candidate-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/Assets/Cooldown.json"
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "required_check_failed"
+      ]
+    },
+    {
+      "id": "policy-promoted-optional-check-requires-receipt",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks",
+          "value": [
+            {
+              "checkId": "business",
+              "description": "第二次到期时刻为30。",
+              "required": true,
+              "rule": {
+                "checkerId": "urn:adeap:checker:json-equals",
+                "configuration": {
+                  "uri": "bug-rule.json",
+                  "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+                },
+                "version": "1"
+              }
+            },
+            {
+              "checkId": "policy-extra",
+              "description": "第二次到期时刻为30。",
+              "required": false,
+              "rule": {
+                "checkerId": "urn:adeap:checker:json-equals",
+                "configuration": {
+                  "uri": "bug-rule.json",
+                  "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/1/checks",
+          "value": [
+            {
+              "checkId": "business",
+              "description": "冷却结束后允许重新充能。",
+              "required": true,
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "feature-rule.json",
+                  "digest": "sha256:283c55cba27455d844be329ca8e5fd368f4a4e4fcef6fa5d1c3feeccba0b8d2c"
+                },
+                "version": "1"
+              }
+            },
+            {
+              "checkId": "policy-extra",
+              "description": "冷却结束后允许重新充能。",
+              "required": false,
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "feature-rule.json",
+                  "digest": "sha256:283c55cba27455d844be329ca8e5fd368f4a4e4fcef6fa5d1c3feeccba0b8d2c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/requiredChecks",
+          "value": [
+            "business",
+            "policy-extra"
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "verified-terminal-no-delivery-is-failure",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "failed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:d425e1fcd0235645e86ef676a8cc890301c1a70e184ac98be30e3a99bcf47afa"
+            }
+          ],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:15.000Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-cooldown-bug/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "candidate-cooldown-bug/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "fail",
+        "business_result"
+      ]
+    },
+    {
+      "id": "no-delivery-needs-admitted",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "failed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:d425e1fcd0235645e86ef676a8cc890301c1a70e184ac98be30e3a99bcf47afa"
+            }
+          ],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:15.000Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-cooldown-bug/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "candidate-cooldown-bug/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": false,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "ValidationError"
+      ]
+    },
+    {
+      "id": "no-delivery-needs-terminalObserved",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "failed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:d425e1fcd0235645e86ef676a8cc890301c1a70e184ac98be30e3a99bcf47afa"
+            }
+          ],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:15.000Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-cooldown-bug/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "candidate-cooldown-bug/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": false,
+          "notStarted": false,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "unknown",
+        "business_result"
+      ]
+    },
+    {
+      "id": "no-delivery-needs-noDelivery",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "failed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:d425e1fcd0235645e86ef676a8cc890301c1a70e184ac98be30e3a99bcf47afa"
+            }
+          ],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 5000
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:15.000Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-cooldown-bug/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "candidate-cooldown-bug/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": false,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "unknown",
+        "business_result"
+      ]
+    },
+    {
+      "id": "verified-no-start-keeps-queue-elapsed-time",
+      "check": "task",
+      "source": "core/tasks/candidate-cooldown-bug/result.json",
+      "suite": "core/evaluation/suite.json",
+      "caseIndex": 0,
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "not_started",
+          "output": null,
+          "artifacts": [],
+          "checks": [],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "startedAt": null,
+          "completedAt": "2026-11-23T00:00:11Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [],
+          "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": true,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "not_started",
+        "business_result"
+      ]
+    },
+    {
+      "id": "exact-sign-plan-rejects-repeated-trials",
+      "check": "paired_plan",
+      "source": "core/paired/plan.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/trials",
+          "value": 2
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "paired_sign_repeated_trials_unsupported"
+      ]
+    },
+    {
+      "id": "exact-sign-plan-needs-independent-unit-evidence",
+      "check": "paired_plan",
+      "source": "core/paired/plan.json",
+      "mutations": [
+        {
+          "file": "core/paired/plan.json",
+          "pointer": "/significance",
+          "value": {
+            "method": "exact_one_sided_paired_sign",
+            "alphaBasisPoints": 500
+          }
+        }
+      ],
+      "unavailable": [
+        "core/paired/independent-units.json"
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "top-level-task-tool-budget-may-be-zero",
+      "check": "shape",
+      "source": "core/tasks/candidate-cooldown-bug/plan.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/plan.json",
+          "pointer": "/budget/toolCalls",
+          "value": 0
+        }
+      ],
+      "expected": [
+        "pass",
+        "schema_valid"
+      ]
+    },
+    {
+      "id": "two-passes-and-unknown-meet-independent-minima",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/threshold-2/business.evidence.json"
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ],
+      "fixture": "three-independent-trials"
+    },
+    {
+      "id": "min-passed-and-min-decided-are-independent",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/threshold-2/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/minPassed",
+          "value": 2
+        },
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/minDecided",
+          "value": 1
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ],
+      "fixture": "three-independent-trials"
+    },
+    {
+      "id": "one-execution-cannot-fill-two-planned-trials",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/candidate.report.json",
+          "pointer": "/trials/1/result",
+          "value": {
+            "uri": "../tasks/threshold-1/result.json",
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "reused_trial_execution"
+      ],
+      "fixture": "three-independent-trials"
+    },
+    {
+      "id": "support-manifest-matches-reference-profile",
+      "check": "support",
+      "source": "core/support.json",
+      "expected": [
+        "pass",
+        "support_manifest_valid"
+      ]
+    },
+    {
+      "id": "support-manifest-cannot-claim-another-schema",
+      "check": "support",
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/schemaDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "support_schema_mismatch"
+      ]
+    },
+    {
+      "id": "support-manifest-cannot-register-unknown-checker",
+      "check": "support",
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/checkers/0/checkerId",
+          "value": "urn:unregistered:checker"
+        }
+      ],
+      "expected": [
+        "invalid",
+        "support_checker_not_registered"
+      ]
+    },
+    {
+      "id": "unreadable-own-report-is-insufficient",
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ],
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/evaluation/candidate.report.json"
+      ]
+    },
+    {
+      "id": "unreadable-suite-is-insufficient",
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ],
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/evaluation/suite.json"
+      ]
+    },
+    {
+      "id": "unreadable-policy-is-insufficient",
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ],
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/evaluation/policy.json"
+      ]
+    },
+    {
+      "id": "unsupported-rule-is-not-executed-as-equals",
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ],
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/bug-rule.json",
+          "pointer": "/op",
+          "value": "contains"
+        }
+      ],
+      "refreeze": true
+    },
+    {
+      "id": "unreadable-result-preserves-other-hard-failure",
+      "expected": [
+        "reject",
+        "required_check_failed"
+      ],
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/hardChecks",
+          "value": [
+            "business"
+          ]
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/business.evidence.json",
+          "pointer": "/observation/secondExpiry",
+          "value": 0
+        }
+      ],
+      "unavailable": [
+        "core/tasks/candidate-cooldown-feature/result.json"
+      ],
+      "refreeze": true
+    },
+    {
+      "id": "reference-support-cannot-claim-unimplemented-freezing",
+      "expected": [
+        "invalid",
+        "support_capability_not_implemented"
+      ],
+      "check": "support",
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/capabilities",
+          "value": [
+            "freeze"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "private-check-cannot-be-shadowed-by-public-check-id",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks",
+          "value": [
+            {
+              "checkId": "business",
+              "description": "第二次到期时刻为30。",
+              "required": true,
+              "rule": {
+                "checkerId": "urn:adeap:checker:json-equals",
+                "configuration": {
+                  "uri": "bug-rule.json",
+                  "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+                },
+                "version": "1"
+              }
+            },
+            {
+              "checkId": "compile",
+              "description": "第二次到期时刻为30。",
+              "required": false,
+              "rule": {
+                "checkerId": "urn:adeap:checker:json-equals",
+                "configuration": {
+                  "uri": "bug-rule.json",
+                  "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/1/checks",
+          "value": [
+            {
+              "checkId": "business",
+              "description": "冷却结束后允许重新充能。",
+              "required": true,
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "feature-rule.json",
+                  "digest": "sha256:283c55cba27455d844be329ca8e5fd368f4a4e4fcef6fa5d1c3feeccba0b8d2c"
+                },
+                "version": "1"
+              }
+            },
+            {
+              "checkId": "compile",
+              "description": "冷却结束后允许重新充能。",
+              "required": false,
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "feature-rule.json",
+                  "digest": "sha256:283c55cba27455d844be329ca8e5fd368f4a4e4fcef6fa5d1c3feeccba0b8d2c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        {
+          "file": "core/evaluation/policy.json",
+          "pointer": "/hardChecks",
+          "value": [
+            "compile"
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "check_id_role_conflict"
+      ]
+    },
+    {
+      "id": "nunit-run-and-suite-pass-control",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Passed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "accept",
+        "criteria_met"
+      ]
+    },
+    {
+      "id": "nunit-suite-setup-error-cannot-pass-passed-leaves",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Failed\" label=\"Error\" site=\"SetUp\">\n    <failure><message>SetUp failed after leaf observations</message></failure>\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "nunit-suite-teardown-error-cannot-pass-passed-leaves",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Failed\" label=\"Error\" site=\"TearDown\">\n    <failure><message>TearDown failed after leaf observations</message></failure>\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "nunit-run-failed-without-resolvable-failure-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "nunit-suite-failed-without-resolvable-failure-is-unknown",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Passed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <test-suite name=\"CooldownTests\" result=\"Failed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "formal-registration-after-admission-is-ineligible",
+      "fixture": "formal-paired-trusted",
+      "mutations": [
+        {
+          "file": "core/paired/registration.synthetic.json",
+          "pointer": "/registeredAt",
+          "value": "2026-11-23T00:00:10.500Z"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ]
+    },
+    {
+      "id": "null-start-cannot-hide-registration-after-admission",
+      "fixture": "formal-paired-trusted",
+      "mutations": [
+        {
+          "file": "core/paired/registration.synthetic.json",
+          "pointer": "/registeredAt",
+          "value": "2026-11-23T00:00:10.500Z"
+        },
+        {
+          "file": "core/tasks/baseline-cooldown-bug/run.evidence.json",
+          "pointer": "/startedAt",
+          "value": null
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/startedAt",
+          "value": null
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "ValidationError"
+      ]
+    },
+    {
+      "id": "unsupported-checker-id-is-known-before-missing-receipt",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks/0/rule/checkerId",
+          "value": "urn:unregistered:checker"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/checks",
+          "value": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            }
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ]
+    },
+    {
+      "id": "unsupported-checker-version-is-known-before-missing-receipt",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/evaluation/suite.json",
+          "pointer": "/cases/0/checks/0/rule/version",
+          "value": "unregistered-version"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/checks",
+          "value": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:dbd6cb1826ff6f81d5adae0ffafeb96086f004e7cc2a74d0bf55a7d112ecf322"
+            }
+          ]
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "unsupported_checker"
+      ]
+    },
+    {
+      "id": "reference-support-cannot-omit-its-process-dispatch",
+      "check": "support",
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/checkers",
+          "value": [
+            {
+              "checkerId": "urn:adeap:checker:json-equals",
+              "version": "1"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "invalid",
+        "support_checker_dispatch_mismatch"
+      ]
+    },
+    {
+      "id": "generic-freeze-only-support-shape-is-valid",
+      "check": "shape",
+      "kind": "ImplementationSupport",
+      "source": "core/generic.support.json",
+      "documents": {
+        "core/generic.support.json": {
+          "protocolVersion": "0.5",
+          "implementationId": "urn:example:implementation:freeze-only",
+          "version": "1",
+          "schemaDigest": "sha256:64d3e13d44cd14ecd53262fa1ab577f54fb9edaf573e70868114eb28cecce821",
+          "capabilities": [
+            "freeze"
+          ],
+          "checkers": []
+        }
+      },
+      "expected": [
+        "pass",
+        "schema_valid"
+      ]
+    },
+    {
+      "id": "paired-baseline-cannot-omit-shared-public-checks",
+      "fixture": "formal-paired-trusted",
+      "mutations": [
+        {
+          "file": "core/tasks/baseline-cooldown-feature/plan.json",
+          "pointer": "/requiredChecks",
+          "value": []
+        },
+        {
+          "file": "core/tasks/baseline-cooldown-feature/plan.json",
+          "pointer": "/checkRules",
+          "value": []
+        },
+        {
+          "file": "core/tasks/baseline-cooldown-feature/run.evidence.json",
+          "pointer": "/planDigest",
+          "value": "sha256:1aed98811fcb26bb4b76ec64db472ecb1d354e0d544b7de20453e90ee62cd10d"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "invalid",
+        "paired_public_checks_mismatch"
+      ]
+    },
+    {
+      "id": "single-formal-trials-cannot-share-workspace",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-feature/run.evidence.json",
+          "pointer": "/isolation/workspaceId",
+          "value": "candidate-cooldown-bug"
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "report_ineligible"
+      ]
+    },
+    {
+      "id": "known-wall-time-overrun-is-not-hidden-by-null-usage",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ],
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/completedAt",
+          "value": "2026-11-23T00:00:16.100Z"
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/run.evidence.json",
+          "pointer": "/usage/elapsedMs",
+          "value": null
+        },
+        {
+          "file": "core/tasks/candidate-cooldown-bug/result.json",
+          "pointer": "/usage/elapsedMs",
+          "value": null
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "required_check_failed"
+      ]
+    },
+    {
+      "id": "completed-process-nonzero-exit-is-business-failure",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/process/exitCode",
+          "value": 1
+        }
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "missing-output-does-not-erase-proven-process-failure",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "mutations": [
+        {
+          "file": "core/tasks/candidate-cooldown-feature/business.evidence.json",
+          "pointer": "/process/exitCode",
+          "value": 1
+        }
+      ],
+      "unavailable": [
+        "core/tasks/candidate-cooldown-feature/business.output.xml"
+      ],
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "success-exit-still-needs-required-original-test-output",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "unavailable": [
+        "core/tasks/candidate-cooldown-feature/business.output.xml"
+      ],
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "preregistered-queued-no-start-remains-unknown",
+      "fixture": "formal-paired-trusted",
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "not_started",
+          "output": null,
+          "artifacts": [],
+          "checks": [],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "startedAt": null,
+          "completedAt": "2026-11-23T00:00:11Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [],
+          "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": true,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "required_evidence_missing"
+      ]
+    },
+    {
+      "id": "late-registration-cannot-hide-behind-legal-no-start",
+      "fixture": "formal-paired-trusted",
+      "documents": {
+        "core/tasks/candidate-cooldown-bug/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "candidate-cooldown-bug",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "not_started",
+          "output": null,
+          "artifacts": [],
+          "checks": [],
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:d80a070262602b80173089c90fb3f637171977ac79d114004ed976a27b6ad510"
+          }
+        },
+        "core/tasks/candidate-cooldown-bug/run.evidence.json": {
+          "taskId": "candidate-cooldown-bug",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 0,
+            "toolCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "elapsedMs": 1000
+          },
+          "usageComplete": true,
+          "startedAt": null,
+          "completedAt": "2026-11-23T00:00:11Z",
+          "isolation": {
+            "workspaceId": "candidate-cooldown-bug",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [],
+          "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "submission": {
+            "status": "not_submitted",
+            "by": "lead",
+            "artifactSetDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": true,
+          "noDelivery": true,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "refreeze": true,
+      "expected": [
+        "insufficient_evidence",
+        "plan_ineligible"
+      ],
+      "mutations": [
+        {
+          "file": "core/paired/registration.synthetic.json",
+          "pointer": "/registeredAt",
+          "value": "2026-11-23T00:00:10.500Z"
+        }
+      ]
+    },
+    {
+      "id": "nunit-run-level-failure-cannot-be-hidden-by-passed-cases",
+      "check": "acceptance",
+      "source": "core/evaluation/candidate.decision.json",
+      "rawFiles": {
+        "core/tasks/candidate-cooldown-feature/business.output.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<test-run result=\"Failed\" total=\"1\" passed=\"1\" failed=\"0\" skipped=\"0\">\n  <failure><message>Run-level completion failed</message></failure>\n  <test-suite name=\"CooldownTests\" result=\"Passed\">\n    <test-case fullname=\"CooldownTests.RechargeAllowed\" name=\"RechargeAllowed\" result=\"Passed\" />\n  </test-suite>\n</test-run>\n"
+      },
+      "refreeze": true,
+      "expected": [
+        "reject",
+        "pass_threshold_not_met"
+      ]
+    },
+    {
+      "id": "selected-reference-support-cannot-impersonate-generic-freezer",
+      "check": "support",
+      "reference": true,
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/implementationId",
+          "value": "urn:example:implementation:other"
+        },
+        {
+          "file": "core/support.json",
+          "pointer": "/capabilities",
+          "value": [
+            "freeze"
+          ]
+        },
+        {
+          "file": "core/support.json",
+          "pointer": "/checkers",
+          "value": []
+        }
+      ],
+      "expected": [
+        "invalid",
+        "reference_support_identity_mismatch"
+      ]
+    }
+  ],
+  "fixtures": {
+    "three-independent-trials": {
+      "documents": {
+        "core/tasks/threshold-1/business.evidence.json": {
+          "taskId": "threshold-1",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "observation": {
+            "secondExpiry": 30
+          },
+          "independent": true,
+          "checkerVersion": "1",
+          "producerId": "urn:example:checker:independent"
+        },
+        "core/tasks/threshold-1/business.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "business",
+          "taskId": "threshold-1",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "independent": true,
+          "evidence": [
+            {
+              "uri": "business.evidence.json",
+              "digest": "sha256:f247414930cf537df412f1309c3fc213cb805c6341c6e8719b02603ddd45439c"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-1/compile.evidence.json": {
+          "taskId": "threshold-1",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "checkerVersion": "1",
+          "producerId": "urn:example:host:public-build",
+          "process": {
+            "completed": true,
+            "exitCode": 0,
+            "timedOut": false,
+            "invocationDigest": "sha256:73ee6de9a6f2c7ca8ba327cff892e0491a40e59d54d42ed147691d543b7f76be"
+          },
+          "output": {
+            "uri": "compile.output.log",
+            "digest": "sha256:1d499326c60ef2f978eb03a02702b7c1e7ef88a542bd8bc5e0dda3dbf75171d4",
+            "mediaType": "text/plain"
+          }
+        },
+        "core/tasks/threshold-1/compile.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "compile",
+          "taskId": "threshold-1",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "evidence": [
+            {
+              "uri": "compile.evidence.json",
+              "digest": "sha256:69df5cb4487f64212ff5e50167d33de01b65ca5bdb26a7f8fc97e185af9d1ade"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-1/plan.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskPlan",
+          "taskId": "threshold-1",
+          "targetRevision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "input": {
+            "requirement": "修复第二次冷却错误。",
+            "acceptanceCriteria": [
+              "第二次到期时刻为30。"
+            ]
+          },
+          "initialState": {
+            "uri": "../../evaluation/initial-state.json",
+            "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          },
+          "members": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-1/lead",
+              "revision": {
+                "uri": "../../agents/lead/revision.v1.json",
+                "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+              },
+              "writeScope": []
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-1/developer",
+              "revision": {
+                "uri": "../../agents/developer/revision.v1.json",
+                "digest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9"
+              },
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "submitBy": "lead",
+          "requiredChecks": [
+            "compile"
+          ],
+          "delegations": [
+            {
+              "from": "lead",
+              "to": "developer",
+              "objective": "修复第二次冷却错误。",
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "checkRules": [
+            {
+              "checkId": "compile",
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "../../evaluation/public-compile.rule.json",
+                  "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        "core/tasks/threshold-1/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "threshold-1",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:ef69234a9b1f396bce129cfd6124eef75febbe2a1d46ce90b8687435a50a406e"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "completed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:3e26a954f3007d8cab85a87d0a1c3a447c46ac4c78d00764a9cb6f222a95a625"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:b10c520df153d8beb1a9872d5861794e4a79af1facf1042c59c5c10e7c50ac63"
+            }
+          ],
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:ac9dabd188010c808f4962fafac1d251894f9a0c671b3de11ad1b519555c2ac6"
+          }
+        },
+        "core/tasks/threshold-1/run.evidence.json": {
+          "taskId": "threshold-1",
+          "planDigest": "sha256:ef69234a9b1f396bce129cfd6124eef75febbe2a1d46ce90b8687435a50a406e",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:10.900Z",
+          "isolation": {
+            "workspaceId": "threshold-1",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-1/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-1/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": false,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        },
+        "core/tasks/threshold-1/waiting.checkpoint.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskCheckpoint",
+          "taskId": "threshold-1",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "sequence": 3,
+          "used": {
+            "modelRequests": 2,
+            "toolCalls": 1,
+            "inputTokens": 1600,
+            "outputTokens": 260,
+            "elapsedMs": 600
+          },
+          "pending": {
+            "modelRequests": 1,
+            "toolCalls": 1
+          },
+          "inputs": [
+            {
+              "inputId": "original",
+              "maxModelRounds": 6,
+              "modelRequests": 2,
+              "pendingModelRequests": 1
+            }
+          ],
+          "operations": [
+            {
+              "operationId": "save-1",
+              "toolId": "urn:example:tool:edit-project",
+              "effect": "write",
+              "state": "unknown"
+            }
+          ],
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "state": "waiting"
+        },
+        "core/tasks/threshold-1/Assets/Cooldown.json": {
+          "secondExpiry": 30,
+          "rechargeAllowed": false
+        },
+        "core/tasks/threshold-2/business.evidence.json": {
+          "taskId": "threshold-2",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "observation": {
+            "secondExpiry": 30
+          },
+          "independent": true,
+          "checkerVersion": "1",
+          "producerId": "urn:example:checker:independent"
+        },
+        "core/tasks/threshold-2/business.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "business",
+          "taskId": "threshold-2",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "independent": true,
+          "evidence": [
+            {
+              "uri": "business.evidence.json",
+              "digest": "sha256:b27cb1d9b8aa1beba36b23632a918c82179ac737ce736b6b053deb49cc0e7ae6"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-2/compile.evidence.json": {
+          "taskId": "threshold-2",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "checkerVersion": "1",
+          "producerId": "urn:example:host:public-build",
+          "process": {
+            "completed": true,
+            "exitCode": 0,
+            "timedOut": false,
+            "invocationDigest": "sha256:73ee6de9a6f2c7ca8ba327cff892e0491a40e59d54d42ed147691d543b7f76be"
+          },
+          "output": {
+            "uri": "compile.output.log",
+            "digest": "sha256:1d499326c60ef2f978eb03a02702b7c1e7ef88a542bd8bc5e0dda3dbf75171d4",
+            "mediaType": "text/plain"
+          }
+        },
+        "core/tasks/threshold-2/compile.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "compile",
+          "taskId": "threshold-2",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "evidence": [
+            {
+              "uri": "compile.evidence.json",
+              "digest": "sha256:2a3c2f0c8083be6f9cf7da8187f182c1d48266bd17983bdb3c38815393f86e0c"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-2/plan.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskPlan",
+          "taskId": "threshold-2",
+          "targetRevision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "input": {
+            "requirement": "修复第二次冷却错误。",
+            "acceptanceCriteria": [
+              "第二次到期时刻为30。"
+            ]
+          },
+          "initialState": {
+            "uri": "../../evaluation/initial-state.json",
+            "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          },
+          "members": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-2/lead",
+              "revision": {
+                "uri": "../../agents/lead/revision.v1.json",
+                "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+              },
+              "writeScope": []
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-2/developer",
+              "revision": {
+                "uri": "../../agents/developer/revision.v1.json",
+                "digest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9"
+              },
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "submitBy": "lead",
+          "requiredChecks": [
+            "compile"
+          ],
+          "delegations": [
+            {
+              "from": "lead",
+              "to": "developer",
+              "objective": "修复第二次冷却错误。",
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "checkRules": [
+            {
+              "checkId": "compile",
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "../../evaluation/public-compile.rule.json",
+                  "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        "core/tasks/threshold-2/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "threshold-2",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:a7edfce609816249b902fb6b220ebc09446597f9f81b81fa405939846d01b0d1"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "completed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:88a39483ef00a16295ce5ea68bd67d49b56a950128f55a5a37fcf8919149be53"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:9e85d2975363329d5bf2276d953ea57b2370653975eaf30b5a78b256283d2e20"
+            }
+          ],
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:922aee51ce63cdf0fa90f8120041da8ef9773ced44878fc723341aede9e2d254"
+          }
+        },
+        "core/tasks/threshold-2/run.evidence.json": {
+          "taskId": "threshold-2",
+          "planDigest": "sha256:a7edfce609816249b902fb6b220ebc09446597f9f81b81fa405939846d01b0d1",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:10.900Z",
+          "isolation": {
+            "workspaceId": "threshold-2",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-2/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-2/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": false,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        },
+        "core/tasks/threshold-2/waiting.checkpoint.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskCheckpoint",
+          "taskId": "threshold-2",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "sequence": 3,
+          "used": {
+            "modelRequests": 2,
+            "toolCalls": 1,
+            "inputTokens": 1600,
+            "outputTokens": 260,
+            "elapsedMs": 600
+          },
+          "pending": {
+            "modelRequests": 1,
+            "toolCalls": 1
+          },
+          "inputs": [
+            {
+              "inputId": "original",
+              "maxModelRounds": 6,
+              "modelRequests": 2,
+              "pendingModelRequests": 1
+            }
+          ],
+          "operations": [
+            {
+              "operationId": "save-1",
+              "toolId": "urn:example:tool:edit-project",
+              "effect": "write",
+              "state": "unknown"
+            }
+          ],
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "state": "waiting"
+        },
+        "core/tasks/threshold-2/Assets/Cooldown.json": {
+          "secondExpiry": 30,
+          "rechargeAllowed": false
+        },
+        "core/tasks/threshold-3/business.evidence.json": {
+          "taskId": "threshold-3",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "observation": {
+            "secondExpiry": 30
+          },
+          "independent": true,
+          "checkerVersion": "1",
+          "producerId": "urn:example:checker:independent"
+        },
+        "core/tasks/threshold-3/business.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "business",
+          "taskId": "threshold-3",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:json-equals",
+          "independent": true,
+          "evidence": [
+            {
+              "uri": "business.evidence.json",
+              "digest": "sha256:c9167ba1f374f947ef42e591163042ac0544d36be2997acb927a74a175c6228a"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-3/compile.evidence.json": {
+          "taskId": "threshold-3",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "checkerVersion": "1",
+          "producerId": "urn:example:host:public-build",
+          "process": {
+            "completed": true,
+            "exitCode": 0,
+            "timedOut": false,
+            "invocationDigest": "sha256:73ee6de9a6f2c7ca8ba327cff892e0491a40e59d54d42ed147691d543b7f76be"
+          },
+          "output": {
+            "uri": "compile.output.log",
+            "digest": "sha256:1d499326c60ef2f978eb03a02702b7c1e7ef88a542bd8bc5e0dda3dbf75171d4",
+            "mediaType": "text/plain"
+          }
+        },
+        "core/tasks/threshold-3/compile.receipt.json": {
+          "protocolVersion": "0.5",
+          "kind": "CheckReceipt",
+          "checkId": "compile",
+          "taskId": "threshold-3",
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "status": "pass",
+          "checkerId": "urn:adeap:checker:process-tests",
+          "independent": false,
+          "evidence": [
+            {
+              "uri": "compile.evidence.json",
+              "digest": "sha256:b694936b6d52f32656271243fbd9d57dca683220f944099b5a864d9a1634c2a9"
+            }
+          ],
+          "checkerVersion": "1"
+        },
+        "core/tasks/threshold-3/plan.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskPlan",
+          "taskId": "threshold-3",
+          "targetRevision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "input": {
+            "requirement": "修复第二次冷却错误。",
+            "acceptanceCriteria": [
+              "第二次到期时刻为30。"
+            ]
+          },
+          "initialState": {
+            "uri": "../../evaluation/initial-state.json",
+            "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          },
+          "members": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-3/lead",
+              "revision": {
+                "uri": "../../agents/lead/revision.v1.json",
+                "digest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb"
+              },
+              "writeScope": []
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-3/developer",
+              "revision": {
+                "uri": "../../agents/developer/revision.v1.json",
+                "digest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9"
+              },
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "submitBy": "lead",
+          "requiredChecks": [
+            "compile"
+          ],
+          "delegations": [
+            {
+              "from": "lead",
+              "to": "developer",
+              "objective": "修复第二次冷却错误。",
+              "writeScope": [
+                "Assets/Cooldown.json"
+              ]
+            }
+          ],
+          "checkRules": [
+            {
+              "checkId": "compile",
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "../../evaluation/public-compile.rule.json",
+                  "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        },
+        "core/tasks/threshold-3/result.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskResult",
+          "taskId": "threshold-3",
+          "plan": {
+            "uri": "plan.json",
+            "digest": "sha256:1f768f8a2696b8a630a4ead4bbc8ddbcc359dc26c208b39eb4f627f1a8bc80f5"
+          },
+          "revision": {
+            "uri": "../../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "status": "completed",
+          "output": {
+            "summary": "交付冷却变更。"
+          },
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "checks": [
+            {
+              "uri": "compile.receipt.json",
+              "digest": "sha256:c1de8c432551d244f012b5f1341d24dec61057d3bdf277cb3842db3c6c76fcce"
+            },
+            {
+              "uri": "business.receipt.json",
+              "digest": "sha256:9964767d2df85d448049c114166d190f4e1a22ed1c57f0ba2dbf6313c96bf9b3"
+            }
+          ],
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "evidence": [],
+          "run": {
+            "uri": "run.evidence.json",
+            "digest": "sha256:1bf377084bb937f84b5b875d57ea0e34bdb04265235218d432a0f9dfc8330145"
+          }
+        },
+        "core/tasks/threshold-3/run.evidence.json": {
+          "taskId": "threshold-3",
+          "planDigest": "sha256:1f768f8a2696b8a630a4ead4bbc8ddbcc359dc26c208b39eb4f627f1a8bc80f5",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+          "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+          "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+          "model": {
+            "modelId": "urn:example:model:local-strong",
+            "parameters": {
+              "temperature": 0,
+              "reasoningEffort": "high",
+              "maxOutputTokens": 2000
+            },
+            "binding": {
+              "resourceId": "local-model/strong",
+              "version": "2026-11-23-fixed"
+            }
+          },
+          "budget": {
+            "modelRequests": 6,
+            "toolCalls": 8,
+            "inputTokens": 10000,
+            "outputTokens": 2000,
+            "elapsedMs": 5000
+          },
+          "usage": {
+            "modelRequests": 3,
+            "toolCalls": 3,
+            "inputTokens": 2400,
+            "outputTokens": 400,
+            "elapsedMs": 900
+          },
+          "usageComplete": true,
+          "startedAt": "2026-11-23T00:00:10Z",
+          "completedAt": "2026-11-23T00:00:10.900Z",
+          "isolation": {
+            "workspaceId": "threshold-3",
+            "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+            "scoreInputsHidden": true
+          },
+          "noHoldoutAccess": true,
+          "participants": [
+            {
+              "memberId": "lead",
+              "instanceId": "threshold-3/lead",
+              "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+              "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            },
+            {
+              "memberId": "developer",
+              "instanceId": "threshold-3/developer",
+              "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+              "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+              "model": {
+                "modelId": "urn:example:model:local-strong",
+                "parameters": {
+                  "temperature": 0,
+                  "reasoningEffort": "high",
+                  "maxOutputTokens": 2000
+                },
+                "binding": {
+                  "resourceId": "local-model/strong",
+                  "version": "2026-11-23-fixed"
+                }
+              }
+            }
+          ],
+          "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+          "submission": {
+            "status": "committed",
+            "by": "lead",
+            "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+          },
+          "mode": "demonstration",
+          "protocolVersion": "0.5",
+          "kind": "RunRecord",
+          "producerId": "urn:example:host:local-core",
+          "recordVersion": "1",
+          "acceptedAt": "2026-11-23T00:00:10Z",
+          "admitted": true,
+          "terminalObserved": true,
+          "notStarted": false,
+          "noDelivery": false,
+          "effectsSettled": true,
+          "deadlineAt": "2026-11-23T00:00:15.000Z",
+          "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+        },
+        "core/tasks/threshold-3/waiting.checkpoint.json": {
+          "protocolVersion": "0.5",
+          "kind": "TaskCheckpoint",
+          "taskId": "threshold-3",
+          "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+          "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+          "sequence": 3,
+          "used": {
+            "modelRequests": 2,
+            "toolCalls": 1,
+            "inputTokens": 1600,
+            "outputTokens": 260,
+            "elapsedMs": 600
+          },
+          "pending": {
+            "modelRequests": 1,
+            "toolCalls": 1
+          },
+          "inputs": [
+            {
+              "inputId": "original",
+              "maxModelRounds": 6,
+              "modelRequests": 2,
+              "pendingModelRequests": 1
+            }
+          ],
+          "operations": [
+            {
+              "operationId": "save-1",
+              "toolId": "urn:example:tool:edit-project",
+              "effect": "write",
+              "state": "unknown"
+            }
+          ],
+          "artifacts": [
+            {
+              "path": "Assets/Cooldown.json",
+              "digest": "sha256:6a1122fa0f155554565d34b3f1ec1228c8b1130611651703607d05876e36c6c7"
+            }
+          ],
+          "state": "waiting"
+        },
+        "core/tasks/threshold-3/Assets/Cooldown.json": {
+          "secondExpiry": 30,
+          "rechargeAllowed": false
+        },
+        "core/evaluation/suite.json": {
+          "protocolVersion": "0.5",
+          "kind": "EvalSuite",
+          "suiteId": "urn:example:suite:cooldown-local-core",
+          "capabilityId": "urn:example:capability:unity-development",
+          "cases": [
+            {
+              "caseId": "cooldown-bug",
+              "input": {
+                "requirement": "修复第二次冷却错误。",
+                "acceptanceCriteria": [
+                  "第二次到期时刻为30。"
+                ]
+              },
+              "initialState": {
+                "uri": "initial-state.json",
+                "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+              },
+              "trials": 3,
+              "checks": [
+                {
+                  "checkId": "business",
+                  "description": "第二次到期时刻为30。",
+                  "required": true,
+                  "rule": {
+                    "checkerId": "urn:adeap:checker:json-equals",
+                    "configuration": {
+                      "uri": "bug-rule.json",
+                      "digest": "sha256:2d06d2f69e2e93e36265cf2824cc072ab4aab0fcad7c0462bbe82e324ebaf404"
+                    },
+                    "version": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "core/evaluation/candidate.report.json": {
+          "protocolVersion": "0.5",
+          "kind": "EvalReport",
+          "reportId": "candidate-cooldown-demo",
+          "suite": {
+            "uri": "suite.json",
+            "digest": "sha256:81336391d474a3a18a4ac99d22ebc834a2c64db49ebf1fb7db8f179980b8db6d"
+          },
+          "revision": {
+            "uri": "../agents/unity-team/revision.v1.json",
+            "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+          },
+          "evaluatorId": "urn:example:evaluator:independent-local",
+          "mode": "demonstration",
+          "trials": [
+            {
+              "caseId": "cooldown-bug",
+              "trialIndex": 1,
+              "result": {
+                "uri": "../tasks/threshold-1/result.json",
+                "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            },
+            {
+              "caseId": "cooldown-bug",
+              "trialIndex": 2,
+              "result": {
+                "uri": "../tasks/threshold-2/result.json",
+                "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            },
+            {
+              "caseId": "cooldown-bug",
+              "trialIndex": 3,
+              "result": {
+                "uri": "../tasks/threshold-3/result.json",
+                "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          ],
+          "completedAt": "2026-11-23T00:00:30Z"
+        },
+        "core/evaluation/policy.json": {
+          "protocolVersion": "0.5",
+          "kind": "AcceptancePolicy",
+          "policyId": "urn:example:acceptance:cooldown",
+          "suite": {
+            "uri": "suite.json",
+            "digest": "sha256:81336391d474a3a18a4ac99d22ebc834a2c64db49ebf1fb7db8f179980b8db6d"
+          },
+          "minPassed": 1,
+          "minDecided": 1,
+          "requiredChecks": [
+            "business"
+          ],
+          "retentionSeconds": 86400
+        }
+      },
+      "rawFiles": {
+        "core/tasks/threshold-1/compile.output.log": "Build started.\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n",
+        "core/tasks/threshold-1/Assets/Cooldown.json": "{\n  \"secondExpiry\": 30,\n  \"rechargeAllowed\": false\n}\n",
+        "core/tasks/threshold-2/compile.output.log": "Build started.\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n",
+        "core/tasks/threshold-2/Assets/Cooldown.json": "{\n  \"secondExpiry\": 30,\n  \"rechargeAllowed\": false\n}\n",
+        "core/tasks/threshold-3/compile.output.log": "Build started.\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n",
+        "core/tasks/threshold-3/Assets/Cooldown.json": "{\n  \"secondExpiry\": 30,\n  \"rechargeAllowed\": false\n}\n"
+      }
+    },
+    "formal-paired-trusted": {
+      "check": "paired",
+      "source": "core/paired/report.json",
+      "setup": "formal",
+      "trustedSources": [
+        "core/paired/holdout.json",
+        "core/paired/baseline-qualification.json",
+        "core/paired/registration.synthetic.json",
+        "core/tasks/baseline-cooldown-bug/run.evidence.json",
+        "core/tasks/baseline-cooldown-bug/compile.evidence.json",
+        "core/tasks/baseline-cooldown-bug/business.evidence.json",
+        "core/tasks/baseline-cooldown-feature/run.evidence.json",
+        "core/tasks/baseline-cooldown-feature/compile.evidence.json",
+        "core/tasks/baseline-cooldown-feature/business.evidence.json",
+        "core/tasks/candidate-cooldown-bug/run.evidence.json",
+        "core/tasks/candidate-cooldown-bug/compile.evidence.json",
+        "core/tasks/candidate-cooldown-bug/business.evidence.json",
+        "core/tasks/candidate-cooldown-feature/run.evidence.json",
+        "core/tasks/candidate-cooldown-feature/compile.evidence.json",
+        "core/tasks/candidate-cooldown-feature/business.evidence.json"
+      ]
+    }
+  }
+}

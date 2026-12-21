@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:tester"
+  },
+  "revisionId": "v1",
+  "effectiveConfiguration": {
+    "uri": "effective.v1.json",
+    "digest": "sha256:0095f7cbc32522826a0d25ea21f8835c3e8668af7aeb8e80d29f8f4244f9ea7d"
+  },
+  "createdAt": "2026-11-23T00:00:00Z"
+}

@@ -1,0 +1,14 @@
+{
+  "checkerId": "urn:example:checker:standing-adoption",
+  "version": "1",
+  "expected": {
+    "requestId": "daily-cooldown-2026-11-27",
+    "currentRevision": 2,
+    "condition": "cooldown-two-paths",
+    "requiredPaths": [
+      "frameUpdate",
+      "fixedStep"
+    ],
+    "expectedSecondExpiry": 30
+  }
+}

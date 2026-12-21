@@ -1,0 +1,28 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "ActivationDecision",
+  "activationId": "production-unity-v3-evaluated",
+  "spec": {
+    "uri": "../../spec-revision.2026-11-27.2.json",
+    "digest": "sha256:c8a7baafaa6d729452b18433fc7b44b133d00360bfa295d4eeada43dbeb7bbc2"
+  },
+  "gateDigest": "sha256:652c5675aeb03326a33c67b83a9e6fed2f61e13dbeda80005231d02f71e2b5fa",
+  "snapshot": {
+    "uri": "../../agents/unity-team/snapshot.v3.json",
+    "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+  },
+  "evaluation": {
+    "uri": "../../coordination/standing-unity/single.decision.json",
+    "digest": "sha256:597763616b7e5637e796143fd12c580b819971989872c3221547a94ced52089c"
+  },
+  "scope": {
+    "applicationId": "urn:example:application:production-unity",
+    "capabilityId": "urn:example:capability:unity-development"
+  },
+  "authorization": {
+    "uri": "authorization.json",
+    "digest": "sha256:decc580ecf5ee81dfa777c4a4f65307ee93bf29ab5addc1c773ac6876c8d4d10"
+  },
+  "decidedAt": "2026-11-27T07:10:00Z",
+  "status": "denied"
+}

@@ -1,0 +1,70 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "PairedPlan",
+  "planId": "cooldown-demo-pair",
+  "mode": "demonstration",
+  "baseline": {
+    "uri": "../agents/solo/revision.v1.json",
+    "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+  },
+  "candidate": {
+    "uri": "../agents/unity-team/revision.v1.json",
+    "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+  },
+  "baselineQualification": {
+    "uri": "baseline-qualification.json",
+    "digest": "sha256:f910c01c1eccb28c618a7657c115df97f5b92fc1ff268cc2827fdc65a5dd05b3"
+  },
+  "suite": {
+    "uri": "../evaluation/suite.json",
+    "digest": "sha256:81336391d474a3a18a4ac99d22ebc834a2c64db49ebf1fb7db8f179980b8db6d"
+  },
+  "evaluatorId": "urn:example:evaluator:independent-local",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "pairs": [
+    {
+      "caseId": "cooldown-bug",
+      "trialIndex": 1
+    },
+    {
+      "caseId": "cooldown-feature",
+      "trialIndex": 1
+    }
+  ],
+  "frozenAt": "2026-11-23T00:00:00Z",
+  "holdout": {
+    "uri": "holdout.json",
+    "digest": "sha256:42edae9aadc8b8511b2ddeb9eedd110fea0e7e3cf582e53a6ae1a9e33f2c6b67"
+  },
+  "minimumSuccessGainBasisPoints": 5000,
+  "maxUnknownPairs": 0,
+  "resourceGates": [
+    {
+      "metric": "elapsedMs",
+      "maxDelta": 0
+    },
+    {
+      "metric": "modelRequests",
+      "maxDelta": 4
+    }
+  ],
+  "requiredChecks": []
+}

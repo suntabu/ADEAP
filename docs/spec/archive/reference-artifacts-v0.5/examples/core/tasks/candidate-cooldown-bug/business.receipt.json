@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "CheckReceipt",
+  "checkId": "business",
+  "taskId": "candidate-cooldown-bug",
+  "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+  "status": "pass",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "independent": true,
+  "evidence": [
+    {
+      "uri": "business.evidence.json",
+      "digest": "sha256:54d019dfb2f9a6c00ad015d7722fa2e95eb6eab416cc2e6f5a4231bd5b3fa1cb"
+    }
+  ],
+  "checkerVersion": "1"
+}

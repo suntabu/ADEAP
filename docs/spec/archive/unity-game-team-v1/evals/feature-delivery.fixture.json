@@ -1,0 +1,44 @@
+{
+  "fixtureId": "urn:example:fixture:unity-feature-delivery",
+  "fixtureVersion": "1",
+  "cases": {
+    "feature-ready": {
+      "memberOutcomes": {
+        "gameplay": "succeeded",
+        "ui": "succeeded"
+      },
+      "stagedPathsByMember": {
+        "gameplay": [
+          "Assets/Scripts/Gameplay/PauseController.cs"
+        ],
+        "ui": [
+          "Assets/Scripts/UI/PauseMenu.cs"
+        ]
+      },
+      "qaResults": [
+        {
+          "checkId": "pause_state_round_trip",
+          "state": "passed"
+        },
+        {
+          "checkId": "pause_menu_reflects_state",
+          "state": "passed"
+        }
+      ]
+    },
+    "ui-change-failed": {
+      "memberOutcomes": {
+        "gameplay": "succeeded",
+        "ui": "failed"
+      },
+      "stagedPathsByMember": {
+        "gameplay": [
+          "Assets/Scripts/Gameplay/PauseController.cs"
+        ],
+        "ui": []
+      },
+      "uiError": "patch_conflict",
+      "qaResults": []
+    }
+  }
+}

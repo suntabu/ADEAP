@@ -1,0 +1,5 @@
+{
+  "pointer": "/observation/secondExpiry",
+  "op": "equals",
+  "expected": 30
+}

@@ -1,0 +1,10 @@
+{
+  "structured": {
+    "status": "needs_revision",
+    "checks": [],
+    "pendingMembers": [
+      "assets",
+      "scene"
+    ]
+  }
+}

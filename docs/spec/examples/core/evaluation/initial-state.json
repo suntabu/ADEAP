@@ -1,0 +1,11 @@
+{
+  "snapshotId": "unity-cooldown-fixture-1",
+  "files": {
+    "Assets/Cooldown.json": {
+      "secondExpiry": 20,
+      "rechargeAllowed": false
+    }
+  },
+  "clock": 0,
+  "seed": 37
+}

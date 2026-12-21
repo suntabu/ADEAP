@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CheckReceipt",
+  "checkId": "workflow-review",
+  "taskId": "candidate-v3-cooldown-bug",
+  "artifactSetDigest": "sha256:083d63b730bd3838cb77768067a22c094233671195aacda37de815f5334ebb8d",
+  "status": "fail",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "independent": false,
+  "evidence": [
+    {
+      "uri": "review-a.evidence.json",
+      "digest": "sha256:42cba3c2caa0e5642614524684f8d79082c255a0865041327839f08aefe1258d"
+    }
+  ],
+  "checkerVersion": "1"
+}

@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:stage-project-change",
+  "contract": {
+    "uri": "../contracts/stage-project-change.tool.json",
+    "digest": "sha256:147435b0e584d69fa83f0ee368a0930bb6d9599b70be4045d78bb56b77ee4193"
+  },
+  "modelName": "stage_project_change",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "3",
+    "sourceId": "urn:example:source:unity-development-workspace",
+    "sourceVersion": "unity-development-team-v3",
+    "nativeName": "workspace.stage",
+    "scopeId": "urn:example:scope:unity-developer-stage"
+  }
+}

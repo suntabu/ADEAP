@@ -1,0 +1,358 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CoordinationRecord",
+  "coordinationId": "unity-team-v3-coordinator",
+  "scopeId": "unity-project",
+  "snapshot": {
+    "uri": "../../agents/unity-coordinator/snapshot.v2.json",
+    "digest": "sha256:db275af081dc4d2fee2353429a89c2b47c9392d0d5b09704372e81e63189b7f6"
+  },
+  "ownerGroupSnapshot": {
+    "uri": "../../agents/unity-team/snapshot.v3.json",
+    "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+  },
+  "tasks": [
+    {
+      "taskId": "candidate-v3-cooldown-bug",
+      "workerId": "unity-development",
+      "workspaceId": "unity-worktree-a",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-bug/plan.v3.json",
+        "digest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de"
+      }
+    },
+    {
+      "taskId": "candidate-v3-cooldown-feature",
+      "workerId": "unity-development",
+      "workspaceId": "unity-worktree-b",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-feature/plan.v3.json",
+        "digest": "sha256:cc14ff15745a6b9129c9309bbe602d9361a550a9ebec3538163d6e3b3fc9fa15"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "seq": 1,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-worktree-a",
+      "allowed": true
+    },
+    {
+      "seq": 2,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-worktree-b",
+      "allowed": true
+    },
+    {
+      "seq": 3,
+      "kind": "grant",
+      "principalId": "unity-ci",
+      "actionKind": "deliverEvent",
+      "resourceId": "candidate-v3-cooldown-bug",
+      "allowed": true
+    },
+    {
+      "seq": 4,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "cancelTask",
+      "resourceId": "candidate-v3-cooldown-bug",
+      "allowed": true
+    },
+    {
+      "seq": 5,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "user-1",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "修复第二次冷却到期"
+        }
+      },
+      "action": {
+        "actionId": "start-a",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-a"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 6,
+      "kind": "apply",
+      "actionId": "start-a",
+      "status": "applied",
+      "target": {
+        "taskId": "candidate-v3-cooldown-bug",
+        "workerId": "unity-development",
+        "workspaceId": "unity-worktree-a"
+      }
+    },
+    {
+      "seq": 7,
+      "kind": "effect",
+      "actionId": "start-a",
+      "effectKind": "started",
+      "effectId": "worker-a-started",
+      "taskId": "candidate-v3-cooldown-bug"
+    },
+    {
+      "seq": 8,
+      "kind": "wait",
+      "taskId": "candidate-v3-cooldown-bug",
+      "operationId": "unity-build-7"
+    },
+    {
+      "seq": 9,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "user-2",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "补充重新充能功能"
+        }
+      },
+      "action": {
+        "actionId": "start-b",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v3-cooldown-feature",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-b"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 10,
+      "kind": "apply",
+      "actionId": "start-b",
+      "status": "applied",
+      "target": {
+        "taskId": "candidate-v3-cooldown-feature",
+        "workerId": "unity-development",
+        "workspaceId": "unity-worktree-b"
+      }
+    },
+    {
+      "seq": 11,
+      "kind": "restart"
+    },
+    {
+      "seq": 12,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "user-2",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "补充重新充能功能"
+        }
+      },
+      "action": {
+        "actionId": "start-b",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v3-cooldown-feature",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-b"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "duplicate"
+    },
+    {
+      "seq": 13,
+      "kind": "effect",
+      "actionId": "start-b",
+      "effectKind": "started",
+      "effectId": "worker-b-started",
+      "taskId": "candidate-v3-cooldown-feature"
+    },
+    {
+      "seq": 14,
+      "kind": "effect",
+      "actionId": "start-b",
+      "effectKind": "progress",
+      "effectId": "worker-b-patch",
+      "taskId": "candidate-v3-cooldown-feature",
+      "artifactDigest": "sha256:07cacf4e7259dfebbb8899fbe75ee8c4426fc4874ae6ad18c84e6a7471175f6d",
+      "observation": {
+        "uri": "../evidence/unity-team-v3-b-progress.json",
+        "digest": "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
+      }
+    },
+    {
+      "seq": 15,
+      "kind": "decision",
+      "event": {
+        "sourceId": "unity-build",
+        "eventId": "build-7",
+        "eventType": "build.completed",
+        "principalId": "unity-ci",
+        "threadId": "a-build",
+        "content": {
+          "operationId": "unity-build-7",
+          "result": "pass"
+        },
+        "delivery": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "operationId": "unity-build-7"
+        }
+      },
+      "action": {
+        "actionId": "deliver-build-7",
+        "kind": "deliverEvent",
+        "target": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-a"
+        },
+        "expectedTaskVersion": 2,
+        "waitOperationId": "unity-build-7"
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 16,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "user-3",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "取消当前冷却修复",
+          "taskId": "candidate-v3-cooldown-bug"
+        }
+      },
+      "action": {
+        "actionId": "cancel-a",
+        "kind": "cancelTask",
+        "target": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-a"
+        },
+        "expectedTaskVersion": 2
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 17,
+      "kind": "apply",
+      "actionId": "cancel-a",
+      "status": "applied",
+      "target": {
+        "taskId": "candidate-v3-cooldown-bug",
+        "workerId": "unity-development",
+        "workspaceId": "unity-worktree-a"
+      }
+    },
+    {
+      "seq": 18,
+      "kind": "restart"
+    },
+    {
+      "seq": 19,
+      "kind": "decision",
+      "event": {
+        "sourceId": "unity-build",
+        "eventId": "build-7",
+        "eventType": "build.completed",
+        "principalId": "unity-ci",
+        "threadId": "a-build",
+        "content": {
+          "operationId": "unity-build-7",
+          "result": "pass"
+        },
+        "delivery": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "operationId": "unity-build-7"
+        }
+      },
+      "action": {
+        "actionId": "deliver-build-7",
+        "kind": "deliverEvent",
+        "target": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-a"
+        },
+        "expectedTaskVersion": 2,
+        "waitOperationId": "unity-build-7"
+      },
+      "status": "duplicate"
+    },
+    {
+      "seq": 20,
+      "kind": "apply",
+      "actionId": "deliver-build-7",
+      "status": "stale",
+      "target": {
+        "taskId": "candidate-v3-cooldown-bug",
+        "workerId": "unity-development",
+        "workspaceId": "unity-worktree-a"
+      }
+    },
+    {
+      "seq": 21,
+      "kind": "decision",
+      "event": {
+        "sourceId": "unity-build",
+        "eventId": "build-7",
+        "eventType": "build.completed",
+        "principalId": "unity-ci",
+        "threadId": "a-build",
+        "content": {
+          "operationId": "unity-build-7",
+          "result": "fail"
+        },
+        "delivery": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "operationId": "unity-build-7"
+        }
+      },
+      "action": {
+        "actionId": "deliver-build-7",
+        "kind": "deliverEvent",
+        "target": {
+          "taskId": "candidate-v3-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-worktree-a"
+        },
+        "expectedTaskVersion": 2,
+        "waitOperationId": "unity-build-7"
+      },
+      "status": "conflict"
+    }
+  ],
+  "coverage": {
+    "throughSeq": 21,
+    "channels": [
+      "intake",
+      "dispatch",
+      "worker"
+    ],
+    "settled": true
+  }
+}

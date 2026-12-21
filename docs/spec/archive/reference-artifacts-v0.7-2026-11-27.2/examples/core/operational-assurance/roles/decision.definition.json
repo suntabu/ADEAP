@@ -1,0 +1,64 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:assurance-decision",
+  "name": "回归分流",
+  "agentType": "decision",
+  "capability": {
+    "capabilityId": "urn:example:capability:cooldown-disposition",
+    "description": "根据调用方给定的回归事实，选择已定义的处置项。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "situation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "situation"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/DecisionOutput"
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "main",
+      "description": "根据调用方给定的回归事实，选择已定义的处置项。"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "development"
+    ],
+    "maxInputTokens": 10000
+  },
+  "tools": [],
+  "maxModelRounds": 1,
+  "parameters": {
+    "question": "应当恢复回归还是保留现场等待检查？",
+    "choices": [
+      {
+        "id": "resume",
+        "criteria": "已有独立回执确认恢复条件。"
+      },
+      {
+        "id": "hold",
+        "criteria": "恢复条件未通过或尚未核验。"
+      }
+    ],
+    "onInsufficientInput": "ask"
+  }
+}

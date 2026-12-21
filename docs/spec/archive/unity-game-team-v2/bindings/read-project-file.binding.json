@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:read-project-file",
+  "contract": {
+    "uri": "../contracts/read-project-file.tool.json",
+    "digest": "sha256:0a8d8b697db84f38e2270f82c299b2f1648f717096a8bacf0d7bdf2fefc54a11"
+  },
+  "modelName": "read_project_file",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "2",
+    "sourceId": "urn:example:source:unity-feature-workspace",
+    "sourceVersion": "unity-feature-fixture-v2",
+    "nativeName": "workspace.read",
+    "scopeId": "urn:example:scope:unity-workspace-read"
+  }
+}

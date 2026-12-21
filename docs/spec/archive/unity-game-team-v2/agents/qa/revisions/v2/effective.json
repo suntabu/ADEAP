@@ -1,0 +1,74 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:qa"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "2"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "验收测试",
+        "objective": "对已汇合的隔离工作副本执行本次任务所需的 Unity 检查。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "verify-feature",
+          "description": "按宿主核准的检查 ID 和类别执行检查，提供逐项可核对的结果。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:run-project-checks",
+        "binding": {
+          "uri": "../../../../bindings/run-project-checks.binding.json",
+          "digest": "sha256:11dff021489a44cb649c5224ff71dce051edd2b037d831ab132934d43b170197"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/qa-check-scope.json",
+          "digest": "sha256:18acc3317686c399462dab36fdb8395e854496b1013462c9b152b6bbac6ce31e"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:run-project-checks"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-feature-renderer-v2",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 3
+  }
+}

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Editor/">
+    <Project Path="editor/src/ADEAPEditor.Core/ADEAPEditor.Core.csproj" />
+    <Project Path="editor/src/ADEAPEditor.Desktop/ADEAPEditor.Desktop.csproj" />
+    <Project Path="editor/tests/ADEAPEditor.Tests/ADEAPEditor.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Evaluation/">
+    <Project Path="evaluation/independent/CSharp/AdeapIndependent.csproj" />
+    <Project Path="evaluation/window/CSharp/Adeap.LiveWindow.csproj" />
+    <Project Path="runtime/csharp/ReplayCore/ReplayCore.csproj" />
+    <Project Path="runtime/csharp/TaskReplay/TaskReplay.csproj" />
+    <Project Path="runtime/python/Replay/Replay.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,91 @@
+{
+  "kind": "AgentSnapshot",
+  "protocolVersion": "0.7",
+  "snapshotId": "v1",
+  "target": {
+    "kind": "agent",
+    "id": "urn:fulfillment:supervisor"
+  },
+  "createdAt": "2026-12-20T11:04:56.986187Z",
+  "effectiveConfiguration": {
+    "agentType": "general",
+    "capability": {
+      "capabilityId": "urn:fulfillment:review",
+      "description": "复核发货单和通知，确认单据齐全、订单号和状态一致。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "orderId",
+          "sku",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "review",
+        "description": "单据齐全、两张单标识一致且状态匹配、公开检查通过时返回 approved，否则返回 rejected。"
+      }
+    ],
+    "settings": {
+      "model": {
+        "modelId": "urn:fulfillment:chat",
+        "parameters": {
+          "temperature": 0,
+          "seed": 731,
+          "maxOutputTokens": 400
+        },
+        "binding": {
+          "resourceId": "synthetic-orders",
+          "version": "1"
+        }
+      },
+      "prompt": {
+        "templateIds": [
+          "rules"
+        ],
+        "maxInputTokens": 4096,
+        "renderer": {
+          "uri": "../renderer.json",
+          "digest": "sha256:c73d7715ba98d63910be53434801ffd1552f88030ed4b61fd1e4727abb170bd3"
+        },
+        "templates": {
+          "uri": "../templates.json",
+          "digest": "sha256:65519d7e4de781d55a98684de91e811f59ae5f74e9469274438b48540a23b7bf"
+        }
+      },
+      "tools": [],
+      "parameters": {},
+      "maxModelRounds": 2
+    }
+  }
+}

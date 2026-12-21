@@ -1,0 +1,10 @@
+{
+  "mode": "demonstration",
+  "source": "urn:example:fixture:delivery-observer",
+  "requestId": "req-unity",
+  "at": "2026-11-27T07:00:03.900Z",
+  "evidenceKind": "deadline-watermark",
+  "observedThroughAt": "2026-11-27T07:00:03.900Z",
+  "settled": true,
+  "deliveries": []
+}

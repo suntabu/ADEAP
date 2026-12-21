@@ -1,0 +1,15 @@
+* text=auto eol=lf
+docs/spec/protocol.md text eol=lf
+docs/spec/examples/** text eol=lf
+docs/spec/schemas/** text eol=lf
+docs/spec/archive/** -text
+examples/offline/** text eol=lf
+# Sealed event logs are hashed as raw bytes, including their original line endings.
+examples/offline/evidence/**/events.jsonl -text !eol
+examples/unity-cooldown/candidate.cs -text
+examples/unity-cooldown/project/** -text
+evaluation/window/seed/** -text
+archive/fixtures/** -text
+third_party/json-everything/** -text linguist-vendored
+third_party/json-everything/**/*.csproj text eol=lf
+docs/media/*.png binary

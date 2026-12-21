@@ -1,0 +1,59 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:example:tool:read-staged-diff",
+  "description": "读取当前任务中已封存的暂存变更集，供主 Agent 审查。",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "changeSetId"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "changeSetId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "changeSetId",
+      "changes"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "changeSetId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "changes": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "changeId",
+            "diff"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "changeId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "diff": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

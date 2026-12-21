@@ -1,0 +1,82 @@
+{
+  "taskId": "baseline-cooldown-feature",
+  "planDigest": "sha256:4ac962b0327e60339cc99e3808abdd13373b509af16d0f374cb742a2490fd076",
+  "snapshotDigest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681",
+  "actualConfigurationDigest": "sha256:7b632c220615f1aaac5f18b01b0a6de7fd8c25a8a637d73f33d9d3a8eea32d4c",
+  "inputDigest": "sha256:e7daf23a749601377fc6fca16d734b7232e6070178d112ddceb23e993df9cb4c",
+  "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "usage": {
+    "modelRequests": 2,
+    "toolCalls": 2,
+    "inputTokens": 2200,
+    "outputTokens": 350,
+    "elapsedMs": 1300
+  },
+  "usageComplete": true,
+  "startedAt": "2026-11-23T00:00:20Z",
+  "completedAt": "2026-11-23T00:00:21.300Z",
+  "isolation": {
+    "workspaceId": "baseline-cooldown-feature",
+    "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+    "scoreInputsHidden": true
+  },
+  "noHoldoutAccess": true,
+  "participants": [
+    {
+      "memberId": "solo",
+      "instanceId": "baseline-cooldown-feature/solo",
+      "snapshotDigest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681",
+      "configurationDigest": "sha256:7b632c220615f1aaac5f18b01b0a6de7fd8c25a8a637d73f33d9d3a8eea32d4c",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    }
+  ],
+  "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0",
+  "submission": {
+    "status": "committed",
+    "by": "solo",
+    "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0"
+  },
+  "mode": "demonstration",
+  "protocolVersion": "0.7",
+  "kind": "RunRecord",
+  "producerId": "urn:example:host:local-core",
+  "recordVersion": "1",
+  "acceptedAt": "2026-11-23T00:00:20Z",
+  "admitted": true,
+  "terminalObserved": true,
+  "notStarted": false,
+  "noDelivery": false,
+  "effectsSettled": true,
+  "deadlineAt": "2026-11-23T00:00:25.000Z",
+  "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+}

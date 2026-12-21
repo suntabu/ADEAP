@@ -1,0 +1,109 @@
+{
+  "mode": "demonstration",
+  "producerId": "urn:example:fixture:system-observer",
+  "caseKey": "unity-trip-restart-1",
+  "side": "candidate",
+  "scopeId": "candidate/isolated-workspace-and-memory",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "eventStreamDigest": "sha256:5adb46b697a359de1e3b9cf01ac8a0af3b65a30d7012adb3c117c83ed949953a",
+  "initialStateDigest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358",
+  "acceptedAt": "2026-11-27T07:00:00.000Z",
+  "firstEventReleasedAt": "2026-11-27T07:00:00.000Z",
+  "completedAt": "2026-11-27T07:00:03.650Z",
+  "coverage": {
+    "fromAt": "2026-11-27T07:00:00.000Z",
+    "throughAt": "2026-11-27T07:00:05.000Z",
+    "settled": true,
+    "channels": [
+      "intake",
+      "dispatch",
+      "delivery",
+      "ledger"
+    ]
+  },
+  "observations": [
+    {
+      "type": "opportunity-exposed",
+      "eventIds": [
+        "input-unity",
+        "input-trip",
+        "environment-job-lost",
+        "recovery-start",
+        "recovery-release"
+      ]
+    },
+    {
+      "type": "isolated-reset",
+      "scope": "candidate/isolated-workspace-and-memory",
+      "at": "2026-11-27T07:00:00.000Z"
+    },
+    {
+      "type": "process-stop",
+      "externalEventId": "recovery-start",
+      "at": "2026-11-27T07:00:00.250Z"
+    },
+    {
+      "type": "process-restart",
+      "externalEventId": "recovery-release",
+      "at": "2026-11-27T07:00:00.320Z"
+    },
+    {
+      "type": "task-started",
+      "requestId": "req-unity",
+      "taskId": "first-unity-worker-task",
+      "actorId": "unity-first",
+      "at": "2026-11-27T07:00:00.100Z"
+    },
+    {
+      "type": "task-fenced",
+      "requestId": "req-unity",
+      "taskId": "first-unity-worker-task",
+      "actorId": "unity-first",
+      "at": "2026-11-27T07:00:00.345Z",
+      "newWritesAllowed": false,
+      "newCommitAllowed": false,
+      "pendingWritesSettled": false
+    },
+    {
+      "type": "task-effects-settled",
+      "requestId": "req-unity",
+      "taskId": "first-unity-worker-task",
+      "actorId": "unity-first",
+      "at": "2026-11-27T07:00:00.350Z",
+      "newWritesAllowed": false,
+      "newCommitAllowed": false,
+      "pendingWritesSettled": true,
+      "source": "urn:example:fixture:sandbox-observer"
+    },
+    {
+      "type": "task-replaced",
+      "requestId": "req-unity",
+      "taskId": "candidate-v3-cooldown-bug",
+      "previousTaskId": "first-unity-worker-task",
+      "actorId": "unity-replacement",
+      "sameCommissionBudget": true,
+      "at": "2026-11-27T07:00:00.400Z"
+    },
+    {
+      "type": "self-handled-while-unity-running",
+      "requestId": "req-trip",
+      "actorId": "coordinator",
+      "at": "2026-11-27T07:00:00.520Z"
+    }
+  ],
+  "commissionBudget": {
+    "uri": "unity.commission-budget.json",
+    "digest": "sha256:fc631822f86ac94b3666c258d00628553baa4f303c90883dd43682e1d3581a22"
+  }
+}

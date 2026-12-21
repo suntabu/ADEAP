@@ -1,0 +1,13 @@
+{
+  "name": "AdeapUnityCooldown.Tests",
+  "rootNamespace": "AdeapUnityCooldown.Tests",
+  "references": [
+    "AdeapUnityCooldown"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

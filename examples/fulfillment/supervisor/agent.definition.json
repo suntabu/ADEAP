@@ -1,0 +1,72 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentType": "general",
+  "parameters": {},
+  "model": {
+    "modelId": "urn:fulfillment:chat",
+    "parameters": {
+      "temperature": 0,
+      "seed": 731,
+      "maxOutputTokens": 400
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:fulfillment:standard",
+    "templateIds": [
+      "rules"
+    ],
+    "maxInputTokens": 4096
+  },
+  "agentId": "urn:fulfillment:supervisor",
+  "name": "履约主管",
+  "maxModelRounds": 2,
+  "capability": {
+    "capabilityId": "urn:fulfillment:review",
+    "description": "复核发货单和通知，确认单据齐全、订单号和状态一致。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "orderId",
+        "sku",
+        "quantity"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tools": [],
+  "responsibilities": [
+    {
+      "responsibilityId": "review",
+      "description": "单据齐全、两张单标识一致且状态匹配、公开检查通过时返回 approved，否则返回 rejected。"
+    }
+  ]
+}

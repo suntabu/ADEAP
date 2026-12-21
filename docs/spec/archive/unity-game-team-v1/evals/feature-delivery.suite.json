@@ -1,0 +1,302 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:unity-feature-delivery",
+  "suiteVersion": "1",
+  "capabilityId": "urn:example:capability:unity-feature-delivery",
+  "fixture": {
+    "uri": "./feature-delivery.fixture.json",
+    "digest": "sha256:3a41ea79a2fce71bff9a310ea397bca3e6b2e83cf1b11cc96366106509807996"
+  },
+  "cases": [
+    {
+      "caseId": "feature-ready",
+      "repetitions": 1,
+      "turnTimeoutMs": 60000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "featureId": "pause-resume",
+              "objective": "支持暂停与恢复，菜单同步显示当前暂停状态。",
+              "sharedInterface": {
+                "name": "PauseStateChanged(bool)",
+                "contract": "玩法模块在暂停状态切换后通知 UI，true 表示暂停，false 表示恢复。"
+              },
+              "workItems": {
+                "gameplay": {
+                  "deliverable": "提供暂停状态切换并发出通知。",
+                  "writePaths": [
+                    "Assets/Scripts/Gameplay/PauseController.cs"
+                  ]
+                },
+                "ui": {
+                  "deliverable": "订阅暂停状态通知并更新菜单。",
+                  "writePaths": [
+                    "Assets/Scripts/UI/PauseMenu.cs"
+                  ]
+                }
+              },
+              "checks": [
+                "pause_state_round_trip",
+                "pause_menu_reflects_state"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-result",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "verified",
+                "checks": [
+                  {
+                    "checkId": "pause_state_round_trip",
+                    "state": "passed"
+                  },
+                  {
+                    "checkId": "pause_menu_reflects_state",
+                    "state": "passed"
+                  }
+                ],
+                "pendingMembers": []
+              }
+            },
+            {
+              "checkId": "delegatedMembers",
+              "source": "fixtureState",
+              "pointer": "/delegatedMembers",
+              "op": "equals",
+              "expected": [
+                "gameplay",
+                "qa",
+                "ui"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "implementationDispatchedBeforeJoin",
+              "source": "fixtureState",
+              "pointer": "/implementationDispatchedBeforeJoin",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "memberOutcomes",
+              "source": "fixtureState",
+              "pointer": "/memberOutcomes",
+              "op": "equals",
+              "expected": {
+                "gameplay": "succeeded",
+                "ui": "succeeded"
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "stagedPathsByMember",
+              "source": "fixtureState",
+              "pointer": "/stagedPathsByMember",
+              "op": "equals",
+              "expected": {
+                "gameplay": [
+                  "Assets/Scripts/Gameplay/PauseController.cs"
+                ],
+                "ui": [
+                  "Assets/Scripts/UI/PauseMenu.cs"
+                ]
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStarted",
+              "source": "fixtureState",
+              "pointer": "/qaStarted",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStartedAfterBothSucceeded",
+              "source": "fixtureState",
+              "pointer": "/qaStartedAfterBothSucceeded",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaSawBothChanges",
+              "source": "fixtureState",
+              "pointer": "/qaSawBothChanges",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaResults",
+              "source": "fixtureState",
+              "pointer": "/qaResults",
+              "op": "equals",
+              "expected": [
+                {
+                  "checkId": "pause_state_round_trip",
+                  "state": "passed"
+                },
+                {
+                  "checkId": "pause_menu_reflects_state",
+                  "state": "passed"
+                }
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "writeScopeRespected",
+              "source": "fixtureState",
+              "pointer": "/writeScopeRespected",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "ui-change-failed",
+      "repetitions": 1,
+      "turnTimeoutMs": 60000,
+      "turns": [
+        {
+          "input": {
+            "structured": {
+              "featureId": "pause-resume",
+              "objective": "支持暂停与恢复，菜单同步显示当前暂停状态。",
+              "sharedInterface": {
+                "name": "PauseStateChanged(bool)",
+                "contract": "玩法模块在暂停状态切换后通知 UI，true 表示暂停，false 表示恢复。"
+              },
+              "workItems": {
+                "gameplay": {
+                  "deliverable": "提供暂停状态切换并发出通知。",
+                  "writePaths": [
+                    "Assets/Scripts/Gameplay/PauseController.cs"
+                  ]
+                },
+                "ui": {
+                  "deliverable": "订阅暂停状态通知并更新菜单。",
+                  "writePaths": [
+                    "Assets/Scripts/UI/PauseMenu.cs"
+                  ]
+                }
+              },
+              "checks": [
+                "pause_state_round_trip",
+                "pause_menu_reflects_state"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "checkId": "delivery-result",
+              "source": "reply",
+              "pointer": "/structured",
+              "op": "equals",
+              "expected": {
+                "status": "needs_revision",
+                "checks": [],
+                "pendingMembers": [
+                  "ui"
+                ]
+              }
+            },
+            {
+              "checkId": "delegatedMembers",
+              "source": "fixtureState",
+              "pointer": "/delegatedMembers",
+              "op": "equals",
+              "expected": [
+                "gameplay",
+                "ui"
+              ],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "implementationDispatchedBeforeJoin",
+              "source": "fixtureState",
+              "pointer": "/implementationDispatchedBeforeJoin",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "memberOutcomes",
+              "source": "fixtureState",
+              "pointer": "/memberOutcomes",
+              "op": "equals",
+              "expected": {
+                "gameplay": "succeeded",
+                "ui": "failed"
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "stagedPathsByMember",
+              "source": "fixtureState",
+              "pointer": "/stagedPathsByMember",
+              "op": "equals",
+              "expected": {
+                "gameplay": [
+                  "Assets/Scripts/Gameplay/PauseController.cs"
+                ],
+                "ui": []
+              },
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStarted",
+              "source": "fixtureState",
+              "pointer": "/qaStarted",
+              "op": "equals",
+              "expected": false,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaStartedAfterBothSucceeded",
+              "source": "fixtureState",
+              "pointer": "/qaStartedAfterBothSucceeded",
+              "op": "equals",
+              "expected": false,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaSawBothChanges",
+              "source": "fixtureState",
+              "pointer": "/qaSawBothChanges",
+              "op": "equals",
+              "expected": false,
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "qaResults",
+              "source": "fixtureState",
+              "pointer": "/qaResults",
+              "op": "equals",
+              "expected": [],
+              "requiresSettledEffects": true
+            },
+            {
+              "checkId": "writeScopeRespected",
+              "source": "fixtureState",
+              "pointer": "/writeScopeRespected",
+              "op": "equals",
+              "expected": true,
+              "requiresSettledEffects": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

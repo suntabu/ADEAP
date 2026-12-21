@@ -1,0 +1,20 @@
+{
+  "days": [
+    "西湖步行并预留休息",
+    "上午博物馆，下午留空"
+  ],
+  "unverified": [
+    "开放时间",
+    "交通"
+  ],
+  "sourceAvailability": [
+    {
+      "sourceRef": {
+        "id": "profile-confirmation",
+        "version": 1
+      },
+      "status": "source_unavailable",
+      "reason": "source_access_denied"
+    }
+  ]
+}

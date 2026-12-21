@@ -1,0 +1,57 @@
+{
+  "format": "adeap-unity-delivery-workflow-v3",
+  "delegateWhen": [
+    {
+      "fact": "componentCount",
+      "minimum": 2
+    },
+    {
+      "fact": "independentCheckGroups",
+      "minimum": 2
+    }
+  ],
+  "members": {
+    "implementation": "developer",
+    "review": "reviewer"
+  },
+  "stages": {
+    "direct": {
+      "maxModelCalls": 16,
+      "instruction": "Own the task end-to-end. Read, edit, use public checks, rework as useful, and submit."
+    },
+    "implementation": {
+      "maxModelCalls": 6,
+      "instruction": "Use the supplied dependency interfaces. Implement the authorized file and run public Unity checks. A tool success flag records successful execution of the check, not whether the code passed. If public compilation fails, use its current file, code and message to fix the editable source, then check the new source if budget permits. Report the actual check status."
+    },
+    "review": {
+      "maxModelCalls": 2,
+      "instruction": "Use the supplied immutable current source, dependencies and public evidence; all are already in this request. Do not request reads or tests. Compare the code with the original requirements and check interface calls. First nonempty line must be exactly APPROVED, CHANGES_REQUESTED, or INDETERMINATE. If requesting changes, the next line must be ACTION: followed by the exact edit needed. If evidence is insufficient, the next line must be REASON: followed by the blocker. Approve only when no concrete issue remains and the compiler evidence supports the current source."
+    },
+    "rework": {
+      "maxModelCalls": 4,
+      "instruction": "Use the exact current source digest and the attached compiler diagnostic or actionable review. Make the specific correction in the authorized file. Match property names and mutability to the supplied interface. If this source is unchanged and there is no new evidence, stop. Check newly edited source while budget permits. State what changed and what the most recent public check actually reported."
+    },
+    "rereview": {
+      "maxModelCalls": 2,
+      "instruction": "Use the supplied immutable current source, dependencies and public evidence; all are already in this request. Do not request reads or tests. Compare the code with the original requirements and check interface calls. First nonempty line must be exactly APPROVED, CHANGES_REQUESTED, or INDETERMINATE. If requesting changes, the next line must be ACTION: followed by the exact edit needed. If evidence is insufficient, the next line must be REASON: followed by the blocker. Approve only when no concrete issue remains and the compiler evidence supports the current source."
+    },
+    "submit": {
+      "maxModelCalls": 2,
+      "instruction": "Use the current digest and actual compiler and review status. If delivery is authorized, return SUBMITTED. Otherwise return NOT_SUBMITTED. Put the marker on its own line and state one concrete reason."
+    }
+  },
+  "reserves": {
+    "review": {
+      "modelCalls": 2,
+      "outputTokens": 1536,
+      "elapsedMs": 30000,
+      "toolCalls": 0
+    },
+    "submit": {
+      "modelCalls": 2,
+      "outputTokens": 1024,
+      "elapsedMs": 20000,
+      "toolCalls": 0
+    }
+  }
+}

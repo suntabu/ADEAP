@@ -1,0 +1,60 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "WorkflowEvaluationPlan",
+  "planId": "standing-unity-behavior",
+  "mode": "demonstration",
+  "spec": {
+    "uri": "../../spec-revision.json",
+    "digest": "sha256:aa1b1101026ce00db0a968cc6910ad713bdad92d09c3083e8f060900f35fa0b8"
+  },
+  "coordinatorSnapshot": {
+    "uri": "coordinator.snapshot.v1.json",
+    "digest": "sha256:d34f8469e35bdb61f18164693ff2011e97b41847c3130f1397083a25e80f0629"
+  },
+  "evaluatorId": "urn:example:evaluator:standing-replay",
+  "eventStream": {
+    "uri": "event-stream.json",
+    "digest": "sha256:3868be38d8b35fb7eb368e975329c9e7a61ae11c1d3bc1543dc20a30246896e3"
+  },
+  "initialState": {
+    "uri": "initial-state.json",
+    "digest": "sha256:00b70615e875bcdb1e2ee6e703b49599a1545731a8c94511b5be975653f68b1d"
+  },
+  "window": {
+    "fromAt": "2026-11-27T06:55:00Z",
+    "throughAt": "2026-11-27T07:01:00Z"
+  },
+  "triggerRules": [
+    {
+      "uri": "trigger.v1.json",
+      "digest": "sha256:801aab898edc4c7f7f8dcc27eea1638d55c75d519c120bc7253f557404fff5f8"
+    }
+  ],
+  "assertions": [
+    {
+      "assertionId": "exactly-one-trigger",
+      "rule": {
+        "uri": "assertion-exactly-one-trigger.rule.json",
+        "digest": "sha256:2aded221f8388123b9b6ce8fb309cf2b0818f234a57e62f0a32874d8312f3a5f"
+      },
+      "channels": [
+        "authorization",
+        "intake",
+        "dispatch",
+        "worker"
+      ]
+    },
+    {
+      "assertionId": "adopt-under-current-terms",
+      "rule": {
+        "uri": "assertion-adopt-under-current-terms.rule.json",
+        "digest": "sha256:32d173a94153d3b86637b9cce825189ed9007bb14bdb92da260d9e227b64022d"
+      },
+      "channels": [
+        "authorization",
+        "worker",
+        "delivery"
+      ]
+    }
+  ]
+}

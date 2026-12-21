@@ -1,0 +1,225 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CoordinationRecord",
+  "coordinationId": "personal-coordinator-session",
+  "scopeId": "personal-workspace",
+  "snapshot": {
+    "uri": "../../agents/personal-coordinator/snapshot.v1.json",
+    "digest": "sha256:38c56b1695aff904eed1ec033a67d12b097411ddb4e7cf529fae8c58c736a31d"
+  },
+  "hostRequests": [
+    {
+      "uri": "unity.request.json",
+      "digest": "sha256:6bcdc6744692ad9c2566d9450296931022b47f97b4cfcf908693b251ea89554d"
+    },
+    {
+      "uri": "itinerary.request.json",
+      "digest": "sha256:f682b1661865f1db7a898bcc317ce97396d8c4f6bc05319f4dac4d5145452475"
+    }
+  ],
+  "tasks": [
+    {
+      "taskId": "personal-unity-cooldown-bug",
+      "workerId": "discovered-unity",
+      "workspaceId": "unity-worktree-personal",
+      "plan": {
+        "uri": "unity.plan.json",
+        "digest": "sha256:84ced6a003cfd025dfe279d14d0ff58b4b2de26477f689c8adabd158ca835f8c"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "seq": 1,
+      "kind": "grant",
+      "principalId": "mei",
+      "actionKind": "startTask",
+      "resourceId": "unity-worktree-personal",
+      "allowed": true
+    },
+    {
+      "seq": 2,
+      "kind": "grant",
+      "principalId": "mei",
+      "actionKind": "reply",
+      "resourceId": "mei",
+      "allowed": true
+    },
+    {
+      "seq": 3,
+      "kind": "grant",
+      "principalId": "mei",
+      "actionKind": "cancelTask",
+      "resourceId": "personal-unity-cooldown-bug",
+      "allowed": true
+    },
+    {
+      "seq": 4,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "unity-request",
+        "eventType": "request",
+        "principalId": "mei",
+        "threadId": "personal-inbox",
+        "content": {
+          "request": "让 Unity 开发组修复第二次冷却错误。"
+        },
+        "request": {
+          "requestId": "request-unity-cooldown",
+          "revision": 1
+        }
+      },
+      "action": {
+        "actionId": "start-unity",
+        "kind": "startTask",
+        "target": {
+          "taskId": "personal-unity-cooldown-bug",
+          "workerId": "discovered-unity",
+          "workspaceId": "unity-worktree-personal"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 5,
+      "kind": "apply",
+      "actionId": "start-unity",
+      "status": "applied",
+      "target": {
+        "taskId": "personal-unity-cooldown-bug",
+        "workerId": "discovered-unity",
+        "workspaceId": "unity-worktree-personal"
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "effect",
+      "actionId": "start-unity",
+      "effectId": "unity-started",
+      "effectKind": "started",
+      "taskId": "personal-unity-cooldown-bug"
+    },
+    {
+      "seq": 7,
+      "kind": "wait",
+      "taskId": "personal-unity-cooldown-bug",
+      "operationId": "personal-unity-build-7"
+    },
+    {
+      "seq": 8,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "trip-request",
+        "eventType": "request",
+        "principalId": "mei",
+        "threadId": "personal-inbox",
+        "content": {
+          "request": "为杭州两天行程拟一份慢节奏草案。"
+        },
+        "request": {
+          "requestId": "request-hangzhou-itinerary",
+          "revision": 1
+        }
+      },
+      "action": {
+        "actionId": "reply-trip-draft",
+        "kind": "reply",
+        "audienceId": "mei",
+        "message": "杭州两天行程草案。第一天散步看西湖，第二天安排博物馆和预留休息时间。开放时间、交通和票价待核实，当前没有预订。"
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 9,
+      "kind": "apply",
+      "actionId": "reply-trip-draft",
+      "status": "applied",
+      "audienceId": "mei"
+    },
+    {
+      "seq": 10,
+      "kind": "effect",
+      "actionId": "reply-trip-draft",
+      "effectId": "itinerary-draft-delivered",
+      "effectKind": "replySent",
+      "audienceId": "mei",
+      "messageDigest": "sha256:783e1247f9edc80645c1c859b05f6b6a951f91fa14bd056b774f90bd4f299220"
+    },
+    {
+      "seq": 11,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "unity-cancel",
+        "eventType": "request",
+        "principalId": "mei",
+        "threadId": "personal-inbox",
+        "content": {
+          "request": "取消刚才的 Unity 任务。"
+        },
+        "request": {
+          "requestId": "request-unity-cooldown",
+          "revision": 1
+        }
+      },
+      "action": {
+        "actionId": "cancel-unity",
+        "kind": "cancelTask",
+        "target": {
+          "taskId": "personal-unity-cooldown-bug",
+          "workerId": "discovered-unity",
+          "workspaceId": "unity-worktree-personal"
+        },
+        "expectedTaskVersion": 2
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 12,
+      "kind": "apply",
+      "actionId": "cancel-unity",
+      "status": "applied",
+      "target": {
+        "taskId": "personal-unity-cooldown-bug",
+        "workerId": "discovered-unity",
+        "workspaceId": "unity-worktree-personal"
+      }
+    },
+    {
+      "seq": 13,
+      "kind": "decision",
+      "event": {
+        "sourceId": "worker",
+        "eventId": "unity-answer-late",
+        "eventType": "agent.reply",
+        "principalId": "unity-lead",
+        "threadId": "personal-inbox",
+        "content": {
+          "taskId": "personal-unity-cooldown-bug"
+        },
+        "request": {
+          "requestId": "request-unity-cooldown",
+          "revision": 1,
+          "replyToOperationId": "ask-unity"
+        }
+      },
+      "action": {
+        "actionId": "ignore-late-unity-answer",
+        "kind": "ignore"
+      },
+      "status": "ignored"
+    }
+  ],
+  "coverage": {
+    "throughSeq": 13,
+    "channels": [
+      "intake",
+      "dispatch",
+      "worker"
+    ],
+    "settled": true
+  }
+}

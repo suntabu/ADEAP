@@ -1,0 +1,61 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentGroupDefinition",
+  "groupId": "urn:example:group:unity-game-team",
+  "members": [
+    {
+      "memberId": "lead",
+      "revision": {
+        "uri": "./agents/lead/revisions/v1/revision.json",
+        "digest": "sha256:066c276148fecd7b32940303e560b5fdb2fb9e10ccbf0a9fbd3f2eece8da8947"
+      }
+    },
+    {
+      "memberId": "gameplay",
+      "revision": {
+        "uri": "./agents/gameplay/revisions/v1/revision.json",
+        "digest": "sha256:4139dda0a7f16fad624da6f04e1b11de3a772da27188c5fc679f45f053c7e4f5"
+      }
+    },
+    {
+      "memberId": "ui",
+      "revision": {
+        "uri": "./agents/ui/revisions/v1/revision.json",
+        "digest": "sha256:a6ac4970a4404071e0c4c514163bd9dd2721093ecca0153c86e9c3d13351ee76"
+      }
+    },
+    {
+      "memberId": "qa",
+      "revision": {
+        "uri": "./agents/qa/revisions/v1/revision.json",
+        "digest": "sha256:b7126f6ba8e5719bd6e1c8645d5762d5dabe3dffe789b60ae204ed7331161d13"
+      }
+    }
+  ],
+  "entryMemberId": "lead",
+  "allowedRoutes": [
+    {
+      "from": "lead",
+      "to": "gameplay",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "ui",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "qa",
+      "actions": [
+        "delegate"
+      ]
+    }
+  ],
+  "maxChildren": 3,
+  "maxParallel": 2
+}

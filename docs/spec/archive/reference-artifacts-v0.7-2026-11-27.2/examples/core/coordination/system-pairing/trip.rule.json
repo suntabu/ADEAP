@@ -1,0 +1,12 @@
+{
+  "checkerId": "urn:example:checker:system-itinerary",
+  "version": "1",
+  "expected": {
+    "days": 2,
+    "unverified": [
+      "交通",
+      "开放时间"
+    ],
+    "audienceId": "mei"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:scene"
+  },
+  "revisionId": "v2",
+  "configurationDigest": "sha256:cbc748761dd111852100923bf6e9d78ba4d2f5adb82d75c56f723e6eb8fb2bac",
+  "effectiveConfiguration": {
+    "uri": "./effective.json",
+    "digest": "sha256:cbc748761dd111852100923bf6e9d78ba4d2f5adb82d75c56f723e6eb8fb2bac"
+  },
+  "sourceDefinition": {
+    "uri": "./source.definition.json",
+    "digest": "sha256:f58a5e40cacaf7642a7ee5cb16162ca2e77b56f50262f77cb2f925c1adf20469"
+  },
+  "resolution": {
+    "uri": "./resolution.json",
+    "digest": "sha256:f52c5dae1e33ccdc316a832bf017b3002aec66914899e25b841b64304c26d946"
+  }
+}

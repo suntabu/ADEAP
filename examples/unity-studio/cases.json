@@ -1,0 +1,95 @@
+{
+  "rendererId": "urn:unity-studio:standard",
+  "model": {
+    "provider": "loopback",
+    "endpoint": "http://127.0.0.1:18742/v1/chat/completions",
+    "modelId": "urn:unity-studio:chat",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "version": "Q4_K_M"
+  },
+  "budget": {
+    "modelRequests": 16,
+    "toolCalls": 8,
+    "inputTokens": 180000,
+    "outputTokens": 15000,
+    "elapsedMs": 900000
+  },
+  "cases": [
+    {
+      "id": "GAME-17",
+      "input": {
+        "featureId": "GAME-17",
+        "brief": "为既有 Unity 游戏制作可配置的限时挑战。支持暂停、失败重试、跨场景结算与存档，兼容键鼠和触控。交付核心脚本、场景与资源接入清单、验证与发布计划。"
+      },
+      "initial": {},
+      "artifacts": [
+        "design.json",
+        "gameplay.json",
+        "world.json",
+        "interface.json",
+        "qa.json",
+        "release.json"
+      ],
+      "checks": {
+        "association": {
+          "observer": "unity-studio-links",
+          "equals": {
+            "pointer": "/observation/linked",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/artifacts/design.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        },
+        {
+          "pointer": "/artifacts/gameplay.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        },
+        {
+          "pointer": "/artifacts/world.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        },
+        {
+          "pointer": "/artifacts/interface.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        },
+        {
+          "pointer": "/artifacts/qa.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        },
+        {
+          "pointer": "/artifacts/release.json/featureId",
+          "op": "equals",
+          "expected": "GAME-17"
+        }
+      ],
+      "dependsOn": {
+        "gameplay": [
+          "design"
+        ],
+        "world": [
+          "gameplay"
+        ],
+        "interface": [
+          "gameplay"
+        ],
+        "qa": [
+          "world",
+          "interface"
+        ],
+        "release": [
+          "qa"
+        ]
+      }
+    }
+  ]
+}

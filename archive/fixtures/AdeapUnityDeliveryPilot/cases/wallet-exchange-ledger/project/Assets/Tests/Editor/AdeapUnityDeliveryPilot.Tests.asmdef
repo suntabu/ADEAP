@@ -1,0 +1,13 @@
+{
+  "name": "AdeapUnityDeliveryPilot.Tests",
+  "rootNamespace": "AdeapUnityDeliveryPilot.Tests",
+  "references": [
+    "AdeapUnityDeliveryPilot"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

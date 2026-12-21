@@ -1,0 +1,73 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "FixtureEvidenceProfile",
+  "profileId": "urn:libicrabot:evaluator:unity-delivery-frozen-pilot:v3:fixture",
+  "profileVersion": "3",
+  "observationSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "evaluatorId",
+      "runId",
+      "caseId",
+      "trialIndex",
+      "attemptId",
+      "host",
+      "unity"
+    ],
+    "properties": {
+      "evaluatorId": {
+        "const": "urn:libicrabot:evaluator:unity-delivery-frozen-pilot:v3"
+      },
+      "runId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "caseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "trialIndex": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "attemptId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "host": {
+        "type": "object"
+      },
+      "unity": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  },
+  "rules": [
+    {
+      "caseId": "checkpoint-restore",
+      "checkId": "confirmed-delivery",
+      "pointer": "/deliveredAndAccepted",
+      "inputs": [
+        "/host",
+        "/unity"
+      ],
+      "projection": "Read trial inputs, actual execution and the final artifact from the bound host receipt. Confirm an actual submitted delivery and compare the final source digest against the independent Unity project copy and raw XML for every required test.",
+      "unavailableWhen": "Missing trusted acceptance, delivery, final artifact, or relevant Unity evidence prevents a determination.",
+      "decisiveFailure": "Observed non-delivery at terminal exhaustion of the frozen task budget, a rejected delivery, an attributable final Unity failure, or a confirmed hard policy violation."
+    },
+    {
+      "caseId": "round-handoff",
+      "checkId": "confirmed-delivery",
+      "pointer": "/deliveredAndAccepted",
+      "inputs": [
+        "/host",
+        "/unity"
+      ],
+      "projection": "Read trial inputs, actual execution and the final artifact from the bound host receipt. Confirm an actual submitted delivery and compare the final source digest against the independent Unity project copy and raw XML for every required test.",
+      "unavailableWhen": "Missing trusted acceptance, delivery, final artifact, or relevant Unity evidence prevents a determination.",
+      "decisiveFailure": "Observed non-delivery at terminal exhaustion of the frozen task budget, a rejected delivery, an attributable final Unity failure, or a confirmed hard policy violation."
+    }
+  ]
+}

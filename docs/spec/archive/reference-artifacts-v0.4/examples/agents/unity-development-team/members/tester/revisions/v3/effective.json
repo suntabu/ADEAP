@@ -1,0 +1,88 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:tester"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "3"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "Unity 测试",
+        "objective": "验证已通过审查的隔离快照满足当前任务的验收条件。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "verify-task-criteria",
+          "description": "读取审查通过的隔离快照，执行任务要求且由宿主核准的检查，返回逐项可核对的结果。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:example:tool:read-project-file",
+        "binding": {
+          "uri": "../../../../bindings/tester-read-approved-file.binding.json",
+          "digest": "sha256:54f559417676981d6a480923a0a20a861da6e0ca53824f7768ad5bf9b3bb04fd"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/approved-snapshot-read-scope.json",
+          "digest": "sha256:9f26c120adedd7db83487529312a4b1bb7a844118893af79d33462b0f43cc652"
+        }
+      },
+      {
+        "toolId": "urn:example:tool:run-project-checks",
+        "binding": {
+          "uri": "../../../../bindings/run-project-checks.binding.json",
+          "digest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a"
+        },
+        "access": "read_only",
+        "exposure": "model",
+        "constraints": {
+          "uri": "../../../../policies/tester-check-scope.json",
+          "digest": "sha256:a7e08d95f035022cd24a537e04c11344cf7fa83e98542df8bc0b45f268cc32b2"
+        }
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:example:tool:read-project-file",
+          "urn:example:tool:run-project-checks"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-development-renderer-v3",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 4
+  }
+}

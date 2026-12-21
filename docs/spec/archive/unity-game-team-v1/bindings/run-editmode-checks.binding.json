@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:run-editmode-checks",
+  "contract": {
+    "uri": "../contracts/run-editmode-checks.tool.json",
+    "digest": "sha256:4327ab8ed3138db31145308729525194f2c63538b2b7872ea7e93c972466c0eb"
+  },
+  "modelName": "run_editmode_checks",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "1",
+    "sourceId": "urn:example:source:unity-isolated-test-runner",
+    "sourceVersion": "unity-feature-fixture-v1",
+    "nativeName": "runner.checkEditMode",
+    "scopeId": "urn:example:scope:unity-project-read-only"
+  }
+}

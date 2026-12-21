@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AdeapEditor.Desktop"
+             xmlns:c="using:Avalonia.Data.Converters"
+             x:Class="AdeapEditor.Desktop.WorkflowGraphView"
+             x:DataType="vm:AdeapEditorViewModel">
+    <UserControl.Styles>
+        <Style Selector="vm|WorkflowDiagram">
+            <Setter Property="CardBackground" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
+            <Setter Property="CardBorder" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+            <Setter Property="ConnectorBrush" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        </Style>
+        <Style Selector="TabControl.workflowTabs > TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+    </UserControl.Styles>
+    <Grid Margin="0,8,0,0" RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <TextBlock Text="{DynamicResource Localization.Adeap.WorkflowSelectTask}" VerticalAlignment="Center" />
+            <ComboBox x:Name="WorkflowPlanPicker" Grid.Column="1" ItemsSource="{Binding WorkflowPlans}"
+                      SelectedItem="{Binding SelectedWorkflowPlan, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="{DynamicResource Localization.Adeap.WorkflowSelectTask}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EditorWorkflowPlan">
+                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding PlanPath}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+        <TabControl x:Name="WorkflowViewTabs" Grid.Row="1" Classes="workflowTabs">
+            <TabItem Header="{DynamicResource Localization.Adeap.WorkflowPlanTab}">
+                <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled">
+                    <Grid RowDefinitions="Auto,*">
+                        <TextBlock x:Name="WorkflowPlanState" Text="{Binding WorkflowPlanStatus}"
+                                   TextWrapping="Wrap" Classes="editorMuted" />
+                        <TextBlock Text="{DynamicResource Localization.Adeap.WorkflowPlanOrderHint}"
+                                   IsVisible="{Binding SelectedWorkflowPlan, Converter={x:Static c:ObjectConverters.IsNotNull}}"
+                                   TextWrapping="Wrap" Classes="editorMuted" FontSize="12" Margin="3,0,3,8" />
+                        <vm:WorkflowDiagram x:Name="PlannedWorkflowDiagram" Grid.Row="1"
+                                            Graph="{Binding SelectedWorkflowPlan.PlanGraph}"
+                                            AutomationProperties.Name="{DynamicResource Localization.Adeap.WorkflowPlanTab}" />
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{DynamicResource Localization.Adeap.WorkflowActualTab}">
+                <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled">
+                    <Grid>
+                        <TextBlock x:Name="WorkflowActualState" Text="{Binding WorkflowActualStatus}"
+                                   TextWrapping="Wrap" Classes="editorMuted" />
+                        <vm:WorkflowDiagram x:Name="ObservedWorkflowDiagram"
+                                            Graph="{Binding SelectedWorkflowPlan.ActualGraph}"
+                                            AutomationProperties.Name="{DynamicResource Localization.Adeap.WorkflowActualTab}" />
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

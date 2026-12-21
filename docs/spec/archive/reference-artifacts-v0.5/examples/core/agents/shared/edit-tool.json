@@ -1,0 +1,33 @@
+{
+  "toolId": "urn:example:tool:edit-project",
+  "description": "在获准文件范围内编辑项目。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "saved": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "saved"
+    ],
+    "additionalProperties": false
+  },
+  "access": "write"
+}

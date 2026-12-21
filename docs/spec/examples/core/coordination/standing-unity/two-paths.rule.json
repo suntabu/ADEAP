@@ -1,0 +1,18 @@
+{
+  "checkerId": "urn:example:checker:standing-adoption",
+  "version": "1",
+  "expected": {
+    "assertions": [
+      {
+        "assertionId": "frameUpdate",
+        "path": "frameUpdate",
+        "secondExpiry": 30
+      },
+      {
+        "assertionId": "fixedStep",
+        "path": "fixedStep",
+        "secondExpiry": 30
+      }
+    ]
+  }
+}

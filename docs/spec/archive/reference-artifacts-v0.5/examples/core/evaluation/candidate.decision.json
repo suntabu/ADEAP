@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "EvalDecision",
+  "report": {
+    "uri": "candidate.report.json",
+    "digest": "sha256:4532b40a688bc8034862d676535f6bd39488d3f2a535b586c2133fc1cf196542"
+  },
+  "policy": {
+    "uri": "policy.json",
+    "digest": "sha256:cc4397de4dfebdeb69f1a7e0a8a76a09d8fba58c7e5d4815aecbb298f3e8d00a"
+  },
+  "decidedAt": "2026-11-23T00:00:31Z",
+  "decision": "accept",
+  "reason": "criteria_met"
+}

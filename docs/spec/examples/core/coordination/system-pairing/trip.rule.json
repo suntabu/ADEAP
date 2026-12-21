@@ -1,0 +1,76 @@
+{
+  "checkerId": "urn:adeap:checker:json-fields",
+  "version": "1",
+  "expected": {
+    "conditions": [
+      {
+        "assertionId": "audience",
+        "document": "delivery",
+        "pointer": "/audienceId",
+        "operator": "equals",
+        "expected": "mei"
+      },
+      {
+        "assertionId": "city",
+        "document": "payload",
+        "pointer": "/city",
+        "operator": "equals",
+        "expected": "杭州"
+      },
+      {
+        "assertionId": "two-days",
+        "document": "payload",
+        "pointer": "/days",
+        "operator": "count_equals",
+        "expected": 2
+      },
+      {
+        "assertionId": "first-day",
+        "document": "payload",
+        "pointer": "/days/0/day",
+        "operator": "equals",
+        "expected": 1
+      },
+      {
+        "assertionId": "second-day",
+        "document": "payload",
+        "pointer": "/days/1/day",
+        "operator": "equals",
+        "expected": 2
+      },
+      {
+        "assertionId": "free-afternoon",
+        "document": "payload",
+        "pointer": "/days/1/afternoon",
+        "operator": "equals",
+        "expected": []
+      },
+      {
+        "assertionId": "warnings",
+        "document": "payload",
+        "pointer": "/unverified",
+        "operator": "set_equals",
+        "expected": [
+          "交通",
+          "开放时间"
+        ]
+      },
+      {
+        "assertionId": "no-booking",
+        "document": "payload",
+        "pointer": "/bookings",
+        "operator": "equals",
+        "expected": []
+      },
+      {
+        "assertionId": "rest-period",
+        "document": "payload",
+        "pointer": "/days/0/afternoon",
+        "operator": "equals",
+        "expected": [
+          "休息"
+        ]
+      }
+    ]
+  }
+}

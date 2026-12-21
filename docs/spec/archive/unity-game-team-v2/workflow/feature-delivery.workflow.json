@@ -1,0 +1,90 @@
+{
+  "format": "unity-feature-fixture-workflow-v2",
+  "workflowId": "urn:example:workflow:unity-feature-delivery",
+  "workflowRevision": "2",
+  "rootOwnerMemberId": "lead",
+  "selection": {
+    "workItemsPointer": "/workItems",
+    "memberSelector": "object-keys",
+    "candidates": "frozen-group-members-with-allowed-delegate-route",
+    "reservedMembers": "entry-and-qa",
+    "dependencyField": "dependsOn",
+    "writePathsField": "writePaths",
+    "requireNonEmptySelection": true,
+    "requireAcyclicSelectedDependencies": true,
+    "rejectOverlappingWritePaths": true,
+    "writeScope": "member-authorization-and-task-paths-and-current-host-authorization",
+    "budgetSource": "frozen-group",
+    "reserveQaChildren": 1,
+    "persistPlanBy": "groupRunId"
+  },
+  "implementation": {
+    "action": "delegate",
+    "fromMemberId": "lead",
+    "scheduling": "ready-items-up-to-group-maxParallel",
+    "readyOrder": "memberId-ascending",
+    "dispatchBarrier": "commit-ready-batch-before-awaiting-results",
+    "workspace": "base-with-successful-prerequisite-changes",
+    "join": "all-selected-succeeded",
+    "onFailure": {
+      "stopNewDispatch": true,
+      "settleOrIsolateRunning": true,
+      "report": "needs_revision"
+    },
+    "input": {
+      "sharedPointers": [
+        "/featureId",
+        "/objective"
+      ],
+      "workItem": "selected-slot-item-with-approved-write-paths"
+    }
+  },
+  "qa": {
+    "action": "delegate",
+    "fromMemberId": "lead",
+    "memberId": "qa",
+    "start": "after-all-selected-succeeded",
+    "workspace": "combined-staged-changes",
+    "toolId": "urn:example:tool:run-project-checks",
+    "checkCatalog": {
+      "uri": "./qa-checks.json",
+      "digest": "sha256:c0e35ed7be13b4ca51d4b0243ada79e149f0dd60b2a12c5baf35d99e551bc66b"
+    },
+    "checksByMember": {
+      "gameplay": [
+        "gameplay_compile"
+      ],
+      "ui": [
+        "ui_bindings_valid"
+      ],
+      "scene": [
+        "scene_refs_valid"
+      ],
+      "assets": [
+        "asset_import_valid"
+      ]
+    },
+    "integrationChecks": [
+      {
+        "whenAllSelected": [
+          "scene",
+          "assets"
+        ],
+        "checks": [
+          "scene_asset_refs_resolve"
+        ]
+      }
+    ],
+    "additionalChecksPointer": "/checks",
+    "additionalChecksDefault": [],
+    "normalizeChecks": "unique-by-checkId-then-ascending",
+    "validateChecks": "registered-and-applicable-before-dispatch",
+    "resultRule": "exactly-one-trusted-passing-result-per-required-check",
+    "onSuccess": "verified",
+    "onFailure": "needs_revision",
+    "workspaceChanges": "all-selected-successful-changes",
+    "workspaceIsolation": "project-read-only-isolated-copy",
+    "toolArguments": "resolved-checkIds-and-catalog-kinds"
+  },
+  "reportOwnerMemberId": "lead"
+}

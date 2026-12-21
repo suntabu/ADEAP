@@ -1,0 +1,115 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentType": "general",
+  "parameters": {},
+  "model": {
+    "modelId": "urn:full-stack:chat",
+    "parameters": {
+      "temperature": 0,
+      "seed": 731,
+      "maxOutputTokens": 900
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:full-stack:standard",
+    "templateIds": [
+      "rules"
+    ],
+    "maxInputTokens": 16384
+  },
+  "agentId": "urn:full-stack:backend",
+  "name": "服务端与数据",
+  "maxModelRounds": 2,
+  "capability": {
+    "capabilityId": "urn:full-stack:backend:deliver",
+    "description": "根据契约交付接口核心代码和迁移 SQL。覆盖鉴权、并发更新、事务、重试和数据回退，列出必要索引。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "featureId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "featureId",
+        "brief"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "recorded",
+            "blocked"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "backend",
+      "description": "第一轮必须调用 save_backend，原样复制 input.featureId，在 content 中提交本阶段成果（建议 350 字以内），verification 写可复现的验证步骤和预期结果。成功后仅返回状态 recorded，受阻返回 blocked。"
+    }
+  ],
+  "tools": [
+    {
+      "toolId": "urn:full-stack:write:backend",
+      "description": "保存服务端与数据交付物，限当前职责范围。",
+      "access": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "featureId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          }
+        },
+        "required": [
+          "featureId",
+          "content",
+          "verification"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

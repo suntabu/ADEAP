@@ -1,0 +1,8 @@
+{
+  "member": "clerk",
+  "eventId": "R102",
+  "agentId": "urn:fulfillment:clerk",
+  "snapshotDigest": "sha256:171c63803caa7ac69098e108457025bd0fa35dd9da654715b5e72f5053ce0081",
+  "round": 3,
+  "startedAt": "2026-12-21T00:00:00Z"
+}

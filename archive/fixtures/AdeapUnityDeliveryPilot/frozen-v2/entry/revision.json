@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "agent",
+    "id": "urn:libicrabot:adeap:unity-delivery:agent:entry"
+  },
+  "revisionId": "on-demand-v2",
+  "configurationDigest": "sha256:9c01f80d2737a2205d85fd98b7716b4ae96f1241dc634e5dea675dbf1d9a70a7",
+  "effectiveConfiguration": {
+    "uri": "effective.json",
+    "digest": "sha256:9c01f80d2737a2205d85fd98b7716b4ae96f1241dc634e5dea675dbf1d9a70a7"
+  },
+  "sourceDefinition": {
+    "uri": "agent.definition.json",
+    "digest": "sha256:9b85d3655b42a5bb7d885c36397d9c694b94cb282f9350866719414493d5c13d"
+  },
+  "resolution": {
+    "uri": "resolution.json",
+    "digest": "sha256:3978b2ba22d6361ab33fba46c67d03fab0dddb6209909ed9f4da73ae932cc101"
+  },
+  "skillCatalog": {
+    "uri": "../delivery.skills.json",
+    "digest": "sha256:762209dcabc19ba6322159ce70ebc9b874f361baac67d9b4e499b9d7ae46d641"
+  }
+}

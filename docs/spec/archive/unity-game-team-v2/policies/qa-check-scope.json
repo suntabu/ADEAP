@@ -1,0 +1,8 @@
+{
+  "policyId": "urn:example:unity-check-scope:qa",
+  "policyVersion": "2",
+  "workspace": "combined-staged-changes",
+  "projectAccess": "read_only",
+  "requireRegisteredChecks": true,
+  "restrictToRequestedChecks": true
+}

@@ -1,0 +1,11 @@
+{
+  "taskId": "baseline-cooldown-bug",
+  "artifactSetDigest": "sha256:d3d7f16a58f1332e695b62eb97916b20b9c442834f4e42399905e6b124cbc295",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "observation": {
+    "secondExpiry": 20
+  },
+  "independent": true,
+  "checkerVersion": "1",
+  "producerId": "urn:example:checker:independent"
+}

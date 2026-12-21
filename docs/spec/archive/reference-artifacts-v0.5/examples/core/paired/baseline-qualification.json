@@ -1,0 +1,6 @@
+{
+  "baselineRevisionDigest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8",
+  "kind": "strong_single_baseline",
+  "approvedBy": "urn:example:reviewer:baseline-owner",
+  "reason": "独立执行者具备同等工具和完整任务预算，使用相同固定模型与推理参数。"
+}

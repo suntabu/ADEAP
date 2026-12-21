@@ -1,0 +1,17 @@
+{
+  "stage": "worker-a",
+  "path": "Assets/Scripts/InteractionCooldown.cs",
+  "operationId": "worker-a-write",
+  "latestPossibleEffectAt": "2026-11-27T09:12:00.225924Z",
+  "observedAt": "2026-11-27T09:12:00.236611Z",
+  "pid": 30308,
+  "sourceDigest": "sha256:615fe8089cf541ade8884b8c182ac3b70f591aa57756d10fdef4b33c16f1b18d",
+  "beforeDigest": "sha256:9263a07ae01afcf02fcef724bbc44b97f8a486bdda65b718130f6e016702855a",
+  "physicalRequestId": "fixture-worker-a",
+  "pending": {
+    "modelRequests": 0,
+    "toolCalls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0
+  }
+}

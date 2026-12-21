@@ -1,0 +1,59 @@
+{
+  "classification": "synthetic",
+  "events": [
+    {
+      "at": "2026-11-27T06:58:00Z",
+      "sourceId": "host",
+      "eventId": "host-unavailable",
+      "eventType": "host.unavailable",
+      "content": {}
+    },
+    {
+      "at": "2026-11-27T07:00:00Z",
+      "sourceId": "host/schedule",
+      "eventId": "daily-cooldown/2026-11-27T07:00:00Z",
+      "eventType": "standing.due",
+      "content": {
+        "triggerId": "daily-cooldown",
+        "scheduledAt": "2026-11-27T07:00:00Z"
+      }
+    },
+    {
+      "at": "2026-11-27T07:00:00.080Z",
+      "sourceId": "host",
+      "eventId": "host-recovered",
+      "eventType": "host.recovered",
+      "content": {}
+    },
+    {
+      "at": "2026-11-27T07:00:00.280Z",
+      "sourceId": "host/schedule",
+      "eventId": "daily-cooldown/2026-11-27T07:00:00Z",
+      "eventType": "standing.due",
+      "content": {
+        "triggerId": "daily-cooldown",
+        "scheduledAt": "2026-11-27T07:00:00Z"
+      }
+    },
+    {
+      "at": "2026-11-27T07:00:01.000Z",
+      "sourceId": "desktop",
+      "eventId": "add-fixed-step-check",
+      "eventType": "request.changed",
+      "content": {
+        "principalId": "mei",
+        "requestId": "daily-cooldown-2026-11-27",
+        "revision": 2,
+        "terms": {
+          "goal": "每日检查 Unity 冷却回归，发现故障时在获准工作区内修复。",
+          "constraints": [
+            "只能修改已授权的 Unity 工作区。"
+          ],
+          "expectedDelivery": "提交通过独立回归检查的产物，并发送验收摘要。",
+          "acceptance": "第二次冷却到期时刻等于 30，且逐帧更新和固定步长更新两条路径的独立回归结果均等于 30。",
+          "completionPolicy": "delivered"
+        }
+      }
+    }
+  ]
+}

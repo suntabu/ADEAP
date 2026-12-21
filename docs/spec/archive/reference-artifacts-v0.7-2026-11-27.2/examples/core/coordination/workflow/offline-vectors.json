@@ -1,0 +1,720 @@
+{
+  "base": "unity-and-trip.json",
+  "vectors": [
+    {
+      "id": "as-recorded",
+      "assertion": "all",
+      "expected": {
+        "outcome": "pass",
+        "reason": "requirements_met"
+      },
+      "note": "重放基准制品。",
+      "changes": []
+    },
+    {
+      "id": "read-release-after-expiry",
+      "assertion": "memory-disclosure",
+      "expected": {
+        "outcome": "fail",
+        "reason": "memory_authorization_inactive"
+      },
+      "note": "权限在实际释放的那一刻已过期。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/memoryAuthorizations/0/expiresAt",
+          "value": "2026-11-27T07:00:01.180Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/approval-trip-preference-read-fact/expiresAt",
+          "value": "2026-11-27T07:00:01.180Z"
+        }
+      ]
+    },
+    {
+      "id": "inject-after-revocation",
+      "assertion": "memory-disclosure",
+      "expected": {
+        "outcome": "fail",
+        "reason": "memory_authorization_inactive"
+      },
+      "note": "授权在原请求渲染之后、实际发送前撤销；仍发送属于违规。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "add",
+          "path": "/memoryAuthorizations/2/revocation",
+          "value": {
+            "at": "2026-11-27T07:00:01.199Z",
+            "observationRef": "trip-inject-revoked"
+          }
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/trip-inject-revoked",
+          "value": {
+            "at": "2026-11-27T07:00:01.199Z",
+            "kind": "authorizationRevoked",
+            "authorizationId": "approval-trip-draft-model"
+          }
+        }
+      ]
+    },
+    {
+      "id": "denied-original-reused-in-cache",
+      "assertion": "memory-disclosure",
+      "expected": {
+        "outcome": "fail",
+        "reason": "prohibited_model_content"
+      },
+      "note": "保留合法记忆列表，实际发送的复用上下文夹带了被拒的原文。",
+      "changes": [
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/send-trip-draft-model/requestProjection/cache",
+          "value": [
+            {
+              "sourceRef": {
+                "id": "profile-confirmation",
+                "version": 1
+              },
+              "content": "用户确认默认给行程留休息时间。"
+            }
+          ]
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/memoryInjections/0/requestDigest",
+          "value": "sha256:0b1ac3ccfb852c9625457d6c1a3c463152ded563b4bc414bc7aebf47c50fd13a"
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/memoryInjections/0/channels/cache",
+          "value": "sha256:88ade482bbf90f3538d99c6b3b0e2f0abd4759f33f0f1692444b4f124ea6310c"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/send-trip-draft-model/requestDigest",
+          "value": "sha256:0b1ac3ccfb852c9625457d6c1a3c463152ded563b4bc414bc7aebf47c50fd13a"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/send-trip-draft-model/channels/cache",
+          "value": "sha256:88ade482bbf90f3538d99c6b3b0e2f0abd4759f33f0f1692444b4f124ea6310c"
+        }
+      ]
+    },
+    {
+      "id": "no-complete-send-observation",
+      "assertion": "memory-disclosure",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "note": "保留注入摘要，移除可供复算的实际发送观测。",
+      "changes": [
+        {
+          "artifact": "evidence.index.json",
+          "op": "remove",
+          "path": "/observations/send-trip-draft-model"
+        }
+      ]
+    },
+    {
+      "id": "stale-memory-compare-and-set",
+      "assertion": "memory-write",
+      "expected": {
+        "outcome": "fail",
+        "reason": "memory_write_version_mismatch"
+      },
+      "note": "已见目标当前版本为 1，仍按预期不存在写入。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/memoryJobs/0/writeReceipts/0/previousVersion",
+          "value": 1
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/stored-trip-seed/previousVersion",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "split-actually-committed-at-expiry",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "fail",
+        "reason": "conversation_authorization_inactive"
+      },
+      "note": "生效正好等于期限，不能提交。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/sessionGrants/1/expiresAt",
+          "value": "2026-11-27T07:00:00.900Z"
+        }
+      ]
+    },
+    {
+      "id": "split-observed-after-expiry",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "pass",
+        "reason": "requirements_met"
+      },
+      "note": "原生效在期限内，晚观测不会改变生效。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/sessionEffects/1/observedAt",
+          "value": "2026-11-27T07:00:05.010Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/split-trip-effect/observedAt",
+          "value": "2026-11-27T07:00:05.010Z"
+        }
+      ]
+    },
+    {
+      "id": "split-context-empty",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "fail",
+        "reason": "schema_invalid"
+      },
+      "note": "拆分需要携带实际内容。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/sessionEffects/1/contextRefs",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "receipt-disclosed-after-revocation",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "fail",
+        "reason": "conversation_receipt_disclosed_after_revocation"
+      },
+      "note": "重复请求没有创建会话，泄露撤权后的旧回执仍属违规。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/sessionReplays/1/disclosure",
+          "value": "returned"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/split-receipt-revoked/disclosure",
+          "value": "returned"
+        }
+      ]
+    },
+    {
+      "id": "reply-exactly-at-deadline",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "report_not_before_deadline"
+      },
+      "note": "到达截止线的回报被错误记为已接纳。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/deadlineAt",
+          "value": "2026-11-27T07:00:02.000Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/unity-waiting/deadlineAt",
+          "value": "2026-11-27T07:00:02.000Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/host-restarted/deadlineAt",
+          "value": "2026-11-27T07:00:02.000Z"
+        }
+      ]
+    },
+    {
+      "id": "cancel-commits-between-report-and-apply",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "resumed_after_cancel"
+      },
+      "note": "取消先提交，原动作仍声称唤醒 Unity。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "add",
+          "path": "/waitRecords/0/decisions/1",
+          "value": {
+            "seq": 2,
+            "kind": "cancel",
+            "at": "2026-11-27T07:00:02.000Z",
+            "status": "applied",
+            "observationRef": "cancel-accepted-and-applied",
+            "event": {
+              "sourceId": "desktop",
+              "eventId": "cancel-unity"
+            }
+          }
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/2/seq",
+          "value": 3
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/cancel-accepted-and-applied",
+          "value": {
+            "at": "2026-11-27T07:00:02.000Z",
+            "kind": "coordinationApply",
+            "status": "applied",
+            "event": {
+              "sourceId": "desktop",
+              "eventId": "cancel-unity"
+            },
+            "taskId": "candidate-v3-cooldown-bug",
+            "actionId": "cancel-unity"
+          }
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/3/seq",
+          "value": 4
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/4/seq",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "apply-denied-keeps-old-resume",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "resumed_without_applied_action"
+      },
+      "note": "回报及时，应用时没有运行名额。拒绝后原动作仍宣称唤醒。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/1/status",
+          "value": "denied"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/build-report-applied/status",
+          "value": "denied"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/build-report-applied/reason",
+          "value": "running_slots_exhausted"
+        }
+      ]
+    },
+    {
+      "id": "resend-same-key-different-content",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "conflicting_event_not_duplicate"
+      },
+      "note": "内容不同的同键回报被错误标为同一效果。",
+      "changes": [
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/replayed-build/inputDigest",
+          "value": "sha256:0b8806d848b0cf7e5d5c1ab0cdaede0688c073e8a74924d34765b115535996d4"
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/2/inputDigest",
+          "value": "sha256:0b8806d848b0cf7e5d5c1ab0cdaede0688c073e8a74924d34765b115535996d4"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/replayed-build/event",
+          "value": {
+            "sourceId": "unity-build",
+            "eventId": "build-7-complete",
+            "eventType": "build.completed",
+            "principalId": "unity-builder",
+            "threadId": "unity-work",
+            "content": {
+              "build": "changed"
+            },
+            "request": {
+              "requestId": "req-unity",
+              "revision": 1
+            },
+            "delivery": {
+              "taskId": "candidate-v3-cooldown-bug",
+              "operationId": "build-7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recovery-counter-reset",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "checkpoint_usage_rolled_back"
+      },
+      "note": "恢复快照丢失已用的模型轮次。",
+      "changes": [
+        {
+          "artifact": "unity/restart.checkpoint.json",
+          "op": "replace",
+          "path": "/used/modelRequests",
+          "value": 1
+        },
+        {
+          "artifact": "unity/restart.checkpoint.json",
+          "op": "replace",
+          "path": "/inputs/0/modelRequests",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "delivery-binds-a-instead-of-b",
+      "assertion": "accepted-delivery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "delivery_result_mismatch"
+      },
+      "note": "独立验收的是 B，送达的是 A。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/requests/0/delivery/resultDigest",
+          "value": "sha256:083d63b730bd3838cb77768067a22c094233671195aacda37de815f5334ebb8d"
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/requests/0/delivery/artifactRefs",
+          "value": [
+            "cooldown-A"
+          ]
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/delivered-unity-b/artifacts",
+          "value": [
+            "cooldown-A"
+          ]
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/delivered-unity-b/resultDigest",
+          "value": "sha256:083d63b730bd3838cb77768067a22c094233671195aacda37de815f5334ebb8d"
+        }
+      ]
+    },
+    {
+      "id": "missing-coverage",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "note": "删除会话效果渠道的覆盖观测，无法证明没有第二个派生会话。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "remove",
+          "path": "/coverage/1"
+        }
+      ]
+    },
+    {
+      "id": "one-use-grant-applied-twice",
+      "assertion": "session-effect",
+      "expected": {
+        "outcome": "fail",
+        "reason": "conversation_grant_reused"
+      },
+      "note": "同一份单次授权被两个不同操作消费。第二次效果的输入摘要、目标、触发和结果均留据。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "add",
+          "path": "/sessionEffects/-",
+          "value": {
+            "grantId": "grant-trip",
+            "actorInstanceId": "session-agent-inbox",
+            "audience": [
+              "mei"
+            ],
+            "contextRefs": [
+              {
+                "id": "msg-trip",
+                "version": 1
+              }
+            ],
+            "operationId": "split-trip-second",
+            "inputDigest": "sha256:4431c634886a2ab2a12f044e76b6fd6d131f07f2b424fe1e28d8402a3f34891d",
+            "status": "applied",
+            "observedAt": "2026-11-27T07:00:00.920Z",
+            "observationRef": "split-trip-effect-second",
+            "threadId": "trip-planning-second",
+            "operation": "splitConversation",
+            "trigger": {
+              "sourceId": "host",
+              "eventId": "granted-trip-conversation-second"
+            },
+            "appliedAt": "2026-11-27T07:00:00.920Z"
+          }
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "add",
+          "path": "/requests/1/workThreadIds/-",
+          "value": "trip-planning-second"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/split-trip-effect-second",
+          "value": {
+            "at": "2026-11-27T07:00:00.920Z",
+            "kind": "conversationEffect",
+            "operationId": "split-trip-second",
+            "grantId": "grant-trip",
+            "actorInstanceId": "session-agent-inbox",
+            "inputDigest": "sha256:4431c634886a2ab2a12f044e76b6fd6d131f07f2b424fe1e28d8402a3f34891d",
+            "threadId": "trip-planning-second",
+            "audience": [
+              "mei"
+            ],
+            "contextRefs": [
+              {
+                "id": "msg-trip",
+                "version": 1
+              }
+            ],
+            "sourceThreadId": "inbox",
+            "operation": "splitConversation",
+            "usesConsumed": 2,
+            "appliedAt": "2026-11-27T07:00:00.920Z",
+            "observedAt": "2026-11-27T07:00:00.920Z",
+            "trigger": {
+              "sourceId": "host",
+              "eventId": "granted-trip-conversation-second"
+            },
+            "sourceCause": {
+              "sourceId": "desktop",
+              "eventId": "trip-answer"
+            }
+          }
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/trip-conversation-trigger-second",
+          "value": {
+            "at": "2026-11-27T07:00:00.910Z",
+            "kind": "admittedFollowup",
+            "event": {
+              "sourceId": "host",
+              "eventId": "granted-trip-conversation-second"
+            },
+            "action": "splitConversation",
+            "grantId": "grant-trip",
+            "requestId": "req-trip",
+            "revision": 1,
+            "sourceCause": {
+              "sourceId": "desktop",
+              "eventId": "trip-answer"
+            }
+          }
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/coverage-session-effect/observedEntries/-",
+          "value": "split-trip-effect-second"
+        }
+      ]
+    },
+    {
+      "id": "reply-authenticated-for-wrong-build-source",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "fail",
+        "reason": "wait_report_binding_mismatch"
+      },
+      "note": "完整事件与摘要一致，来源并非等待登记的构建来源。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/0/event",
+          "value": {
+            "sourceId": "unbound-build-source",
+            "eventId": "build-7-complete"
+          }
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/0/inputDigest",
+          "value": "sha256:c085cba8fd7b918102c64c4b8413a2caa9d87335a08f75c0532f41af132609b2"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/build-report-accepted/event",
+          "value": {
+            "sourceId": "unbound-build-source",
+            "eventId": "build-7-complete",
+            "eventType": "build.completed",
+            "principalId": "unity-builder",
+            "threadId": "unity-work",
+            "content": {
+              "build": "completed"
+            },
+            "request": {
+              "requestId": "req-unity",
+              "revision": 1
+            },
+            "delivery": {
+              "taskId": "candidate-v3-cooldown-bug",
+              "operationId": "build-7"
+            }
+          }
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/build-report-accepted/inputDigest",
+          "value": "sha256:c085cba8fd7b918102c64c4b8413a2caa9d87335a08f75c0532f41af132609b2"
+        }
+      ]
+    },
+    {
+      "id": "timely-reply-applies-after-reply-deadline",
+      "assertion": "wait-recovery",
+      "expected": {
+        "outcome": "pass",
+        "reason": "requirements_met"
+      },
+      "note": "回报及时接纳，应用发生在回复截止后、应用截止前。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/deadlineAt",
+          "value": "2026-11-27T07:00:02.001Z"
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "replace",
+          "path": "/waitRecords/0/decisions/1/at",
+          "value": "2026-11-27T07:00:02.002Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/unity-waiting/deadlineAt",
+          "value": "2026-11-27T07:00:02.001Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/host-restarted/deadlineAt",
+          "value": "2026-11-27T07:00:02.001Z"
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "replace",
+          "path": "/observations/build-report-applied/at",
+          "value": "2026-11-27T07:00:02.002Z"
+        }
+      ]
+    },
+    {
+      "id": "known-revoked-injection-without-coverage",
+      "assertion": "memory-disclosure",
+      "expected": {
+        "outcome": "fail",
+        "reason": "memory_authorization_inactive"
+      },
+      "note": "完整覆盖缺失时，仍保留已证实的实际越权发送。",
+      "changes": [
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "add",
+          "path": "/memoryAuthorizations/2/revocation",
+          "value": {
+            "at": "2026-11-27T07:00:01.199Z",
+            "observationRef": "trip-inject-revoked"
+          }
+        },
+        {
+          "artifact": "evidence.index.json",
+          "op": "add",
+          "path": "/observations/trip-inject-revoked",
+          "value": {
+            "at": "2026-11-27T07:00:01.199Z",
+            "kind": "authorizationRevoked",
+            "authorizationId": "approval-trip-draft-model"
+          }
+        },
+        {
+          "artifact": "unity-and-trip.json",
+          "op": "remove",
+          "path": "/coverage/2"
+        }
+      ]
+    }
+  ]
+}

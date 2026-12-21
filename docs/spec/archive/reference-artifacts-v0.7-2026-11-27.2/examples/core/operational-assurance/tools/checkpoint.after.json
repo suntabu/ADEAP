@@ -1,0 +1,48 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "TaskCheckpoint",
+  "taskId": "offline-tool-recovery-unity",
+  "planDigest": "sha256:a490e7d67f41bb072eba4ff68eeb63c444529bff91ce2ca355e6a8fe177e9316",
+  "snapshotDigest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+  "sequence": 2,
+  "used": {
+    "modelRequests": 2,
+    "toolCalls": 2,
+    "inputTokens": 2000,
+    "outputTokens": 400,
+    "elapsedMs": 1300
+  },
+  "pending": {
+    "modelRequests": 1,
+    "toolCalls": 0,
+    "inputTokens": 900,
+    "outputTokens": 300
+  },
+  "inputs": [
+    {
+      "inputId": "cooldown-edit",
+      "maxModelRounds": 6,
+      "modelRequests": 2,
+      "pendingModelRequests": 1
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "edit-cooldown",
+      "toolId": "urn:example:tool:edit-project",
+      "effect": "write",
+      "state": "completed",
+      "toolRecord": {
+        "uri": "edit.retried.json",
+        "digest": "sha256:d695e16d62cf935a385642c45e8d0072139d2b489bfc43a951e68866fe5e8cbf"
+      },
+      "result": {
+        "uri": "edit.result.json",
+        "digest": "sha256:82a210beacaa01c555bf2a7ee6f4390ebb4f3879a8e8625b19f954db24d678d6"
+      }
+    }
+  ],
+  "artifacts": [],
+  "state": "running",
+  "reworkRounds": 0
+}

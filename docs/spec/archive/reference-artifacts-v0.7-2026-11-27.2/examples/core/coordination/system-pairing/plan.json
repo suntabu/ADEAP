@@ -1,0 +1,86 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SystemPairedPlan",
+  "planId": "unity-trip-system-paired-demo",
+  "spec": {
+    "uri": "../../spec-revision.2026-11-27.2.json",
+    "digest": "sha256:c8a7baafaa6d729452b18433fc7b44b133d00360bfa295d4eeada43dbeb7bbc2"
+  },
+  "mode": "demonstration",
+  "evaluatorId": "urn:example:evaluator:system-pairing",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "arms": {
+    "baseline": {
+      "uri": "baseline.snapshot.v1.json",
+      "digest": "sha256:840d24f64f4360cb9c21c1ef0c47ae86766c17ac2d9ae59dc3cadeeccb283eb4"
+    },
+    "candidate": {
+      "uri": "../workflow/coordinator/snapshot.v1.json",
+      "digest": "sha256:a9dffda385d5778bf6bd4a77b23afcbc5c512db2af93f0092322d600e74f7f43"
+    }
+  },
+  "cases": [
+    {
+      "key": "unity-trip-restart-1",
+      "eventStream": {
+        "uri": "event-stream.json",
+        "digest": "sha256:5adb46b697a359de1e3b9cf01ac8a0af3b65a30d7012adb3c117c83ed949953a"
+      },
+      "initialState": {
+        "uri": "initial-state.json",
+        "digest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358"
+      },
+      "window": {
+        "fromAt": "2026-11-27T07:00:00.000Z",
+        "throughAt": "2026-11-27T07:00:05.000Z"
+      },
+      "requests": [
+        {
+          "requestId": "req-unity",
+          "deadlineAt": "2026-11-27T07:00:03.900Z",
+          "rule": {
+            "uri": "unity.rule.json",
+            "digest": "sha256:4a051c50809e675799c154453cf609b6e8bafb94b4b8de1476efabc8920cb55e"
+          }
+        },
+        {
+          "requestId": "req-trip",
+          "deadlineAt": "2026-11-27T07:00:02.000Z",
+          "rule": {
+            "uri": "trip.rule.json",
+            "digest": "sha256:88b3328e7799607d9f3fa157bb5bc4e7ddc1379e70cdb1694b9fe4532e9fcd50"
+          }
+        }
+      ]
+    }
+  ],
+  "totalBudget": {
+    "modelRequests": 8,
+    "toolCalls": 10,
+    "inputTokens": 8000,
+    "outputTokens": 1600,
+    "elapsedMs": 5000
+  },
+  "thresholds": {
+    "minSuccessGainBasisPoints": 2500,
+    "maxUnknown": 0,
+    "maxResourceIncreaseBasisPoints": {
+      "modelRequests": 0,
+      "toolCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "elapsedMs": 0
+    }
+  }
+}

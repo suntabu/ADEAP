@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:developer",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "Unity 开发",
+      "objective": "按当前任务的目标、共享约定及工作项实现 Unity 项目变更。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "stage-task-changes",
+        "description": "只暂存本次任务授权的文件变更，返回变更回执并处理工作流转入的审查或测试反馈。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:read-project-file",
+      "contract": {
+        "uri": "../../../../contracts/read-project-file.tool.json",
+        "digest": "sha256:0a8d8b697db84f38e2270f82c299b2f1648f717096a8bacf0d7bdf2fefc54a11"
+      },
+      "exposure": "model"
+    },
+    {
+      "toolId": "urn:example:tool:stage-project-change",
+      "contract": {
+        "uri": "../../../../contracts/stage-project-change.tool.json",
+        "digest": "sha256:147435b0e584d69fa83f0ee368a0930bb6d9599b70be4045d78bb56b77ee4193"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:read-project-file",
+        "urn:example:tool:stage-project-change"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 4
+}

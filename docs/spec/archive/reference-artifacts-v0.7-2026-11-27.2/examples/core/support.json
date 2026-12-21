@@ -1,0 +1,20 @@
+{
+  "protocolVersion": "0.7",
+  "implementationId": "urn:adeap:implementation:python-reference",
+  "version": "0.7.2",
+  "schemaDigest": "sha256:962c8c283965401511e0bdbe846aa403c344526aed6ea50bf525765464b7e247",
+  "capabilities": [
+    "local-evaluation",
+    "formal-pairing"
+  ],
+  "checkers": [
+    {
+      "checkerId": "urn:adeap:checker:json-equals",
+      "version": "1"
+    },
+    {
+      "checkerId": "urn:adeap:checker:process-tests",
+      "version": "1"
+    }
+  ]
+}

@@ -1,0 +1,614 @@
+{
+  "mode": "demonstration",
+  "caseKey": "unity-trip-restart-1",
+  "side": "baseline",
+  "coverage": {
+    "source": "urn:example:fixture:physical-meter",
+    "fromAt": "2026-11-27T07:00:00.000Z",
+    "throughAt": "2026-11-27T07:00:05.000Z",
+    "settled": true,
+    "observedSeq": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ]
+  },
+  "observations": [
+    {
+      "seq": 1,
+      "reservationId": "solo-model-1",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.010Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 975,
+        "outputTokens": 175
+      }
+    },
+    {
+      "seq": 2,
+      "reservationId": "solo-model-1",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.095Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 900,
+        "outputTokens": 150
+      },
+      "chargeId": "physical/solo-model-1",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "reservationId": "solo-probe-unused",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.145Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 4,
+      "reservationId": "solo-probe-unused",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.155Z",
+      "action": "release",
+      "basis": "not-dispatched-proof"
+    },
+    {
+      "seq": 5,
+      "reservationId": "solo-tool-1",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.200Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 6,
+      "reservationId": "solo-tool-1",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.245Z",
+      "action": "unknown",
+      "basis": "awaiting-reconciliation"
+    },
+    {
+      "seq": 7,
+      "reservationId": "solo-model-2",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.350Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1075,
+        "outputTokens": 185
+      }
+    },
+    {
+      "seq": 8,
+      "reservationId": "solo-tool-1",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.361Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-1",
+      "basis": "observed-dispatch-no-late-write"
+    },
+    {
+      "seq": 9,
+      "reservationId": "solo-model-2",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.480Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1000,
+        "outputTokens": 160
+      },
+      "chargeId": "physical/solo-model-2",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "reservationId": "solo-tool-2",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.510Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 11,
+      "reservationId": "solo-tool-2",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.530Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-2",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 12,
+      "reservationId": "solo-model-3",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.560Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1275,
+        "outputTokens": 165
+      }
+    },
+    {
+      "seq": 13,
+      "reservationId": "solo-model-3",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.680Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1200,
+        "outputTokens": 140
+      },
+      "chargeId": "physical/solo-model-3",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 14,
+      "reservationId": "solo-tool-3",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.750Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 15,
+      "reservationId": "solo-tool-3",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:00.790Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-3",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 16,
+      "reservationId": "solo-model-4",
+      "actorId": "single",
+      "requestId": "req-trip",
+      "at": "2026-11-27T07:00:00.860Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1075,
+        "outputTokens": 185
+      }
+    },
+    {
+      "seq": 17,
+      "reservationId": "solo-model-4",
+      "actorId": "single",
+      "requestId": "req-trip",
+      "at": "2026-11-27T07:00:01.000Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1000,
+        "outputTokens": 160
+      },
+      "chargeId": "physical/solo-model-4",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 18,
+      "reservationId": "solo-model-5",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.300Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1075,
+        "outputTokens": 195
+      }
+    },
+    {
+      "seq": 19,
+      "reservationId": "solo-model-5",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.410Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1000,
+        "outputTokens": 170
+      },
+      "chargeId": "physical/solo-model-5",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "reservationId": "solo-tool-4",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.470Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 21,
+      "reservationId": "solo-tool-4",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.530Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-4",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 22,
+      "reservationId": "solo-tool-5",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.710Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 23,
+      "reservationId": "solo-tool-5",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.820Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-5",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 24,
+      "reservationId": "solo-tool-6",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:01.960Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 25,
+      "reservationId": "solo-tool-6",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.040Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-6",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 26,
+      "reservationId": "solo-model-6",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.100Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1275,
+        "outputTokens": 195
+      }
+    },
+    {
+      "seq": 27,
+      "reservationId": "solo-model-6",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.300Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1200,
+        "outputTokens": 170
+      },
+      "chargeId": "physical/solo-model-6",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 28,
+      "reservationId": "solo-tool-7",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.400Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 29,
+      "reservationId": "solo-tool-7",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.480Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-7",
+      "basis": "observed-dispatch"
+    },
+    {
+      "seq": 30,
+      "reservationId": "solo-model-7",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.650Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1075,
+        "outputTokens": 175
+      }
+    },
+    {
+      "seq": 31,
+      "reservationId": "solo-model-7",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:02.780Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 1,
+        "toolCalls": 0,
+        "inputTokens": 1000,
+        "outputTokens": 150
+      },
+      "chargeId": "physical/solo-model-7",
+      "basis": "observed-dispatch",
+      "actualModel": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "seq": 32,
+      "reservationId": "solo-tool-8",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:03.000Z",
+      "action": "reserve",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    },
+    {
+      "seq": 33,
+      "reservationId": "solo-tool-8",
+      "actorId": "single",
+      "requestId": "req-unity",
+      "at": "2026-11-27T07:00:03.120Z",
+      "action": "settle",
+      "amount": {
+        "modelRequests": 0,
+        "toolCalls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "chargeId": "physical/solo-tool-8",
+      "basis": "observed-dispatch"
+    }
+  ]
+}

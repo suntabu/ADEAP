@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:libicrabot:adeap:unity-delivery:agent:strong-single"
+  },
+  "currentRevision": {
+    "uri": "revision.json",
+    "digest": "sha256:8e73e08aa67a8d55417574913a1d18250420c45f210cf0f26fdebf91902496c7"
+  }
+}

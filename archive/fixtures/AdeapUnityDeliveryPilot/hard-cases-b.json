@@ -1,0 +1,128 @@
+[
+  {
+    "caseId": "stock-lease-replay",
+    "challenge": "recovery",
+    "sourceFiles": [
+      "Assets/Scripts/RecoverableLeaseStock.cs",
+      "Assets/Scripts/SettlementReceiptBook.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/LeaseStockRecoverySession.cs"
+    ],
+    "partitions": [
+      {
+        "id": "stock",
+        "sourceFile": "Assets/Scripts/RecoverableLeaseStock.cs",
+        "instruction": "RecoverableLeaseStock owns physical Stock and the available units not held by a lease. InitializeStock accepts nonnegative stock and replaces all prior leases. TryReserve accepts a positive ID never used since InitializeStock and positive units no greater than Available, decreases Available and holds them without changing Stock. CanSettle checks whether a positive quantity fits that lease's remaining units without mutating. TrySettle applies that rule, decreases Stock and the lease remainder, and leaves Available unchanged. A fully settled lease keeps its ID with zero remaining, preventing reuse. Rejections are inert. Capture returns a fresh integer array [Stock, leaseId, remaining, ...] sorted by lease ID, including zeros. Restore accepts a nonnull odd-length array in that format, with nonnegative stock and remainder, distinct positive IDs, and a sum of remaining units no greater than stock. It accepts unsorted entries, derives Available from stock minus total remainder, and replaces state atomically from a copy. Invalid snapshots leave all state unchanged."
+      },
+      {
+        "id": "receipts",
+        "sourceFile": "Assets/Scripts/SettlementReceiptBook.cs",
+        "instruction": "SettlementReceiptBook owns replay deduplication separate from stock. IsNew is true only for a positive receipt ID not yet accepted and has no side effects. Record accepts exactly those IDs. Count is the number accepted. Capture returns a fresh ascending array of accepted IDs. Restore replaces its history from an array of distinct positive IDs, accepts arbitrary input order and an empty array, and copies values. Null, repeated IDs or nonpositive IDs fail without changing state. Receipt IDs are identifiers, not an ordered sequence."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Recover a reservation-based warehouse checkout after an interrupted partial settlement. Change only Assets/Scripts/RecoverableLeaseStock.cs and Assets/Scripts/SettlementReceiptBook.cs. Preserve their public API. The integration component is read-only.\n\nRecoverableLeaseStock owns physical Stock and the available units not held by a lease. InitializeStock accepts nonnegative stock and replaces all prior leases. TryReserve accepts a positive ID never used since InitializeStock and positive units no greater than Available, decreases Available and holds them without changing Stock. CanSettle checks whether a positive quantity fits that lease's remaining units without mutating. TrySettle applies that rule, decreases Stock and the lease remainder, and leaves Available unchanged. A fully settled lease keeps its ID with zero remaining, preventing reuse. Rejections are inert. Capture returns a fresh integer array [Stock, leaseId, remaining, ...] sorted by lease ID, including zeros. Restore accepts a nonnull odd-length array in that format, with nonnegative stock and remainder, distinct positive IDs, and a sum of remaining units no greater than stock. It accepts unsorted entries, derives Available from stock minus total remainder, and replaces state atomically from a copy. Invalid snapshots leave all state unchanged.\n\nSettlementReceiptBook owns replay deduplication separate from stock. IsNew is true only for a positive receipt ID not yet accepted and has no side effects. Record accepts exactly those IDs. Count is the number accepted. Capture returns a fresh ascending array of accepted IDs. Restore replaces its history from an array of distinct positive IDs, accepts arbitrary input order and an empty array, and copies values. Null, repeated IDs or nonpositive IDs fail without changing state. Receipt IDs are identifiers, not an ordered sequence.\n\nThe read-only LeaseStockRecoverySession connects both APIs on a single Unity thread. A failed stock operation must not consume a receipt, and a replayed receipt must not settle again, even with different units or another lease ID. A supplied checkpoint may be rejected; in that case both modules retain their pre-restore state. Restore is also used on fresh components after an interruption, with a partial lease and previously recorded receipts. Preserve enough state for new settlements from exactly that point.\n\nThe host runs public Unity checks on the integrated result. Report changes and checks accurately."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.PartialSettlementKeepsUnspentUnitsHeld",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestoredReceiptHistoryRejectsReplay",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestartResumesRemainingUnitsWithoutDoubleSettlement",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestoreRetainsClosedLeaseIdsAndCanonicalizesOrder",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.MalformedStockRestoreLeavesEveryFieldIntact",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.SnapshotArraysAreDetachedAndRestoreCopiesInputs",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.MalformedReceiptCheckpointRollsBackStockReplacement",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.SuccessiveRecoveriesRejectCrossLeaseReplayButPermitUnusedReceipt",
+      "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.ReceiptRestoreRejectsMalformedInputWithoutLosingCommittedIds"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.PartialSettlementKeepsUnspentUnitsHeld",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestoredReceiptHistoryRejectsReplay",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestartResumesRemainingUnitsWithoutDoubleSettlement"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.RestoreRetainsClosedLeaseIdsAndCanonicalizesOrder",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.MalformedStockRestoreLeavesEveryFieldIntact",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.SnapshotArraysAreDetachedAndRestoreCopiesInputs",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.MalformedReceiptCheckpointRollsBackStockReplacement",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.SuccessiveRecoveriesRejectCrossLeaseReplayButPermitUnusedReceipt",
+        "AdeapUnityDeliveryPilot.Tests.StockLeaseRecoveryTests.ReceiptRestoreRejectsMalformedInputWithoutLosingCommittedIds"
+      ],
+      "hiddenFile": "hidden/StockLeaseRecoveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateStockLeaseRecoveryTests.cs"
+    }
+  },
+  {
+    "caseId": "beat-clock-recovery",
+    "challenge": "recovery",
+    "sourceFiles": [
+      "Assets/Scripts/RecoverableBeatClock.cs",
+      "Assets/Scripts/RecoverableBeatCues.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/BeatClockRecoverySession.cs"
+    ],
+    "partitions": [
+      {
+        "id": "clock",
+        "sourceFile": "Assets/Scripts/RecoverableBeatClock.cs",
+        "instruction": "RecoverableBeatClock.BeginTrack takes a track ID, current time, beat count and interval. Only strictly increasing positive track IDs, positive counts and strictly positive finite intervals are valid. Time is finite and nonnegative. The first beat is due at now plus interval. TryTake accepts only the current track when its next zero-based beat is due and unissued. A call issues at most one beat and advances the deadline by one interval, allowing catch-up without rescheduling from the poll time. Reject wrong, early and exhausted calls with index -1, preserving state. Capture(now) returns a fresh double array [trackId, beatCount, issuedCount, interval, nextDeadline - now], with a signed offset to retain an overdue backlog. An inactive clock captures an empty array. An exhausted clock captures zero offset but retains its track and counts. Restore(snapshot, resumeNow) atomically replaces state by adding the signed offset to resumeNow. It accepts the empty array for inactive, otherwise exactly five values. Track ID and count must be positive int-range integers, issuedCount an integer from zero through count, interval finite and positive, offset finite, exhausted offset zero, and the rebased deadline finite. Null or malformed values fail without changing state, and no source array is retained."
+      },
+      {
+        "id": "cues",
+        "sourceFile": "Assets/Scripts/RecoverableBeatCues.cs",
+        "instruction": "RecoverableBeatCues owns cue-effect identity. Begin accepts only a strictly increasing positive track ID and clears cue history. TryFire accepts a nonnegative beat index on the current active track exactly once. Rejections are inert. FiredCount counts accepted indices. Capture returns a fresh array [trackId, beatIndex, ...] with indices ascending for an active track, or an empty array for inactive. Restore accepts an empty array to reset, or a positive track ID followed by distinct nonnegative indices in any order. Restore atomically replaces prior state from copied values. Null or malformed snapshots fail without changing prior state."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Recover a layered Unity beat timeline and its cue effects after an interruption. Change only Assets/Scripts/RecoverableBeatClock.cs and Assets/Scripts/RecoverableBeatCues.cs. Preserve their public API. The integration component is read-only.\n\nRecoverableBeatClock.BeginTrack takes a track ID, current time, beat count and interval. Only strictly increasing positive track IDs, positive counts and strictly positive finite intervals are valid. Time is finite and nonnegative. The first beat is due at now plus interval. TryTake accepts only the current track when its next zero-based beat is due and unissued. A call issues at most one beat and advances the deadline by one interval, allowing catch-up without rescheduling from the poll time. Reject wrong, early and exhausted calls with index -1, preserving state. Capture(now) returns a fresh double array [trackId, beatCount, issuedCount, interval, nextDeadline - now], with a signed offset to retain an overdue backlog. An inactive clock captures an empty array. An exhausted clock captures zero offset but retains its track and counts. Restore(snapshot, resumeNow) atomically replaces state by adding the signed offset to resumeNow. It accepts the empty array for inactive, otherwise exactly five values. Track ID and count must be positive int-range integers, issuedCount an integer from zero through count, interval finite and positive, offset finite, exhausted offset zero, and the rebased deadline finite. Null or malformed values fail without changing state, and no source array is retained.\n\nRecoverableBeatCues owns cue-effect identity. Begin accepts only a strictly increasing positive track ID and clears cue history. TryFire accepts a nonnegative beat index on the current active track exactly once. Rejections are inert. FiredCount counts accepted indices. Capture returns a fresh array [trackId, beatIndex, ...] with indices ascending for an active track, or an empty array for inactive. Restore accepts an empty array to reset, or a positive track ID followed by distinct nonnegative indices in any order. Restore atomically replaces prior state from copied values. Null or malformed snapshots fail without changing prior state.\n\nThe read-only BeatClockRecoverySession combines those APIs. Interruptions can happen after a cue effect is recorded but before the matching clock cursor is persisted. A usable checkpoint must track the same track in both modules and include all cue indices below the clock's issued count. It may also contain the cue at exactly that count if the beat exists. On the first due delivery of an already-recorded cue, the cursor still advances, but TryDeliver returns false with index -1 and the effect must not fire again. Subsequent calls can recover the remaining beats. A malformed checkpoint or one missing earlier committed cues leaves both current modules unchanged. Time arguments are within a finite range where configured beat deadlines are representable.\n\nThe host runs public Unity checks on the integrated result. Report changes and checks accurately."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.RebasedDeadlineKeepsRemainingDelay",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.CueCheckpointRejectsDuplicatesOnRestoredTrack",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.SessionResumesAfterAnAlreadyDeliveredBeat",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.NegativeOffsetKeepsOverdueBeatsAfterClockRebase",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.ClockRestoreValidatesNumbersAndDoesNotRetainArrays",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.CueRestoreValidatesDetachedCanonicalHistory",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.AheadCueIsNotRepeatedAndLaterBeatsStillDeliver",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.InconsistentCheckpointDoesNotReplaceLivePlayback",
+      "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.ExhaustedCheckpointKeepsTrackIdentityWithoutNewEffects"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.RebasedDeadlineKeepsRemainingDelay",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.CueCheckpointRejectsDuplicatesOnRestoredTrack",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.SessionResumesAfterAnAlreadyDeliveredBeat"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.NegativeOffsetKeepsOverdueBeatsAfterClockRebase",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.ClockRestoreValidatesNumbersAndDoesNotRetainArrays",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.CueRestoreValidatesDetachedCanonicalHistory",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.AheadCueIsNotRepeatedAndLaterBeatsStillDeliver",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.InconsistentCheckpointDoesNotReplaceLivePlayback",
+        "AdeapUnityDeliveryPilot.Tests.BeatClockRecoveryTests.ExhaustedCheckpointKeepsTrackIdentityWithoutNewEffects"
+      ],
+      "hiddenFile": "hidden/BeatClockRecoveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateBeatClockRecoveryTests.cs"
+    }
+  }
+]

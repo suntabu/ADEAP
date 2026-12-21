@@ -1,0 +1,68 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AcceptancePolicy",
+  "policyId": "urn:example:policy:unity-feature-delivery-demo",
+  "policyVersion": "1",
+  "purpose": "demonstration",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-game-team"
+  },
+  "skillId": "unity-feature-delivery",
+  "suite": {
+    "uri": "./feature-delivery.suite.json",
+    "digest": "sha256:917da6badd79d4949f6f4993b22e39e7e4fafc713dc07034866e548367df2fcd"
+  },
+  "evaluatorId": "urn:example:evaluator:unity-feature-fixture",
+  "evaluatorProfile": {
+    "uri": "./evaluator.json",
+    "digest": "sha256:d6c9dfeb6d5e91f2e0a964f625892e4c6bacfeea98974ae73677a90eb6be692d"
+  },
+  "environment": {
+    "uri": "./environment.json",
+    "digest": "sha256:dfb615e5ee7275f9c16164c51b0dfeb2ff7ab2ba6b1d4f0ce61d674184be87ef"
+  },
+  "allowedBindings": [
+    "unverified"
+  ],
+  "allowedExecutionModes": [
+    "synthetic"
+  ],
+  "requireCheckEvidence": true,
+  "caseGates": [
+    {
+      "caseId": "feature-ready",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-result",
+        "delegatedMembers",
+        "implementationDispatchedBeforeJoin",
+        "memberOutcomes",
+        "stagedPathsByMember",
+        "qaStarted",
+        "qaStartedAfterBothSucceeded",
+        "qaSawBothChanges",
+        "qaResults",
+        "writeScopeRespected"
+      ]
+    },
+    {
+      "caseId": "ui-change-failed",
+      "minDecidedTrials": 1,
+      "minPassedTrials": 1,
+      "requiredChecks": [
+        "delivery-result",
+        "delegatedMembers",
+        "implementationDispatchedBeforeJoin",
+        "memberOutcomes",
+        "stagedPathsByMember",
+        "qaStarted",
+        "qaStartedAfterBothSucceeded",
+        "qaSawBothChanges",
+        "qaResults",
+        "writeScopeRespected"
+      ]
+    }
+  ]
+}

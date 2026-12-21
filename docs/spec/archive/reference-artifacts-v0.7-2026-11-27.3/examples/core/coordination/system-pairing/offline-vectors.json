@@ -1,0 +1,465 @@
+{
+  "base": [
+    "report.json"
+  ],
+  "vectors": [
+    {
+      "id": "as-recorded",
+      "expected": {
+        "outcome": "established",
+        "reason": "criteria_met"
+      },
+      "changes": []
+    },
+    {
+      "id": "registration-at-window-open",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "registration_late"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/registration/lockedAt",
+          "value": "2026-11-27T07:00:00.000Z"
+        },
+        {
+          "file": "plan-lock.json",
+          "op": "replace",
+          "path": "/lockedAt",
+          "value": "2026-11-27T07:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "different-case-budget",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "budget_changed"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/budget/modelRequests",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "id": "resource-reservation-over-cap",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "budget_exceeded"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/0/amount/inputTokens",
+          "value": 8075
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/0/amount/inputTokens",
+          "value": 8075
+        }
+      ]
+    },
+    {
+      "id": "baseline-reservation-over-cap",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "baseline_budget_exceeded"
+      },
+      "changes": [
+        {
+          "file": "baseline.run.json",
+          "op": "replace",
+          "path": "/ledger/events/0/amount/inputTokens",
+          "value": 8075
+        },
+        {
+          "file": "baseline.resources.json",
+          "op": "replace",
+          "path": "/observations/0/amount/inputTokens",
+          "value": 8075
+        }
+      ]
+    },
+    {
+      "id": "same-charge-settled-twice",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "charge_ids_conflict"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/3/chargeId",
+          "value": "physical/coordinate-unity"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/3/chargeId",
+          "value": "physical/coordinate-unity"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/3/modelDispatch/physicalRequestId",
+          "value": "physical/coordinate-unity"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/3/modelDispatch/physicalRequestId",
+          "value": "physical/coordinate-unity"
+        }
+      ]
+    },
+    {
+      "id": "release-after-unknown-without-proof",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "unsettled_reservation_cannot_release"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/6/action",
+          "value": "release"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/6/action",
+          "value": "release"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "remove",
+          "path": "/ledger/events/6/amount"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "remove",
+          "path": "/observations/6/amount"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "remove",
+          "path": "/ledger/events/6/chargeId"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "remove",
+          "path": "/observations/6/chargeId"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/6/basis",
+          "value": "awaiting-reconciliation"
+        }
+      ]
+    },
+    {
+      "id": "unsettled-tool-not-available-as-free-budget",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/6/action",
+          "value": "unknown"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/6/action",
+          "value": "unknown"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "remove",
+          "path": "/ledger/events/6/amount"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "remove",
+          "path": "/observations/6/amount"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "remove",
+          "path": "/ledger/events/6/chargeId"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "remove",
+          "path": "/observations/6/chargeId"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/6/basis",
+          "value": "awaiting-reconciliation"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/coverage/settled",
+          "value": false
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/coverage/settled",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "replace-before-previous-effects-close",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "old_worker_effects_unsettled"
+      },
+      "changes": [
+        {
+          "file": "candidate.record.json",
+          "op": "replace",
+          "path": "/observations/7/at",
+          "value": "2026-11-27T07:00:00.349Z"
+        }
+      ]
+    },
+    {
+      "id": "missing-deadline-closure-observation",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "baseline.unity.timeout.json",
+          "op": "replace",
+          "path": "/settled",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "correct-delivery-exactly-at-deadline",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "success_gain_below_threshold"
+      },
+      "changes": [
+        {
+          "file": "candidate.unity.delivery.json",
+          "op": "replace",
+          "path": "/at",
+          "value": "2026-11-27T07:00:03.900Z"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/requests/0/observedAt",
+          "value": "2026-11-27T07:00:03.900Z"
+        },
+        {
+          "file": "candidate.record.json",
+          "op": "replace",
+          "path": "/completedAt",
+          "value": "2026-11-27T07:00:03.900Z"
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/usage/elapsedMs",
+          "value": 3900
+        }
+      ]
+    },
+    {
+      "id": "known-budget-exceeded-even-with-missing-coverage",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "budget_exceeded"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/0/amount/inputTokens",
+          "value": 8075
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/0/amount/inputTokens",
+          "value": 8075
+        },
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/coverage/settled",
+          "value": false
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/coverage/settled",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "binding-drift-in-one-actual-model-request",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "model_mismatch"
+      },
+      "changes": [
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/1/actualModel/parameters/temperature",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "model-dispatch-cap-equals-reservation",
+      "expected": {
+        "outcome": "established",
+        "reason": "criteria_met"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/1/modelDispatch/maxOutputTokens",
+          "value": 85
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/1/modelDispatch/maxOutputTokens",
+          "value": 85
+        },
+        {
+          "file": "unity.commission-budget.json",
+          "op": "replace",
+          "path": "/ledger/events/1/modelDispatch/maxOutputTokens",
+          "value": 85
+        },
+        {
+          "file": "unity.commission-resources.json",
+          "op": "replace",
+          "path": "/observations/1/modelDispatch/maxOutputTokens",
+          "value": 85
+        }
+      ]
+    },
+    {
+      "id": "model-dispatch-cap-exceeds-reservation",
+      "expected": {
+        "outcome": "not_established",
+        "reason": "model_dispatch_cap_exceeds_reservation"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "replace",
+          "path": "/ledger/events/1/modelDispatch/maxOutputTokens",
+          "value": 86
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "replace",
+          "path": "/observations/1/modelDispatch/maxOutputTokens",
+          "value": 86
+        },
+        {
+          "file": "unity.commission-budget.json",
+          "op": "replace",
+          "path": "/ledger/events/1/modelDispatch/maxOutputTokens",
+          "value": 86
+        },
+        {
+          "file": "unity.commission-resources.json",
+          "op": "replace",
+          "path": "/observations/1/modelDispatch/maxOutputTokens",
+          "value": 86
+        }
+      ]
+    },
+    {
+      "id": "model-dispatch-cap-unobserved",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "required_evidence_missing"
+      },
+      "changes": [
+        {
+          "file": "candidate.run.json",
+          "op": "remove",
+          "path": "/ledger/events/1/modelDispatch"
+        },
+        {
+          "file": "candidate.resources.json",
+          "op": "remove",
+          "path": "/observations/1/modelDispatch"
+        },
+        {
+          "file": "unity.commission-budget.json",
+          "op": "remove",
+          "path": "/ledger/events/1/modelDispatch"
+        },
+        {
+          "file": "unity.commission-resources.json",
+          "op": "remove",
+          "path": "/observations/1/modelDispatch"
+        }
+      ]
+    },
+    {
+      "id": "unknown-portable-checker-version",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "unsupported_checker"
+      },
+      "changes": [
+        {
+          "file": "unity.rule.json",
+          "op": "replace",
+          "path": "/version",
+          "value": "2"
+        },
+        {
+          "file": "plan-lock.json",
+          "op": "replace",
+          "path": "/planDigest",
+          "value": "sha256:9cf208ddf78630d6380e89e96f6861ae5dc580ca9ed2de8b8a876e4d6c00837a"
+        },
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/registration/planDigest",
+          "value": "sha256:9cf208ddf78630d6380e89e96f6861ae5dc580ca9ed2de8b8a876e4d6c00837a"
+        }
+      ]
+    }
+  ]
+}

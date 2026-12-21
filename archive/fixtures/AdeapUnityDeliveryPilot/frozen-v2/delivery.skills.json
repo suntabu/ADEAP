@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "SkillCatalog",
+  "skills": {
+    "unity-delivery-pilot": {
+      "uri": "delivery.skill.json",
+      "digest": "sha256:85b74cf4c62c4b9481b72a2cff40a9ad69eba80b6e0e55a95a6aa60af48ce7de"
+    }
+  }
+}

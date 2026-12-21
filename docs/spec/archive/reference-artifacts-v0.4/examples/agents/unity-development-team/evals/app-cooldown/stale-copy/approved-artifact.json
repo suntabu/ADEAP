@@ -1,0 +1,11 @@
+{
+  "fixtureId": "urn:example:fixture:unity-app-cooldown",
+  "baseSnapshotId": "app-cooldown-project-v1",
+  "changeSetId": "stale-copy-approved-changes",
+  "inputs": [
+    {
+      "path": "Assets/Scripts/InteractionCooldown.cs",
+      "variant": "cooldown-candidate"
+    }
+  ]
+}

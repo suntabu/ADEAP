@@ -1,0 +1,25 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:personal-coordinator"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v1.json",
+    "digest": "sha256:38c56b1695aff904eed1ec033a67d12b097411ddb4e7cf529fae8c58c736a31d"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:38c56b1695aff904eed1ec033a67d12b097411ddb4e7cf529fae8c58c736a31d"
+    }
+  ],
+  "spec": {
+    "uri": "../../spec-revision.2026-12-20.1.json",
+    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+  }
+}

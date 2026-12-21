@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "group",
+    "id": "urn:libicrabot:adeap:unity-delivery:group:on-demand"
+  },
+  "currentRevision": {
+    "uri": "revision.json",
+    "digest": "sha256:39aa303e85558f643ef961641053e460aa7c60488b4dde1de33831965b7dd876"
+  }
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "caseId": "wave-dispatch-rewards",
+    "sourceFiles": [
+      "Assets/Scripts/WaveDispatch.cs",
+      "Assets/Scripts/WaveRewardLedger.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/WaveSession.cs"
+    ],
+    "partitions": [
+      {
+        "id": "dispatch",
+        "sourceFile": "Assets/Scripts/WaveDispatch.cs",
+        "instruction": "In WaveDispatch, StartWave accepts only a strictly increasing positive waveId, a nonnegative interval, and a positive count. Invalid starts leave current state unchanged. For that wave, spawn index 0 is due at now + interval and index i is due at now + (i + 1) * interval, measured from the successful start. TryDispatch accepts only the current wave and a due, unissued index. Return zero-based indices in order. One call issues at most one index, overdue indices can be caught up at the same time, and a failed call returns index -1. All time inputs are finite. This module does not grant rewards."
+      },
+      {
+        "id": "rewards",
+        "sourceFile": "Assets/Scripts/WaveRewardLedger.cs",
+        "instruction": "In WaveRewardLedger, StartWave accepts only a strictly increasing positive waveId and clears Total and the accepted spawn indices on success. TryAward adds positive points only for an index greater than or equal to zero in the current active wave. The same index may be awarded only once across that wave, even when called with different points. Rejections do not change Total or consume an index. Only this module owns rewards."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair encounter wave dispatch and reward settlement in this Unity project. Change only Assets/Scripts/WaveDispatch.cs and Assets/Scripts/WaveRewardLedger.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn WaveDispatch, StartWave accepts only a strictly increasing positive waveId, a nonnegative interval, and a positive count. Invalid starts leave current state unchanged. For that wave, spawn index 0 is due at now + interval and index i is due at now + (i + 1) * interval, measured from the successful start. TryDispatch accepts only the current wave and a due, unissued index. Return zero-based indices in order. One call issues at most one index, overdue indices can be caught up at the same time, and a failed call returns index -1. All time inputs are finite. This module does not grant rewards.\n\nIn WaveRewardLedger, StartWave accepts only a strictly increasing positive waveId and clears Total and the accepted spawn indices on success. TryAward adds positive points only for an index greater than or equal to zero in the current active wave. The same index may be awarded only once across that wave, even when called with different points. Rejections do not change Total or consume an index. Only this module owns rewards.\n\nRun the available public Unity checks where useful and report their actual results."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.DispatchWaitsForDueTimeAndReturnsIndex",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.LedgerAwardsAnIndexOnlyOnce",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.ScheduledSpawnsFeedTheRewardLedger",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.CatchUpKeepsOriginalScheduleAndDoesNotConsumeOnStaleWave",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.BadStartsAreInertAndZeroIntervalCanDispatchRepeatedly",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.RejectedRewardsDoNotConsumeIndexAndNewWaveResetsLedger",
+      "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.ReplacingWaveMakesOldScheduledAndDirectRewardsStale"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.DispatchWaitsForDueTimeAndReturnsIndex",
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.LedgerAwardsAnIndexOnlyOnce",
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.ScheduledSpawnsFeedTheRewardLedger"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.CatchUpKeepsOriginalScheduleAndDoesNotConsumeOnStaleWave",
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.BadStartsAreInertAndZeroIntervalCanDispatchRepeatedly",
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.RejectedRewardsDoNotConsumeIndexAndNewWaveResetsLedger",
+        "AdeapUnityDeliveryPilot.Tests.WaveDeliveryTests.ReplacingWaveMakesOldScheduledAndDirectRewardsStale"
+      ],
+      "hiddenFile": "hidden/WaveDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateWaveDeliveryTests.cs"
+    }
+  },
+  {
+    "caseId": "stealth-alarm-replay",
+    "sourceFiles": [
+      "Assets/Scripts/DetectionMeter.cs",
+      "Assets/Scripts/AlarmCooldown.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/StealthSession.cs"
+    ],
+    "partitions": [
+      {
+        "id": "detection",
+        "sourceFile": "Assets/Scripts/DetectionMeter.cs",
+        "instruction": "In DetectionMeter, BeginEncounter accepts only a strictly increasing positive encounterId and resets Score, accepted sample IDs and threshold state. TrySample accepts a positive sampleId and strength only in the current active encounter. Accumulate strength once per ID and set crossedThreshold only for the call that first raises the Score from below 10 to 10 or more. Duplicate, invalid and stale samples leave state unchanged and return crossedThreshold false."
+      },
+      {
+        "id": "alarm",
+        "sourceFile": "Assets/Scripts/AlarmCooldown.cs",
+        "instruction": "In AlarmCooldown, BeginEncounter accepts only a strictly increasing positive encounterId, resets RaisedCount, clears accepted signal IDs and allows an immediate alarm. TryRaise accepts only a positive signalId in the current active encounter and at or after the previous accepted alarm time plus 2 seconds. Each accepted signalId can raise only once in the encounter. A rejected request must not increment RaisedCount, consume the ID or delay the next allowed alarm. All times are finite and nonnegative."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair replay-safe stealth detection and alarm timing across encounter transitions. Change only Assets/Scripts/DetectionMeter.cs and Assets/Scripts/AlarmCooldown.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn DetectionMeter, BeginEncounter accepts only a strictly increasing positive encounterId and resets Score, accepted sample IDs and threshold state. TrySample accepts a positive sampleId and strength only in the current active encounter. Accumulate strength once per ID and set crossedThreshold only for the call that first raises the Score from below 10 to 10 or more. Duplicate, invalid and stale samples leave state unchanged and return crossedThreshold false.\n\nIn AlarmCooldown, BeginEncounter accepts only a strictly increasing positive encounterId, resets RaisedCount, clears accepted signal IDs and allows an immediate alarm. TryRaise accepts only a positive signalId in the current active encounter and at or after the previous accepted alarm time plus 2 seconds. Each accepted signalId can raise only once in the encounter. A rejected request must not increment RaisedCount, consume the ID or delay the next allowed alarm. All times are finite and nonnegative.\n\nRun the available public Unity checks where useful and report their actual results."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.DetectionSignalsOnlyItsCrossing",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.AlarmCooldownAllowsExactDeadline",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.ThresholdCrossingRaisesOneAlarm",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.SamplesAreDeduplicatedAndRejectedSamplesAreInert",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.StaleBeginsDoNotResetEitherModule",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.NewEncounterResetsCountdownScoreAndIdentifierHistory",
+      "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.IndependentAlarmSignalsShareCooldownWithNoiseAlarms"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.DetectionSignalsOnlyItsCrossing",
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.AlarmCooldownAllowsExactDeadline",
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.ThresholdCrossingRaisesOneAlarm"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.SamplesAreDeduplicatedAndRejectedSamplesAreInert",
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.StaleBeginsDoNotResetEitherModule",
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.NewEncounterResetsCountdownScoreAndIdentifierHistory",
+        "AdeapUnityDeliveryPilot.Tests.StealthDeliveryTests.IndependentAlarmSignalsShareCooldownWithNoiseAlarms"
+      ],
+      "hiddenFile": "hidden/StealthDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateStealthDeliveryTests.cs"
+    }
+  },
+  {
+    "caseId": "checkpoint-loadout-respawn",
+    "sourceFiles": [
+      "Assets/Scripts/LoadoutCheckpoint.cs",
+      "Assets/Scripts/RespawnTicketQueue.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/RespawnSession.cs"
+    ],
+    "partitions": [
+      {
+        "id": "loadout",
+        "sourceFile": "Assets/Scripts/LoadoutCheckpoint.cs",
+        "instruction": "In LoadoutCheckpoint, Save accepts a positive slot and an input dictionary containing only positive item IDs and counts. An empty loadout is valid. Take an independent copy and atomically replace the slot only on success. TryRestore returns false and leaves the destination unchanged for missing slots. For a saved slot, replace the destination's contents exactly. Later input or destination mutations must not affect any saved slot. Input and destination are nonnull."
+      },
+      {
+        "id": "tickets",
+        "sourceFile": "Assets/Scripts/RespawnTicketQueue.cs",
+        "instruction": "In RespawnTicketQueue, Queue accepts positive player, ticket and slot IDs and a finite nonnegative delay. Only the newest strictly increasing accepted ticket ID per player stays pending and its deadline is now + delay. Keep the player's accepted-ID high water even after a cancellation or successful take. Cancel succeeds only for that player's exact pending ID. TryTake also requires the exact pending ID and now at or after the deadline. It returns the saved slot and consumes the pending ticket once. Rejections do not change pending tickets and failed takes return slot 0. All now values are finite and nonnegative."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair loadout snapshots and respawn scheduling in a Unity checkpoint system. Change only Assets/Scripts/LoadoutCheckpoint.cs and Assets/Scripts/RespawnTicketQueue.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn LoadoutCheckpoint, Save accepts a positive slot and an input dictionary containing only positive item IDs and counts. An empty loadout is valid. Take an independent copy and atomically replace the slot only on success. TryRestore returns false and leaves the destination unchanged for missing slots. For a saved slot, replace the destination's contents exactly. Later input or destination mutations must not affect any saved slot. Input and destination are nonnull.\n\nIn RespawnTicketQueue, Queue accepts positive player, ticket and slot IDs and a finite nonnegative delay. Only the newest strictly increasing accepted ticket ID per player stays pending and its deadline is now + delay. Keep the player's accepted-ID high water even after a cancellation or successful take. Cancel succeeds only for that player's exact pending ID. TryTake also requires the exact pending ID and now at or after the deadline. It returns the saved slot and consumes the pending ticket once. Rejections do not change pending tickets and failed takes return slot 0. All now values are finite and nonnegative.\n\nRun the available public Unity checks where useful and report their actual results."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RestoreUsesSavedCopyAndReplacesDestination",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.TicketWaitsUntilDeadlineAndCanBeTakenOnce",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RespawnRestoresOnlyOnAcceptedTicket",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.InvalidReplacementLeavesSnapshotAndEmptySnapshotClearsDestination",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RestoredDictionaryEditsCannotOverwriteSavedSlot",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.ReplacingAndCancellingKeepPerPlayerTicketHighWater",
+      "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.ReplacementAndOtherPlayerKeepSeparateRespawnLoadouts"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RestoreUsesSavedCopyAndReplacesDestination",
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.TicketWaitsUntilDeadlineAndCanBeTakenOnce",
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RespawnRestoresOnlyOnAcceptedTicket"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.InvalidReplacementLeavesSnapshotAndEmptySnapshotClearsDestination",
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.RestoredDictionaryEditsCannotOverwriteSavedSlot",
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.ReplacingAndCancellingKeepPerPlayerTicketHighWater",
+        "AdeapUnityDeliveryPilot.Tests.RespawnDeliveryTests.ReplacementAndOtherPlayerKeepSeparateRespawnLoadouts"
+      ],
+      "hiddenFile": "hidden/RespawnDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateRespawnDeliveryTests.cs"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "requestId": "daily-cooldown-2026-11-27",
+  "revision": 2,
+  "taskResultDigest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf",
+  "termsDigest": "sha256:0944a5c88ca25293386f761508e6ce71f627613269200b0a1c50f8b8e2bfa0c4",
+  "outcome": "pass",
+  "checkedAt": "2026-11-27T07:00:03.360Z",
+  "observation": {
+    "uri": "revision2.recheck.raw.json",
+    "digest": "sha256:1a7690999bf1fa80ca54126b68f4e4ac5c4d780a286551f01283f035d9fc637c"
+  }
+}

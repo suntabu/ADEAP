@@ -1,0 +1,8 @@
+{
+  "order": "plan_order_parallel_arms",
+  "randomization": null,
+  "recoveryInjection": null,
+  "reset": "fresh_workspace_per_arm",
+  "maxReopens": 0,
+  "aggregation": "single_attempt"
+}

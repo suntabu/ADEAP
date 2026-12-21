@@ -1,0 +1,93 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:assurance-research-report",
+  "name": "回归调研",
+  "agentType": "research-report",
+  "capability": {
+    "capabilityId": "urn:example:capability:cooldown-research",
+    "description": "仅依据实际读取且获授权的材料，说明核验过的回归结论。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "situation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "situation"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "urn:adeap:schema:0.7#/$defs/ResearchReportOutput"
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "main",
+      "description": "仅依据实际读取且获授权的材料，说明核验过的回归结论。"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "development"
+    ],
+    "maxInputTokens": 10000
+  },
+  "tools": [
+    {
+      "toolId": "urn:example:tool:read-regression-source",
+      "description": "读取获准公开的回归报告。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "secondExpiry": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "secondExpiry"
+        ],
+        "additionalProperties": false
+      },
+      "access": "read"
+    }
+  ],
+  "maxModelRounds": 2,
+  "parameters": {
+    "objective": "核对已公开回归结果和构建产物签名。",
+    "topics": [
+      {
+        "topicId": "cooldown",
+        "question": "第二次到期的观测值是多少？"
+      },
+      {
+        "topicId": "signature",
+        "question": "构建产物的签名是否已验证？"
+      }
+    ]
+  }
+}

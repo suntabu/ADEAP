@@ -1,0 +1,21 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:tester"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v1.json",
+    "digest": "sha256:0c4330895ae9479687063236b3aa29e3afbdcc46f57be877067b10c9464fa81b"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:0c4330895ae9479687063236b3aa29e3afbdcc46f57be877067b10c9464fa81b"
+    }
+  ]
+}

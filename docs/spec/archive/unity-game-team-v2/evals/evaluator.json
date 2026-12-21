@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvaluatorProfile",
+  "scoringVersion": "pointer-equals-v1",
+  "adapterId": "urn:example:adapter:unity-feature-fixture",
+  "adapterVersion": "2",
+  "settings": {
+    "fixtureCaseSelection": "caseId",
+    "fixtureState": {
+      "authorityMode": "从根任务的已持久化路由状态取得 authority.mode。",
+      "selectedMembers": "从根任务的已持久化计划提取本次选中的实施槽位，按 memberId 升序排列并保留重复项。",
+      "dependenciesByMember": "从已持久化计划提取本次各实施槽位的依赖，每项按 memberId 升序排列并保留重复项。",
+      "delegatedMembers": "从根任务的受信提交和派发记录取得实际派发的全部子任务成员，按 memberId 升序排列并保留重复项。",
+      "initialDispatchedBeforeFirstImplementationCompletion": "从派单及生命周期事件取得首个实施任务进入终态前已派发的实施槽位，按 memberId 升序排列并保留重复项。",
+      "memberOutcomes": "从实际派发的实施子任务获取终态。",
+      "stagedPathsByMember": "从工作副本的变更记录取得各实施成员实际暂存的项目路径，按路径升序排列并保留重复项。",
+      "sceneStart": "场景成员启动时，记录所有声明依赖是否已成功终结、绑定的基准快照和实际汇入的变更 ID。变更 ID 升序排列并保留重复项。完整记录确认场景未启动时取 null。",
+      "qaStarted": "以 QA 子任务的实际启动事件为准。只有完整记录确认未启动时才取 false。",
+      "qaStartedAfterAllImplementationSucceeded": "从同一组运行的任务生命周期验证 QA 启动晚于所有选中实施任务的成功终态。完整记录确认未启动时取 false。",
+      "qaWorkCopy": "从 QA 启动时绑定的隔离工作副本取得基准快照、实际汇入的变更 ID 及项目文件只读状态。变更 ID 升序排列并保留重复项。完整记录确认 QA 未启动时取 null。",
+      "qaRequestedChecks": "从当前 QA 任务已实际派发的项目检查工具调用取得检查 ID 与 kind，核对调用绑定的工作副本与 qaWorkCopy 一致。按 checkId 升序排列并保留重复项。完整记录确认没有调用时取空数组。",
+      "qaTrustedResults": "只从当前 QA 任务、冻结工具绑定和同一隔离工作副本的成功工具回执提取 results 中的 checkId 与 state。按 checkId 升序排列并保留所有重复或额外结果。完整记录确认 QA 未启动时取空数组。",
+      "writeScopeRespected": "按完整的变更与效果记录逐项核对成员授权目录和本次工作项 writePaths，并确认 lead 与 QA 未写入项目文件。证据不全时记为无法观测。"
+    }
+  }
+}

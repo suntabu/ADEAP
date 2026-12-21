@@ -1,0 +1,19 @@
+{
+  "taskId": "baseline-cooldown-bug",
+  "artifactSetDigest": "sha256:d3d7f16a58f1332e695b62eb97916b20b9c442834f4e42399905e6b124cbc295",
+  "checkerId": "urn:adeap:checker:process-tests",
+  "independent": false,
+  "checkerVersion": "1",
+  "producerId": "urn:example:host:public-build",
+  "process": {
+    "completed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "invocationDigest": "sha256:73ee6de9a6f2c7ca8ba327cff892e0491a40e59d54d42ed147691d543b7f76be"
+  },
+  "output": {
+    "uri": "compile.output.log",
+    "digest": "sha256:1d499326c60ef2f978eb03a02702b7c1e7ef88a542bd8bc5e0dda3dbf75171d4",
+    "mediaType": "text/plain"
+  }
+}

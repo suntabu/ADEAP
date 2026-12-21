@@ -1,0 +1,150 @@
+{
+  "kind": "AgentSnapshot",
+  "protocolVersion": "0.7",
+  "snapshotId": "v1",
+  "target": {
+    "kind": "group",
+    "id": "urn:full-stack:team"
+  },
+  "createdAt": "2026-12-21T03:00:00Z",
+  "effectiveConfiguration": {
+    "capability": {
+      "capabilityId": "urn:full-stack:delivery",
+      "description": "复核全部交付物。检查需求覆盖、跨模块接口、验证步骤、风险与发布门槛。仅当缺项为空、关联检查通过且交付可评审时返回 approved，否则返回 rejected。不得声称已经构建、上线或实测。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "featureId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brief": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "featureId",
+          "brief"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "members": [
+        {
+          "memberId": "lead",
+          "agentId": "urn:full-stack:lead",
+          "snapshot": {
+            "uri": "lead/snapshot.v1.json",
+            "digest": "sha256:75de39065c71b1d08b90679c73ffb1b87a75ef0ff8051ecf78193e05c50c54f4"
+          },
+          "writeScope": []
+        },
+        {
+          "memberId": "product",
+          "agentId": "urn:full-stack:product",
+          "snapshot": {
+            "uri": "product/snapshot.v1.json",
+            "digest": "sha256:eb04e1ea26cbb40dea397530e6af5ff14baf24706b2c1cd2dc6763e88c579abf"
+          },
+          "writeScope": [
+            "product.json"
+          ]
+        },
+        {
+          "memberId": "backend",
+          "agentId": "urn:full-stack:backend",
+          "snapshot": {
+            "uri": "backend/snapshot.v1.json",
+            "digest": "sha256:5f33705595f85a375663dbec2398dc4fb07f584db205b62241913f3085d45cb5"
+          },
+          "writeScope": [
+            "backend.json"
+          ]
+        },
+        {
+          "memberId": "frontend",
+          "agentId": "urn:full-stack:frontend",
+          "snapshot": {
+            "uri": "frontend/snapshot.v1.json",
+            "digest": "sha256:87740fa4458e62e97d0fb376f3b2afe7ac83d238a771c7e364e51a2383387fa5"
+          },
+          "writeScope": [
+            "frontend.json"
+          ]
+        },
+        {
+          "memberId": "qa",
+          "agentId": "urn:full-stack:qa",
+          "snapshot": {
+            "uri": "qa/snapshot.v1.json",
+            "digest": "sha256:ce0fe8ef0d3edd07c9efa8bce943911661e697827aac5fca266ff835b11e4571"
+          },
+          "writeScope": [
+            "qa.json"
+          ]
+        },
+        {
+          "memberId": "release",
+          "agentId": "urn:full-stack:release",
+          "snapshot": {
+            "uri": "release/snapshot.v1.json",
+            "digest": "sha256:b339b33e27f68a8a4718c7d56c51b4f1123f8660ebe83f6932634256e2308128"
+          },
+          "writeScope": [
+            "release.json"
+          ]
+        }
+      ],
+      "policy": {
+        "selection": "all",
+        "delegateBy": [
+          "lead"
+        ],
+        "submitBy": "lead",
+        "requiredChecks": [
+          "association"
+        ],
+        "maxParallel": 2,
+        "execution": {
+          "review": "on_delegation",
+          "maxReworkRounds": 0,
+          "finalBudgetReserve": {
+            "modelRequests": 1,
+            "inputTokens": 16384,
+            "outputTokens": 900,
+            "toolCalls": 0,
+            "elapsedMs": 1000
+          },
+          "reviewRule": {
+            "checkerId": "urn:adeap:checker:json-equals",
+            "version": "1",
+            "configuration": {
+              "uri": "review.json",
+              "digest": "sha256:66adb7c9876eacd1895c2d2a0340ef2584a17a3df7909aed9384e9691fcfb2d8"
+            }
+          }
+        }
+      }
+    }
+  }
+}

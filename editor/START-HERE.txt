@@ -1,0 +1,37 @@
+ADEAP Editor  ·  Windows x64  ·  0.1.0-preview.2
+
+完整解压到空目录，保留 ADEAPEditor.exe、Examples 和 Engine 的相对位置。
+双击 ADEAPEditor.exe，无需源码、.NET SDK、系统 Python 或管理员权限。
+
+1. 离线体验
+   查看同一订单的四份模拟记录。选择「C# 与 Python 复算」核对原始记录。
+   「修改副本并复算」只在临时副本上演示 C# 如何处理摘要冲突。
+   编辑过的副本可从「最近打开」找回。首页每次打开都会创建新副本。
+2. 开发集评测
+   在「开发集评测」一栏打开订单履约、全栈开发、Unity 全流程或 Unity 冷却回归。
+   选择成员，编辑源稿并保存。进入「开发集评测」，选择基线，生成候选并查看差异。
+   运行前填写本机模型的地址、模型名与版本。两侧均使用该绑定。
+   例 http://127.0.0.1:18742/v1/chat/completions
+   本机服务要支持 GET /v1/models、工具调用和 JSON Schema 结构化输出。
+   包内不含模型权重。不要填写云端密钥。运行请求、答复和任务内容将保存在本机。
+   全栈和游戏组可填写本批需求。核验范围是交付关联及组长复核，请人工审阅内容。
+   仅 Unity 冷却回归需要另装已授权的 Unity 6000.3.0f1 和 PowerShell 7。
+3. 查看结果与发布
+   运行后选择历史批次，可断开模型再复算，并核验、对比两侧交付物。
+   发布候选只写入当前工作副本。设为默认和回退上次切换需分别确认。
+   %LOCALAPPDATA%\ADEAPEditor\Examples 存放项目，Runs 存放候选和历史。
+   只分享检查过的项目副本。请勿直接分享私人运行记录。
+   保持 Engine 原样。若环境检测提示异常，请从可信发行包重新解压到空目录。
+
+Extract into an empty directory. Keep Engine and Examples beside ADEAPEditor.exe.
+Python and .NET runtimes are included. The four simulated records support offline dual replay.
+Open a development project, edit a member, save, create a candidate and inspect the diff.
+A live run needs a local OpenAI-compatible server with GET /v1/models, tools and structured
+output. Supply the loopback chat URL, model ID and build label. No weights or API keys included.
+The full-stack and game teams accept your brief and produce reviewable proposals and snippets.
+Checks cover handoff consistency and lead review. Generated code is not built or executed.
+Only the Unity cooldown regression needs a licensed Unity Editor and PowerShell 7.
+Review both arms, rerun offline checks, publish locally, switch defaults or roll back.
+Use Recent to reopen an existing workspace. Keep private runs local.
+
+See LICENSE and THIRD-PARTY-NOTICES.md. This preview is unsigned.

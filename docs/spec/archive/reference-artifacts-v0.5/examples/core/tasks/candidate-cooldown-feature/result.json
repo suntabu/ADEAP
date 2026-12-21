@@ -1,0 +1,52 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "TaskResult",
+  "taskId": "candidate-cooldown-feature",
+  "plan": {
+    "uri": "plan.json",
+    "digest": "sha256:b543b7489373cbf15dccf9205ec16c372447e6a702f03f40dd59a8265d917661"
+  },
+  "revision": {
+    "uri": "../../agents/unity-team/revision.v1.json",
+    "digest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121"
+  },
+  "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+  "status": "completed",
+  "output": {
+    "summary": "交付冷却变更。"
+  },
+  "artifacts": [
+    {
+      "path": "Assets/Cooldown.json",
+      "digest": "sha256:07cacf4e7259dfebbb8899fbe75ee8c4426fc4874ae6ad18c84e6a7471175f6d"
+    }
+  ],
+  "checks": [
+    {
+      "uri": "compile.receipt.json",
+      "digest": "sha256:ea65c7a61f4a2461ce15d72aec415377644bace4d72dad604a08091e290722b3"
+    },
+    {
+      "uri": "business.receipt.json",
+      "digest": "sha256:9e2cf65cbbdc5f85d6ccf6ba85512ad7d0fbe93e4f9fecfff9ee84034c5796ac"
+    }
+  ],
+  "submission": {
+    "status": "committed",
+    "by": "lead",
+    "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0"
+  },
+  "usage": {
+    "modelRequests": 4,
+    "toolCalls": 4,
+    "inputTokens": 3000,
+    "outputTokens": 500,
+    "elapsedMs": 1100
+  },
+  "usageComplete": true,
+  "evidence": [],
+  "run": {
+    "uri": "run.evidence.json",
+    "digest": "sha256:7cdd7fe6e454b5675fe55c63d4c28a866364536294019ec7cd670ddda68437fa"
+  }
+}

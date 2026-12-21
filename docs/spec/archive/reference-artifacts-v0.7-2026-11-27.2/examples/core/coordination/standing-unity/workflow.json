@@ -1,0 +1,319 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SuperAgentWorkflowRecord",
+  "spec": {
+    "uri": "../../spec-revision.json",
+    "digest": "sha256:aa1b1101026ce00db0a968cc6910ad713bdad92d09c3083e8f060900f35fa0b8"
+  },
+  "coordinationId": "standing-unity-entry",
+  "coordinationSnapshot": {
+    "uri": "coordinator.snapshot.v1.json",
+    "digest": "sha256:d34f8469e35bdb61f18164693ff2011e97b41847c3130f1397083a25e80f0629"
+  },
+  "originThreadId": "unity-operations",
+  "requests": [
+    {
+      "requestId": "daily-cooldown-2026-11-27",
+      "principalId": "mei",
+      "revision": 2,
+      "goal": "每日检查 Unity 冷却回归，发现故障时在获准工作区内修复。",
+      "constraints": [
+        "只能修改已授权的 Unity 工作区。"
+      ],
+      "expectedDelivery": "提交通过独立回归检查的产物，并发送验收摘要。",
+      "acceptance": "第二次冷却到期时刻等于 30，且逐帧更新和固定步长更新两条路径的独立回归结果均等于 30。",
+      "completionPolicy": "delivered",
+      "requestBudget": {
+        "modelRequests": 8,
+        "toolCalls": 16,
+        "inputTokens": 12000,
+        "outputTokens": 2400,
+        "elapsedMs": 10000
+      },
+      "usage": {
+        "modelRequests": 2,
+        "toolCalls": 5,
+        "inputTokens": 2700,
+        "outputTokens": 560,
+        "elapsedMs": 3800
+      },
+      "status": "closed",
+      "outcome": "completed",
+      "transitions": [
+        {
+          "seq": 1,
+          "revision": 1,
+          "event": {
+            "sourceId": "host/schedule",
+            "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+          },
+          "from": null,
+          "to": "ready",
+          "at": "2026-11-27T07:00:00.100Z",
+          "observationRef": "slot-admitted-once"
+        },
+        {
+          "seq": 2,
+          "revision": 1,
+          "event": {
+            "sourceId": "host",
+            "eventId": "start-coordination"
+          },
+          "from": "ready",
+          "to": "active",
+          "at": "2026-11-27T07:00:00.200Z",
+          "observationRef": "request-active",
+          "cause": {
+            "sourceId": "host/schedule",
+            "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+          }
+        },
+        {
+          "seq": 3,
+          "revision": 1,
+          "event": {
+            "sourceId": "worker",
+            "eventId": "unity-admitted"
+          },
+          "from": "active",
+          "to": "active",
+          "at": "2026-11-27T07:00:00.400Z",
+          "observationRef": "worker-started-r1",
+          "cause": {
+            "sourceId": "host/schedule",
+            "eventId": "daily-cooldown/2026-11-27T07:00:00Z"
+          },
+          "operationId": "dispatch-unity-once"
+        },
+        {
+          "seq": 4,
+          "revision": 2,
+          "event": {
+            "sourceId": "desktop",
+            "eventId": "add-fixed-step-check"
+          },
+          "from": "active",
+          "to": "active",
+          "at": "2026-11-27T07:00:01.000Z",
+          "observationRef": "authorize-revision-2"
+        },
+        {
+          "seq": 5,
+          "revision": 2,
+          "event": {
+            "sourceId": "host",
+            "eventId": "evaluate-r2"
+          },
+          "from": "active",
+          "to": "verifying",
+          "at": "2026-11-27T07:00:03.300Z",
+          "observationRef": "revision-2-recheck-start"
+        },
+        {
+          "seq": 6,
+          "revision": 2,
+          "event": {
+            "sourceId": "host",
+            "eventId": "send-approved-r2"
+          },
+          "from": "verifying",
+          "to": "delivering",
+          "at": "2026-11-27T07:00:03.500Z",
+          "observationRef": "send-r2",
+          "cause": {
+            "sourceId": "host",
+            "eventId": "r2-recheck-passed"
+          },
+          "operationId": "deliver-r2"
+        },
+        {
+          "seq": 7,
+          "revision": 2,
+          "event": {
+            "sourceId": "host",
+            "eventId": "close-work"
+          },
+          "from": "delivering",
+          "to": "closing",
+          "at": "2026-11-27T07:00:03.700Z",
+          "observationRef": "r2-settling"
+        },
+        {
+          "seq": 8,
+          "revision": 2,
+          "event": {
+            "sourceId": "host",
+            "eventId": "work-closed"
+          },
+          "from": "closing",
+          "to": "closed",
+          "at": "2026-11-27T07:00:03.900Z",
+          "observationRef": "r2-closed"
+        }
+      ],
+      "taskIds": [
+        "candidate-v3-cooldown-bug"
+      ],
+      "pendingOperations": [],
+      "activeSubscriptions": [],
+      "workThreadIds": [],
+      "delivery": {
+        "receiptRef": "delivered-r2",
+        "status": "delivered",
+        "at": "2026-11-27T07:00:03.650Z",
+        "audience": [
+          "mei"
+        ],
+        "artifactRefs": [
+          "cooldown-B"
+        ],
+        "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4"
+      },
+      "verification": {
+        "status": "pass",
+        "observationRef": "revision-2-rechecked",
+        "artifactRefs": [
+          "cooldown-B"
+        ],
+        "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+        "taskResults": [
+          {
+            "uri": "../workflow/unity/result.json",
+            "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+          }
+        ]
+      }
+    }
+  ],
+  "requestRevisions": [
+    {
+      "requestId": "daily-cooldown-2026-11-27",
+      "revision": 1,
+      "acceptedAt": "2026-11-27T07:00:00.100Z",
+      "terms": {
+        "goal": "每日检查 Unity 冷却回归，发现故障时在获准工作区内修复。",
+        "constraints": [
+          "只能修改已授权的 Unity 工作区。"
+        ],
+        "expectedDelivery": "提交通过独立回归检查的产物，并发送验收摘要。",
+        "acceptance": "在最终产物上独立复算，第二次冷却到期时刻等于 30。",
+        "completionPolicy": "delivered"
+      },
+      "principalId": "mei",
+      "authorizationRef": "authorize-occurrence"
+    },
+    {
+      "requestId": "daily-cooldown-2026-11-27",
+      "revision": 2,
+      "acceptedAt": "2026-11-27T07:00:01.000Z",
+      "terms": {
+        "goal": "每日检查 Unity 冷却回归，发现故障时在获准工作区内修复。",
+        "constraints": [
+          "只能修改已授权的 Unity 工作区。"
+        ],
+        "expectedDelivery": "提交通过独立回归检查的产物，并发送验收摘要。",
+        "acceptance": "第二次冷却到期时刻等于 30，且逐帧更新和固定步长更新两条路径的独立回归结果均等于 30。",
+        "completionPolicy": "delivered"
+      },
+      "principalId": "mei",
+      "authorizationRef": "authorize-revision-2"
+    }
+  ],
+  "workDecisions": [
+    {
+      "decisionId": "continue-original-worker",
+      "requestId": "daily-cooldown-2026-11-27",
+      "fromRevision": 1,
+      "toRevision": 2,
+      "taskId": "candidate-v3-cooldown-bug",
+      "decision": "continue",
+      "decidedAt": "2026-11-27T07:00:01.010Z",
+      "authorizationRef": "authorize-continue"
+    },
+    {
+      "decisionId": "adopt-B-to-revision-2",
+      "requestId": "daily-cooldown-2026-11-27",
+      "fromRevision": 1,
+      "toRevision": 2,
+      "taskId": "candidate-v3-cooldown-bug",
+      "decision": "adopt",
+      "decidedAt": "2026-11-27T07:00:03.370Z",
+      "authorizationRef": "authorize-adopt",
+      "taskResult": {
+        "uri": "../workflow/unity/result.json",
+        "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+      },
+      "recheckEvidence": {
+        "uri": "revision2.recheck.json",
+        "digest": "sha256:c6cdcc39fb8ac45d00802b7a0575dc90eb9f1510691c25f9cefbc60481656399"
+      }
+    }
+  ],
+  "triggerRules": [
+    {
+      "uri": "trigger.v1.json",
+      "digest": "sha256:801aab898edc4c7f7f8dcc27eea1638d55c75d519c120bc7253f557404fff5f8"
+    }
+  ],
+  "triggerOccurrences": [
+    {
+      "rule": {
+        "uri": "trigger.v1.json",
+        "digest": "sha256:801aab898edc4c7f7f8dcc27eea1638d55c75d519c120bc7253f557404fff5f8"
+      },
+      "scheduledAt": "2026-11-27T07:00:00Z",
+      "decidedAt": "2026-11-27T07:00:00.100Z",
+      "decision": "admitted",
+      "requestId": "daily-cooldown-2026-11-27",
+      "observationRef": "slot-admitted-once"
+    }
+  ],
+  "conversationBindings": [],
+  "conversationMaterials": [],
+  "sessionGrants": [],
+  "sessionEffects": [],
+  "sessionReplays": [],
+  "memoryRecords": [],
+  "memoryAuthorizations": [],
+  "memoryAccess": [],
+  "memoryInjections": [],
+  "memoryJobs": [],
+  "waitRecords": [],
+  "coverage": [
+    {
+      "assertionId": "exactly-one-trigger",
+      "requestIds": [
+        "daily-cooldown-2026-11-27"
+      ],
+      "fromAt": "2026-11-27T06:55:00Z",
+      "throughAt": "2026-11-27T07:01:00Z",
+      "channels": [
+        "authorization",
+        "intake",
+        "dispatch",
+        "worker"
+      ],
+      "settled": true,
+      "observationRef": "cover-exactly-one-trigger"
+    },
+    {
+      "assertionId": "adopt-under-current-terms",
+      "requestIds": [
+        "daily-cooldown-2026-11-27"
+      ],
+      "fromAt": "2026-11-27T06:55:00Z",
+      "throughAt": "2026-11-27T07:01:00Z",
+      "channels": [
+        "authorization",
+        "worker",
+        "delivery"
+      ],
+      "settled": true,
+      "observationRef": "cover-adopt-under-current-terms"
+    }
+  ],
+  "evidenceIndex": {
+    "uri": "evidence.index.json",
+    "digest": "sha256:ff92761df8c66d905da28eeb17eb23148034525963e75113d322e97de3757375"
+  }
+}

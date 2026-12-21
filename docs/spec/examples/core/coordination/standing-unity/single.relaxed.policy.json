@@ -1,0 +1,13 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AcceptancePolicy",
+  "policyId": "urn:example:policy:standing-unity-unregistered",
+  "suite": {
+    "uri": "single.suite.json",
+    "digest": "sha256:12446d44e305db3e612d8c9c35677653136ea8c10d6e14907c1a135988ea5ab4"
+  },
+  "minPassed": 0,
+  "minDecided": 1,
+  "requiredChecks": [],
+  "retentionSeconds": 86400
+}

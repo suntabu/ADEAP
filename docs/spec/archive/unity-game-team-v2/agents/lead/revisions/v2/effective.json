@@ -1,0 +1,58 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-game-team:lead"
+  },
+  "runtime": {
+    "id": "urn:example:runtime:unity-game-team",
+    "version": "2"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../../../../contracts/general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:example:agent-type-implementation:general",
+      "version": "1"
+    },
+    "behavior": {
+      "role": {
+        "name": "功能负责人",
+        "objective": "根据工作流结果汇总本次功能的交付状态。"
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "summarize",
+          "description": "汇总已选模块的变更回执、验收结果及待处理事项。"
+        }
+      ],
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:example:model:unity-team",
+      "version": "1",
+      "binding": "pinned",
+      "parameters": {
+        "temperature": 0
+      }
+    },
+    "tools": [],
+    "prompt": {
+      "toolSets": {
+        "act": [],
+        "finalize": []
+      },
+      "maxInputTokens": 4096,
+      "rendererVersion": "unity-feature-renderer-v2",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 2
+  }
+}

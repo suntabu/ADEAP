@@ -1,0 +1,40 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:group:unity-development"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "../../agents/unity-team/snapshot.v3.json",
+    "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+  },
+  "snapshots": [
+    {
+      "uri": "../../agents/unity-team/snapshot.v3.json",
+      "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+    }
+  ],
+  "spec": {
+    "uri": "../../spec-revision.2026-12-20.1.json",
+    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+  },
+  "activationGate": {
+    "policy": {
+      "uri": "../../coordination/standing-unity/single.policy.json",
+      "digest": "sha256:dca0babc83cac536bb452ef2f43654bac44e13cd1bf74e674d659d3dadf8c4cb"
+    },
+    "scope": {
+      "applicationId": "urn:example:application:production-unity",
+      "capabilityId": "urn:example:capability:unity-development"
+    },
+    "maxAgeSeconds": 3600
+  },
+  "activation": {
+    "uri": "decision.json",
+    "digest": "sha256:520426d89fb96ed93ebe80c01309685c37905453586bdf3ed1c845febfda1006"
+  }
+}

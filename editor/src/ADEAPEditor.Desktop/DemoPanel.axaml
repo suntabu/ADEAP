@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AdeapEditor.Desktop.DemoPanel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Opacity" Value="0.78" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="BorderBrush" Value="#42798092" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,12" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,18,16,24" MaxWidth="1120" Spacing="14">
+            <StackPanel x:Name="Lab" Spacing="14">
+                <Border Classes="card" Background="#10708DDE">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="heading" Text="{DynamicResource Localization.Adeap.DemoTitle}" />
+                        <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoIntro}"/>
+                        <WrapPanel>
+                            <Button x:Name="OpenOrders" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoOrders}" Margin="0,2,8,2"/>
+                            <Button x:Name="Compare" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoCompare}" Margin="0,2,8,2"/>
+                            <Button x:Name="CrossCheck" Click="CompareEvidence" Content="{DynamicResource Localization.Adeap.DemoCrossCheck}" Margin="0,2,8,2"/>
+                            <TextBlock x:Name="Agreement" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                        <TextBlock Classes="heading" Text="{DynamicResource Localization.Adeap.DemoLive}"/>
+                        <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoLiveHint}"/>
+                        <WrapPanel x:Name="Projects">
+                            <Button Tag="Fulfillment" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoFulfillment}" Margin="0,2,8,2"/>
+                            <Button Tag="FullStack" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoFullStack}" Margin="0,2,8,2"/>
+                            <Button Tag="GameStudio" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoGameStudio}" Margin="0,2,8,2"/>
+                            <Button x:Name="OpenUnity" Click="OpenExample" Content="{DynamicResource Localization.Adeap.DemoUnity}" Margin="0,2,8,2"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="ProjectStatus" Classes="muted" IsVisible="False"/>
+                    </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <StackPanel Spacing="10" MinWidth="182" MaxWidth="212">
+                        <TextBlock Classes="heading" Text="{DynamicResource Localization.Adeap.DemoHistory}"/>
+                        <ListBox x:Name="Scenarios" SelectionChanged="SelectScenario" AutomationProperties.Name="{DynamicResource Localization.Adeap.DemoHistory}">
+                            <ListBoxItem Content="{DynamicResource Localization.Adeap.DemoPass}"/>
+                            <ListBoxItem Content="{DynamicResource Localization.Adeap.DemoFail}"/>
+                            <ListBoxItem Content="{DynamicResource Localization.Adeap.DemoMissingCase}"/>
+                            <ListBoxItem Content="{DynamicResource Localization.Adeap.DemoConflictCase}"/>
+                        </ListBox>
+                        <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoSynthetic}"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="card">
+                        <StackPanel Spacing="11">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Border x:Name="VerdictCard" CornerRadius="5" Padding="10,5" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Verdict" Classes="heading" TextWrapping="Wrap"/>
+                                </Border>
+                                <Button x:Name="Recheck" Grid.Column="1" Classes="accent" Click="ReplayClick" Content="{DynamicResource Localization.Adeap.DemoRecheck}"/>
+                            </Grid>
+                            <TextBlock x:Name="Reason" TextWrapping="Wrap"/>
+                            <Border Background="#137F8FA6" CornerRadius="6" Padding="12">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoDelivery}"/>
+                                    <SelectableTextBlock x:Name="Evidence" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <WrapPanel>
+                                <Button x:Name="Tamper" Click="TamperClick" Content="{DynamicResource Localization.Adeap.DemoTamper}" Margin="0,0,8,4"/>
+                                <Button x:Name="ViewFiles" Click="OpenEvidence" Content="{DynamicResource Localization.Adeap.DemoFolder}" Margin="0,0,0,4"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+            <StackPanel x:Name="Health" Spacing="14" IsVisible="False">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="heading" VerticalAlignment="Center" Text="{DynamicResource Localization.Adeap.DemoHealth}"/>
+                    <Button Grid.Column="1" Click="CheckEnvironment" Content="{DynamicResource Localization.Adeap.DevRefresh}" />
+                </Grid>
+                <Border Classes="card" Background="#10708DDE">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="Readiness" Classes="heading" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="Availability" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="heading" Text="{DynamicResource Localization.Adeap.DemoOptional}"/>
+                        <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoScope}"/>
+                        <Grid x:Name="Checks" RowSpacing="10" ColumnDefinitions="Auto,*" ColumnSpacing="24"/>
+                        <TextBlock Classes="muted" Text="{DynamicResource Localization.Adeap.DemoModel}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

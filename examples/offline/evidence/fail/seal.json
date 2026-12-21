@@ -1,0 +1,32 @@
+{
+  "lock": "sha256:367c16083b58e35e8ec4e403083000ce7e151b59d5b85a46ba9a7d06a9fd3c0d",
+  "finishedAt": "2026-12-21T00:00:00Z",
+  "files": {
+    "case-0/outcome.json": "sha256:9e2517e8605b88c7475a8bdbd5b6c0e2d810b21321a34bacebce4cafec38c10b",
+    "case-0/step-0/events.jsonl": "sha256:39465b47a1ca30f90c80f25d1108ca90348d431da1619509c3ab2eac4f495bc6",
+    "case-0/step-0/m01/identity.json": "sha256:9d0493d50f67b0af40976b6ea782a1f23857367dacd641d503d2a13380b6994e",
+    "case-0/step-0/m01/intent.json": "sha256:8605f4ae1f839304ea9aaf3135a58b0a9bc1b8672ef8ff72f6b5df6ae1bf45f7",
+    "case-0/step-0/m01/request.json": "sha256:6995d8fa5ea82395c76c8d2e61689fde79008740b134f204e45cdad90fb21f11",
+    "case-0/step-0/m01/response.json": "sha256:c35df172d30d7ea99a5d074a493d88bf5afa192612190536683e0d069dc7c2c6",
+    "case-0/step-0/m01/tool.json": "sha256:e9d25b7a2d30d894101ca26d4d6337f896499759fa4a64420ea943ad973010da",
+    "case-0/step-0/m02/identity.json": "sha256:817c188d14638da412baf6b846b12e27e3cb79dd31ffdd2b48dc355118ffa5da",
+    "case-0/step-0/m02/intent.json": "sha256:b9e6e287a16bcb7ffb37489dbcf20432827d4beb679371af2e2fb577aaa0a558",
+    "case-0/step-0/m02/request.json": "sha256:a894fe6faca693ecf49798c192b84d294b01062e572fb7f2ea88ac76fae57002",
+    "case-0/step-0/m02/response.json": "sha256:5da49a82070bf12dad9f8cfaee84331b24446a73d77a4f3950f21f88afbb1611",
+    "case-0/step-0/m02/tool.json": "sha256:baa48f86ef3467affb2bc497aa6c61ce88baa0bb24c4a4fb4230b999d842c863",
+    "case-0/step-0/m03/identity.json": "sha256:8be2f35a1e57441b4afc3be4bc412dca806abe1c54cc54ddce19dfb5c3774c5a",
+    "case-0/step-0/m03/output.json": "sha256:eaea870af07c02adce51e3cdfee7db6ff1fe7fa770e1f9ff14ec13208de12873",
+    "case-0/step-0/m03/request.json": "sha256:c6187a750c30c2a78598f443be5313b30e5cc37b8d6fd8517740ef3162f4b039",
+    "case-0/step-0/m03/response.json": "sha256:31b09993c915775e78b20a4aac1f8bc93d252b3c4964e16b936e0932f1883e0c",
+    "case-0/step-1/check-0/observation.json": "sha256:374e9b3ef92646c9832e4aef5bad1afb0308e6dde0d476db388b459cd4b0ac8d",
+    "case-0/step-1/check-0/receipt.json": "sha256:261a7f543da5e411d670a15a5b907f3b1b8cc660ed859dd0cc98bcce989ed3e5",
+    "case-0/step-1/delivery.json": "sha256:d2e00e771cc733dcc61ebb78ecfbfc45cc00b9d7c11f8163646a03ef1d4d1d2c",
+    "case-0/step-1/events.jsonl": "sha256:00a21f92d7322ddf0d98aefb9c4abc8a1aafe1994593d179e5696f625b442226",
+    "case-0/step-1/m04/identity.json": "sha256:6ac140b200896dabf2326f82db1a0409da894e28868c634f415e12062574a2e5",
+    "case-0/step-1/m04/request.json": "sha256:633a48037fdd7576a874b948c0486e8e2ef50be6a1a5328bc53095ab134594c1",
+    "case-0/step-1/m04/response.json": "sha256:2187a69d73c8683ec4d8509c26361ec74ba977d24b731b016d594e7daff5921a",
+    "case-0/step-1/review/observation.json": "sha256:591cec8b545e5dac2be08bd7593787e8124129b162b23bccbd41c67ec6182e9a",
+    "case-0/step-1/review/receipt.json": "sha256:95c0b2d4824dbe101902bf52bf8e67d4d9719f2ca02ad0683c1ddf46521c798f",
+    "case-0/workflow.json": "sha256:c022b4ef38f00c24f4ce39a880dd1d6d6806a66eadafb89f3bf9a2dd9e3d50a8"
+  }
+}

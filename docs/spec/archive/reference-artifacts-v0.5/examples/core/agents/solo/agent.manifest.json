@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:strong-single"
+  },
+  "definition": {
+    "uri": "agent.definition.json",
+    "digest": "sha256:1f6de62c0248800cd0fc5fa79ab5daf7c2b72420e3b9038c06f8dd58f6db81d9"
+  },
+  "currentRevision": {
+    "uri": "revision.v1.json",
+    "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+  },
+  "revisions": [
+    {
+      "uri": "revision.v1.json",
+      "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+    },
+    {
+      "uri": "revision.v2.json",
+      "digest": "sha256:80be69bc901738a33f31276104d28d6e888bc16ba4952af1757614df79a0480d"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TrialBatch",
+  "runId": "app-cooldown-demo-insufficient",
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "trials": [
+    {
+      "caseId": "app-cooldown-regression",
+      "trialIndex": 1,
+      "status": "inconclusive",
+      "turnOutcomes": [
+        "completed"
+      ],
+      "executionMode": "synthetic",
+      "checks": [
+        {
+          "checkId": "delivery-reply",
+          "status": "pass",
+          "observation": "complete",
+          "evidence": [
+            {
+              "uri": "./trial.evidence.json",
+              "digest": "sha256:8048bfd570fa2a56046dc856d2e1335c42cfe46f68afe1af34198e83f1e5be36"
+            }
+          ]
+        },
+        {
+          "checkId": "cooldown-passes-on-approved-change",
+          "status": "not_measured",
+          "observation": "partial",
+          "effectState": "settled",
+          "reason": "source_unavailable",
+          "evidence": [
+            {
+              "uri": "./trial.evidence.json",
+              "digest": "sha256:8048bfd570fa2a56046dc856d2e1335c42cfe46f68afe1af34198e83f1e5be36"
+            }
+          ]
+        }
+      ],
+      "observations": {
+        "trace": {
+          "uri": "./trace.json",
+          "digest": "sha256:53d37cb99f3ca2a6db86810d0e877ccb83586c9df16e22d8bf1da1742cc495e7"
+        }
+      },
+      "evidence": {
+        "uri": "./trial.evidence.json",
+        "digest": "sha256:8048bfd570fa2a56046dc856d2e1335c42cfe46f68afe1af34198e83f1e5be36"
+      }
+    }
+  ]
+}

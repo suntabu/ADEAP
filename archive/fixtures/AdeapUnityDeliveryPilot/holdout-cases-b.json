@@ -1,0 +1,164 @@
+[
+  {
+    "caseId": "navigation-speed-gates",
+    "sourceFiles": [
+      "Assets/Scripts/NavigationWaypointSequence.cs",
+      "Assets/Scripts/NavigationSpeedEnvelope.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/NavigationSpeedRoute.cs"
+    ],
+    "partitions": [
+      {
+        "id": "sequence",
+        "sourceFile": "Assets/Scripts/NavigationWaypointSequence.cs",
+        "instruction": "In NavigationWaypointSequence, Begin accepts only a positive routeId strictly greater than the last successful routeId and a positive waypointCount. Success starts a fresh route with NextIndex equal to zero. TryPass accepts only the active routeId and the exact next zero-based index while any waypoints remain. Success advances one position and returns true. After the last waypoint, NextIndex remains equal to waypointCount. All rejected calls leave state unchanged."
+      },
+      {
+        "id": "envelope",
+        "sourceFile": "Assets/Scripts/NavigationSpeedEnvelope.cs",
+        "instruction": "In NavigationSpeedEnvelope, Configure accepts positive normal and caution limits in units per tick, with caution less than or equal to normal, and atomically replaces both limits. Invalid configuration preserves the prior state. CanTraverse returns false before successful configuration, for negative distance, or for nonpositive elapsedTicks. Otherwise accept exactly when distance is at most elapsedTicks multiplied by the selected limit, including equality and zero distance. Caution legs use the caution limit; other legs use the normal limit. Consider all nonnegative int distances and positive int times without overflowing."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "input": {
+      "text": "Repair a Unity route controller that gates waypoint progress using measured leg speed. Change only Assets/Scripts/NavigationWaypointSequence.cs and Assets/Scripts/NavigationSpeedEnvelope.cs. Preserve their public API. The read-only integration component is already wired to these APIs.\n\nIn NavigationWaypointSequence, Begin accepts only a positive routeId strictly greater than the last successful routeId and a positive waypointCount. Success starts a fresh route with NextIndex equal to zero. TryPass accepts only the active routeId and the exact next zero-based index while any waypoints remain. Success advances one position and returns true. After the last waypoint, NextIndex remains equal to waypointCount. All rejected calls leave state unchanged.\n\nIn NavigationSpeedEnvelope, Configure accepts positive normal and caution limits in units per tick, with caution less than or equal to normal, and atomically replaces both limits. Invalid configuration preserves the prior state. CanTraverse returns false before successful configuration, for negative distance, or for nonpositive elapsedTicks. Otherwise accept exactly when distance is at most elapsedTicks multiplied by the selected limit, including equality and zero distance. Caution legs use the caution limit; other legs use the normal limit. Consider all nonnegative int distances and positive int times without overflowing."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.WaypointsRequireExactSequence",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.CautionUsesItsOwnBoundary",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.FastLegLeavesWaypointAvailableForRetry",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.ReplacementRejectsStaleRoutesAndInvalidStartsAreInert",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.InvalidSpeedConfigurationLeavesBothLimitsIntact",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.SpeedArithmeticDoesNotOverflowAndRejectsInvalidMeasurements",
+      "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.SafetyAndSequenceMustBothAcceptCurrentRoute"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.WaypointsRequireExactSequence",
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.CautionUsesItsOwnBoundary",
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.FastLegLeavesWaypointAvailableForRetry"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.ReplacementRejectsStaleRoutesAndInvalidStartsAreInert",
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.InvalidSpeedConfigurationLeavesBothLimitsIntact",
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.SpeedArithmeticDoesNotOverflowAndRejectsInvalidMeasurements",
+        "AdeapUnityDeliveryPilot.Tests.NavigationSpeedGateTests.SafetyAndSequenceMustBothAcceptCurrentRoute"
+      ],
+      "hiddenFile": "hidden/NavigationSpeedGateTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateNavigationSpeedGateTests.cs"
+    }
+  },
+  {
+    "caseId": "cooldown-charge-prediction",
+    "sourceFiles": [
+      "Assets/Scripts/AbilityCooldownForecast.cs",
+      "Assets/Scripts/AbilityChargePool.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/AbilityPredictionPipeline.cs"
+    ],
+    "partitions": [
+      {
+        "id": "forecast",
+        "sourceFile": "Assets/Scripts/AbilityCooldownForecast.cs",
+        "instruction": "In AbilityCooldownForecast, ReadyAt starts at zero. Predict accepts a positive sequence strictly greater than both the most recent successful prediction and the newest authoritative sequence, with nonnegative castTick and cooldownTicks whose sum fits in an int. Keep only the latest prediction, with predicted deadline castTick + cooldownTicks. Reconcile accepts a positive sequence strictly greater than the newest authority and a nonnegative readyTick, replacing the authoritative deadline. If the authoritative sequence is at least the tracked prediction sequence, the prediction is resolved. While a newer prediction remains, ReadyAt is the larger of its deadline and the authoritative one. Otherwise ReadyAt is the authoritative deadline. Rejections preserve all state."
+      },
+      {
+        "id": "charges",
+        "sourceFile": "Assets/Scripts/AbilityChargePool.cs",
+        "instruction": "In AbilityChargePool, Configure accepts a positive capacity exactly once and makes all its charges available. Invalid or repeat configuration is inert. TryReserve accepts a positive, never successfully reserved sequence only when a charge is available, deducting one charge and recording a pending reservation. Resolve accepts only a pending sequence. With spent true the charge is depleted; otherwise it is immediately available again. Accepted sequences cannot be reused even after resolution. Refill returns the number restored, limited to depleted charges, returns zero for nonpositive requests, and never refills charges held by pending reservations. Available always reports the number that can be reserved now."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "input": {
+      "text": "Repair Unity ability input prediction and its speculative charge pool. Change only Assets/Scripts/AbilityCooldownForecast.cs and Assets/Scripts/AbilityChargePool.cs. Preserve their public API. The read-only integration component is already wired to these APIs.\n\nIn AbilityCooldownForecast, ReadyAt starts at zero. Predict accepts a positive sequence strictly greater than both the most recent successful prediction and the newest authoritative sequence, with nonnegative castTick and cooldownTicks whose sum fits in an int. Keep only the latest prediction, with predicted deadline castTick + cooldownTicks. Reconcile accepts a positive sequence strictly greater than the newest authority and a nonnegative readyTick, replacing the authoritative deadline. If the authoritative sequence is at least the tracked prediction sequence, the prediction is resolved. While a newer prediction remains, ReadyAt is the larger of its deadline and the authoritative one. Otherwise ReadyAt is the authoritative deadline. Rejections preserve all state.\n\nIn AbilityChargePool, Configure accepts a positive capacity exactly once and makes all its charges available. Invalid or repeat configuration is inert. TryReserve accepts a positive, never successfully reserved sequence only when a charge is available, deducting one charge and recording a pending reservation. Resolve accepts only a pending sequence. With spent true the charge is depleted; otherwise it is immediately available again. Accepted sequences cannot be reused even after resolution. Refill returns the number restored, limited to depleted charges, returns zero for nonpositive requests, and never refills charges held by pending reservations. Available always reports the number that can be reserved now."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.CorrectionDiscardsResolvedPrediction",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.PendingChargesCannotBeRefilledOrResolvedTwice",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.DeniedCastRestoresChargeAndAuthoritativeReadiness",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.OlderAuthorityKeepsNewerPredictionAndLaterAuthorityCanLowerDeadline",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.InvalidPredictionAndCorrectionLeaveSequencesAvailable",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.RefillCapsAtDepletedAndRejectedReserveDoesNotConsumeSequence",
+      "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.OutOfOrderResultsSettleChargesWithoutRevertingNewerAuthority"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.CorrectionDiscardsResolvedPrediction",
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.PendingChargesCannotBeRefilledOrResolvedTwice",
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.DeniedCastRestoresChargeAndAuthoritativeReadiness"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.OlderAuthorityKeepsNewerPredictionAndLaterAuthorityCanLowerDeadline",
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.InvalidPredictionAndCorrectionLeaveSequencesAvailable",
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.RefillCapsAtDepletedAndRejectedReserveDoesNotConsumeSequence",
+        "AdeapUnityDeliveryPilot.Tests.AbilityPredictionDeliveryTests.OutOfOrderResultsSettleChargesWithoutRevertingNewerAuthority"
+      ],
+      "hiddenFile": "hidden/AbilityPredictionDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateAbilityPredictionDeliveryTests.cs"
+    }
+  },
+  {
+    "caseId": "dialogue-choice-council",
+    "sourceFiles": [
+      "Assets/Scripts/DialogueVisitCursor.cs",
+      "Assets/Scripts/DialogueChoiceBallot.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/DialogueCouncil.cs"
+    ],
+    "partitions": [
+      {
+        "id": "cursor",
+        "sourceFile": "Assets/Scripts/DialogueVisitCursor.cs",
+        "instruction": "In DialogueVisitCursor, Begin accepts only a positive sessionId strictly greater than the last successful one and a positive openingNode. Success updates SessionId and CurrentNode and starts Visit at 1. TryMove accepts only the current active SessionId and exact Visit, requires a positive nextNode different from CurrentNode, and increments Visit once on success. A node may be revisited after moving elsewhere; Visit identifies the occurrence. All rejections preserve state. All three properties start at zero."
+      },
+      {
+        "id": "ballot",
+        "sourceFile": "Assets/Scripts/DialogueChoiceBallot.cs",
+        "instruction": "In DialogueChoiceBallot, Open accepts positive sessionId, visit, and optionCount only when the pair (sessionId, visit) is newer in lexicographic order than the last accepted pair. This means a larger session may restart at visit 1. On success clear votes. TryVote accepts one vote per positive voterId in the current pair, with zero-based option in the range [0, optionCount). Invalid or repeated votes do not replace a vote or consume a voter ID. TryGetWinner is a nonmutating query for the current pair, succeeds only when at least one valid vote exists, and returns the option with most votes, choosing the lowest option index in a tie. All failed winner queries return option -1."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "input": {
+      "text": "Repair a Unity branching dialogue where each visit gathers party votes and advances to the winning branch. Change only Assets/Scripts/DialogueVisitCursor.cs and Assets/Scripts/DialogueChoiceBallot.cs. Preserve their public API. The read-only integration component is already wired to these APIs.\n\nIn DialogueVisitCursor, Begin accepts only a positive sessionId strictly greater than the last successful one and a positive openingNode. Success updates SessionId and CurrentNode and starts Visit at 1. TryMove accepts only the current active SessionId and exact Visit, requires a positive nextNode different from CurrentNode, and increments Visit once on success. A node may be revisited after moving elsewhere; Visit identifies the occurrence. All rejections preserve state. All three properties start at zero.\n\nIn DialogueChoiceBallot, Open accepts positive sessionId, visit, and optionCount only when the pair (sessionId, visit) is newer in lexicographic order than the last accepted pair. This means a larger session may restart at visit 1. On success clear votes. TryVote accepts one vote per positive voterId in the current pair, with zero-based option in the range [0, optionCount). Invalid or repeated votes do not replace a vote or consume a voter ID. TryGetWinner is a nonmutating query for the current pair, succeeds only when at least one valid vote exists, and returns the option with most votes, choosing the lowest option index in a tie. All failed winner queries return option -1."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.CursorRejectsARepeatedVisitEvenAfterReturningToNode",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.BallotCountsEachVoterOnceAndBreaksTiesByOptionIndex",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.WinningChoiceAdvancesCursorAndStartsFreshBallot",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.CursorRejectsInvalidBeginsAndRemembersNewSession",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.InvalidVoteDoesNotConsumeVoterAndOlderBallotCannotEraseVotes",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.RejectedBranchKeepsTheBallotAvailableForRetry",
+      "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.NewSessionAndSubsequentBranchRejectPriorVotes"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.CursorRejectsARepeatedVisitEvenAfterReturningToNode",
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.BallotCountsEachVoterOnceAndBreaksTiesByOptionIndex",
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.WinningChoiceAdvancesCursorAndStartsFreshBallot"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.CursorRejectsInvalidBeginsAndRemembersNewSession",
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.InvalidVoteDoesNotConsumeVoterAndOlderBallotCannotEraseVotes",
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.RejectedBranchKeepsTheBallotAvailableForRetry",
+        "AdeapUnityDeliveryPilot.Tests.DialogueCouncilDeliveryTests.NewSessionAndSubsequentBranchRejectPriorVotes"
+      ],
+      "hiddenFile": "hidden/DialogueCouncilDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateDialogueCouncilDeliveryTests.cs"
+    }
+  }
+]

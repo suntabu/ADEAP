@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TaskRoutingState",
+  "taskId": "urn:example:task:unity-feature-delivery:feature-ready",
+  "stateVersion": 1,
+  "ownerAgentId": "urn:example:agent:unity-game-team:lead",
+  "authority": {
+    "mode": "workflow",
+    "workflowId": "urn:example:workflow:unity-feature-delivery",
+    "workflowRevision": "1",
+    "workflowRunId": "urn:example:workflow-run:unity-feature-delivery:feature-ready"
+  },
+  "groupBinding": {
+    "groupId": "urn:example:group:unity-game-team",
+    "groupRevisionDigest": "sha256:88d34b183bf85450525937db9641468787fd94402447347c183f64b1487d6f47",
+    "groupRunId": "urn:example:group-run:unity-game-team:feature-ready",
+    "ownerMemberId": "lead"
+  }
+}

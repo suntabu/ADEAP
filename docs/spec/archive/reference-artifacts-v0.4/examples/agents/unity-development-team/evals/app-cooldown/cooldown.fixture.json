@@ -1,0 +1,22 @@
+{
+  "fixtureId": "urn:example:fixture:unity-app-cooldown",
+  "fixtureVersion": "1",
+  "project": {
+    "baseSnapshotId": "app-cooldown-project-v1",
+    "isolateEachTrial": true,
+    "resetBeforeTrial": true
+  },
+  "checkPlan": [
+    {
+      "criterionId": "accepts-after-cooldown",
+      "checkId": "unity_interaction_accepts_after_cooldown",
+      "kind": "playmode"
+    },
+    {
+      "criterionId": "ignores-during-cooldown",
+      "checkId": "unity_interaction_ignores_during_cooldown",
+      "kind": "playmode"
+    }
+  ],
+  "checkScope": "当前冻结 Tester 绑定及当次组长批准的隔离工作副本"
+}

@@ -1,0 +1,74 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SystemPairedReport",
+  "reportId": "unity-trip-system-paired-evidence",
+  "plan": {
+    "uri": "plan.json",
+    "digest": "sha256:bf0e6eb213bf33b7427b456d35d8c7a742ed238f2bf1f338cd37f18010c73285"
+  },
+  "registration": {
+    "planDigest": "sha256:bf0e6eb213bf33b7427b456d35d8c7a742ed238f2bf1f338cd37f18010c73285",
+    "lockedAt": "2026-11-27T06:59:00.000Z",
+    "observation": {
+      "uri": "plan-lock.json",
+      "digest": "sha256:bf1d7e5a5417f1b5c12527b55468e1251ca8ce0cc610449d67f36ae7460f6216"
+    }
+  },
+  "arms": [
+    {
+      "caseKey": "unity-trip-restart-1",
+      "side": "baseline",
+      "run": {
+        "uri": "baseline.run.json",
+        "digest": "sha256:440d2384703254ee57f46517a21fd5fd162c68166604b368db42573321b4ec46"
+      }
+    },
+    {
+      "caseKey": "unity-trip-restart-1",
+      "side": "candidate",
+      "run": {
+        "uri": "candidate.run.json",
+        "digest": "sha256:5fb3d31dbae8df4a558d53a176ac486bb0375ca548e7f26b8995cca0d96048e2"
+      }
+    }
+  ],
+  "results": [
+    {
+      "caseKey": "unity-trip-restart-1",
+      "requestId": "req-unity",
+      "baseline": "fail",
+      "candidate": "pass"
+    },
+    {
+      "caseKey": "unity-trip-restart-1",
+      "requestId": "req-trip",
+      "baseline": "pass",
+      "candidate": "pass"
+    }
+  ],
+  "caseResults": [
+    {
+      "caseKey": "unity-trip-restart-1",
+      "baseline": "fail",
+      "candidate": "pass"
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "modelRequests": 7,
+      "toolCalls": 8,
+      "inputTokens": 7300,
+      "outputTokens": 1100,
+      "elapsedMs": 3900
+    },
+    "candidate": {
+      "modelRequests": 7,
+      "toolCalls": 8,
+      "inputTokens": 6310,
+      "outputTokens": 1080,
+      "elapsedMs": 3650
+    }
+  },
+  "outcome": "established",
+  "completedAt": "2026-11-27T07:00:05.000Z"
+}

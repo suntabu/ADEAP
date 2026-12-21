@@ -1,0 +1,234 @@
+[
+  {
+    "caseId": "crafting-material-receipts",
+    "sourceFiles": [
+      "Assets/Scripts/MaterialBank.cs",
+      "Assets/Scripts/CraftReceiptBook.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/WorkshopCrafting.cs"
+    ],
+    "partitions": [
+      {
+        "id": "stock",
+        "sourceFile": "Assets/Scripts/MaterialBank.cs",
+        "instruction": "MaterialBank tracks inventory by material ID. SetStock accepts only positive material IDs and nonnegative amounts. Unknown material stock is zero. TrySpend requires a nonempty recipe with positive IDs and amounts per batch and a positive batch count. Validate all multiplied requirements against stock before spending any material. If any is invalid or unavailable, leave every stock amount unchanged. On success subtract the requested amount from each material."
+      },
+      {
+        "id": "receipts",
+        "sourceFile": "Assets/Scripts/CraftReceiptBook.cs",
+        "instruction": "CraftReceiptBook.BeginWorkshop accepts a strictly increasing positive workshop ID and resets product counts and receipt IDs only on success. CanIssue is non-mutating and true only for a positive unused receipt ID in the active workshop. TryIssue also requires a positive product ID and quantity. Add the quantity exactly once per receipt ID across all products within that workshop. A rejection never consumes the ID or alters totals. Unknown products return zero. Accepted totals fit in Int32."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair material spending and duplicate-safe crafting receipts for a Unity workshop. Change only Assets/Scripts/MaterialBank.cs and Assets/Scripts/CraftReceiptBook.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nMaterialBank tracks inventory by material ID. SetStock accepts only positive material IDs and nonnegative amounts. Unknown material stock is zero. TrySpend requires a nonempty recipe with positive IDs and amounts per batch and a positive batch count. Validate all multiplied requirements against stock before spending any material. If any is invalid or unavailable, leave every stock amount unchanged. On success subtract the requested amount from each material.\n\nCraftReceiptBook.BeginWorkshop accepts a strictly increasing positive workshop ID and resets product counts and receipt IDs only on success. CanIssue is non-mutating and true only for a positive unused receipt ID in the active workshop. TryIssue also requires a positive product ID and quantity. Add the quantity exactly once per receipt ID across all products within that workshop. A rejection never consumes the ID or alters totals. Unknown products return zero. Accepted totals fit in Int32.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.MultiMaterialBatchSpendsScaledCounts",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.OneReceiptCanProduceOnlyOnceAcrossProducts",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.InsufficientStockLeavesReceiptRetryable",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.InvalidIngredientIsAtomicEvenAfterAnAffordableEntry",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.MultiplicationOverflowDoesNotSpendAnything",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.StaleWorkshopsAndBadIssueInputsDoNotConsumeReceipt",
+      "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.DuplicateOrOldIntegratedReceiptCannotSpendStock"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.MultiMaterialBatchSpendsScaledCounts",
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.OneReceiptCanProduceOnlyOnceAcrossProducts",
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.InsufficientStockLeavesReceiptRetryable"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.InvalidIngredientIsAtomicEvenAfterAnAffordableEntry",
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.MultiplicationOverflowDoesNotSpendAnything",
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.StaleWorkshopsAndBadIssueInputsDoNotConsumeReceipt",
+        "AdeapUnityDeliveryPilot.Tests.CraftingMaterialReceiptTests.DuplicateOrOldIntegratedReceiptCannotSpendStock"
+      ],
+      "hiddenFile": "hidden/CraftingMaterialReceiptTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateCraftingMaterialReceiptTests.cs"
+    }
+  },
+  {
+    "caseId": "quest-objective-routing",
+    "sourceFiles": [
+      "Assets/Scripts/ObjectiveProgress.cs",
+      "Assets/Scripts/ObjectiveEventLedger.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/QuestObjectiveRouter.cs"
+    ],
+    "partitions": [
+      {
+        "id": "progress",
+        "sourceFile": "Assets/Scripts/ObjectiveProgress.cs",
+        "instruction": "ObjectiveProgress.BeginQuest accepts a strictly increasing positive quest ID and two positive targets. On success reset Travel and Combat to zero. Objective IDs 1 and 2 mean travel and combat respectively. TryAdd accepts positive progress only for an unfilled valid objective in the current quest. Clamp that counter at its target and change no other counter. Set completedNow true only when the action completes both objectives for the first time. Failed calls set completedNow false and change nothing."
+      },
+      {
+        "id": "ledger",
+        "sourceFile": "Assets/Scripts/ObjectiveEventLedger.cs",
+        "instruction": "ObjectiveEventLedger.BeginQuest accepts a strictly increasing positive quest ID. Clear accepted event IDs only on success. IsNew is non-mutating and true only for a positive event ID not yet recorded in the active quest. TryRemember records such an ID once, returning false without mutation otherwise. The uniqueness scope is the entire quest, including all objectives."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair routing of Unity quest events to travel and combat objectives. Change only Assets/Scripts/ObjectiveProgress.cs and Assets/Scripts/ObjectiveEventLedger.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nObjectiveProgress.BeginQuest accepts a strictly increasing positive quest ID and two positive targets. On success reset Travel and Combat to zero. Objective IDs 1 and 2 mean travel and combat respectively. TryAdd accepts positive progress only for an unfilled valid objective in the current quest. Clamp that counter at its target and change no other counter. Set completedNow true only when the action completes both objectives for the first time. Failed calls set completedNow false and change nothing.\n\nObjectiveEventLedger.BeginQuest accepts a strictly increasing positive quest ID. Clear accepted event IDs only on success. IsNew is non-mutating and true only for a positive event ID not yet recorded in the active quest. TryRemember records such an ID once, returning false without mutation otherwise. The uniqueness scope is the entire quest, including all objectives.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.ProgressClampsEachLaneAndCompletesOnlyWhenBothAreFull",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.LedgerReadDoesNotClaimAndRememberDeduplicates",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.ReplayingOneEventCannotAdvanceAnotherObjective",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.UnknownOrFilledObjectiveDoesNotClaimEvent",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.InvalidRestartCannotResetProgressOrLedger",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.CompletionNotificationSeesCommittedDeduplicationAndBothCounters",
+      "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.InvalidLedgerInputsDoNotRecordAValidEventIdInTheCurrentQuest"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.ProgressClampsEachLaneAndCompletesOnlyWhenBothAreFull",
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.LedgerReadDoesNotClaimAndRememberDeduplicates",
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.ReplayingOneEventCannotAdvanceAnotherObjective"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.UnknownOrFilledObjectiveDoesNotClaimEvent",
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.InvalidRestartCannotResetProgressOrLedger",
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.CompletionNotificationSeesCommittedDeduplicationAndBothCounters",
+        "AdeapUnityDeliveryPilot.Tests.QuestObjectiveRoutingTests.InvalidLedgerInputsDoNotRecordAValidEventIdInTheCurrentQuest"
+      ],
+      "hiddenFile": "hidden/QuestObjectiveRoutingTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateQuestObjectiveRoutingTests.cs"
+    }
+  },
+  {
+    "caseId": "replay-checkpoint-fork",
+    "sourceFiles": [
+      "Assets/Scripts/ReplayFrameStore.cs",
+      "Assets/Scripts/ReplayBranchCursor.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/ReplayCheckpointRouter.cs"
+    ],
+    "partitions": [
+      {
+        "id": "frames",
+        "sourceFile": "Assets/Scripts/ReplayFrameStore.cs",
+        "instruction": "ReplayFrameStore writes independent snapshots by nonnegative frame number. Accept only positive actor IDs. State values may be signed, and an empty snapshot is valid. Write replaces one frame atomically and returns false without mutation on invalid input. TryRead replaces the target dictionary exactly on a hit and leaves it untouched on a miss. Neither live input nor restored dictionary mutations change any stored frame. DiscardAfter removes all frames strictly greater than its argument."
+      },
+      {
+        "id": "branch",
+        "sourceFile": "Assets/Scripts/ReplayBranchCursor.cs",
+        "instruction": "ReplayBranchCursor.Begin requires a strictly increasing positive take ID and a nonnegative initial frame. TryAdvance requires the exact active take ID and the next sequential frame, with no skipped frames or repeats. TryFork requires the exact active old take ID, a strictly greater new take ID, and a nonnegative frame no later than the current frame. A successful fork switches the active take and rewinds the frame. Invalid operations leave TakeId and CurrentFrame unchanged."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair replay checkpoint snapshots and forked timeline cursors. Change only Assets/Scripts/ReplayFrameStore.cs and Assets/Scripts/ReplayBranchCursor.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nReplayFrameStore writes independent snapshots by nonnegative frame number. Accept only positive actor IDs. State values may be signed, and an empty snapshot is valid. Write replaces one frame atomically and returns false without mutation on invalid input. TryRead replaces the target dictionary exactly on a hit and leaves it untouched on a miss. Neither live input nor restored dictionary mutations change any stored frame. DiscardAfter removes all frames strictly greater than its argument.\n\nReplayBranchCursor.Begin requires a strictly increasing positive take ID and a nonnegative initial frame. TryAdvance requires the exact active take ID and the next sequential frame, with no skipped frames or repeats. TryFork requires the exact active old take ID, a strictly greater new take ID, and a nonnegative frame no later than the current frame. A successful fork switches the active take and rewinds the frame. Invalid operations leave TakeId and CurrentFrame unchanged.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.FrameStoreSnapshotsReplaceAndIsolateActorState",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.CursorAcceptsOnlyTheExactSequentialStepOfTheCurrentTake",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.ForkRestoresCheckpointAndDiscardsOldFuture",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.InvalidFrameWriteIsAtomicAndReadMissIsInert",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.InvalidForkDoesNotAdvanceTakeOrMutateLiveActors",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.StaleTakeCannotOverwriteTheNewFuture",
+      "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.DiscardRetainsExactBoundaryAndRestoringEmptyRemovesActors"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.FrameStoreSnapshotsReplaceAndIsolateActorState",
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.CursorAcceptsOnlyTheExactSequentialStepOfTheCurrentTake",
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.ForkRestoresCheckpointAndDiscardsOldFuture"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.InvalidFrameWriteIsAtomicAndReadMissIsInert",
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.InvalidForkDoesNotAdvanceTakeOrMutateLiveActors",
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.StaleTakeCannotOverwriteTheNewFuture",
+        "AdeapUnityDeliveryPilot.Tests.ReplayCheckpointForkTests.DiscardRetainsExactBoundaryAndRestoringEmptyRemovesActors"
+      ],
+      "hiddenFile": "hidden/ReplayCheckpointForkTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateReplayCheckpointForkTests.cs"
+    }
+  },
+  {
+    "caseId": "animation-input-buffer",
+    "sourceFiles": [
+      "Assets/Scripts/AnimationCueWindow.cs",
+      "Assets/Scripts/InputCommandBuffer.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/AnimationInputRouter.cs"
+    ],
+    "partitions": [
+      {
+        "id": "cue",
+        "sourceFile": "Assets/Scripts/AnimationCueWindow.cs",
+        "instruction": "AnimationCueWindow.Start requires a strictly increasing positive token and a nonempty window with finite times opensAt and closesAt, opensAt at least zero. CanTake is non-mutating and true only for the active token in the half-open window [opensAt, closesAt), if that cue has not been consumed. TryTake consumes such a cue once. Duplicate or invalid starts and rejected takes do not change the active cue or its consumption state."
+      },
+      {
+        "id": "buffer",
+        "sourceFile": "Assets/Scripts/InputCommandBuffer.cs",
+        "instruction": "InputCommandBuffer.Offer accepts only a strictly increasing positive command ID with a positive lifetime. A new accepted command replaces the prior pending one. Retain the highest accepted ID after consumption or expiration. TryPeek gives the pending ID only in the half-open interval [nowOfOffer, nowOfOffer + lifetime), without consuming it. Consume requires the exact pending ID at a valid time and removes it once. Failed peeks give ID 0. Invalid offers and failed consumes leave state unchanged. All time arguments are finite and nonnegative."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair Unity animation cue gating and buffered combat input. Change only Assets/Scripts/AnimationCueWindow.cs and Assets/Scripts/InputCommandBuffer.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nAnimationCueWindow.Start requires a strictly increasing positive token and a nonempty window with finite times opensAt and closesAt, opensAt at least zero. CanTake is non-mutating and true only for the active token in the half-open window [opensAt, closesAt), if that cue has not been consumed. TryTake consumes such a cue once. Duplicate or invalid starts and rejected takes do not change the active cue or its consumption state.\n\nInputCommandBuffer.Offer accepts only a strictly increasing positive command ID with a positive lifetime. A new accepted command replaces the prior pending one. Retain the highest accepted ID after consumption or expiration. TryPeek gives the pending ID only in the half-open interval [nowOfOffer, nowOfOffer + lifetime), without consuming it. Consume requires the exact pending ID at a valid time and removes it once. Failed peeks give ID 0. Invalid offers and failed consumes leave state unchanged. All time arguments are finite and nonnegative.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.CueAllowsOpeningBoundaryAndConsumesOnce",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.BufferExpiresAtDeadlineButOnlyAfterOffer",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.CueWithValidInputFiresExactlyOnePair",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.EmptyBufferDoesNotConsumeCueAndOldMarkerDoesNotConsumeNewInput",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.ClosingBoundaryKeepsInputAvailableForNextAnimation",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.ReplacementAndConsumptionKeepTheCommandHighWater",
+      "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.InvalidStartsLeaveAnAlreadyConsumedCueClosed"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.CueAllowsOpeningBoundaryAndConsumesOnce",
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.BufferExpiresAtDeadlineButOnlyAfterOffer",
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.CueWithValidInputFiresExactlyOnePair"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.EmptyBufferDoesNotConsumeCueAndOldMarkerDoesNotConsumeNewInput",
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.ClosingBoundaryKeepsInputAvailableForNextAnimation",
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.ReplacementAndConsumptionKeepTheCommandHighWater",
+        "AdeapUnityDeliveryPilot.Tests.AnimationInputBufferTests.InvalidStartsLeaveAnAlreadyConsumedCueClosed"
+      ],
+      "hiddenFile": "hidden/AnimationInputBufferTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateAnimationInputBufferTests.cs"
+    }
+  }
+]

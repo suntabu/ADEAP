@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directories:
+      - /editor/src/*
+      - /editor/tests/*
+      - /evaluation/*/CSharp
+      - /runtime/python/Replay
+      - /third_party/json-everything/*
+    schedule:
+      interval: weekly

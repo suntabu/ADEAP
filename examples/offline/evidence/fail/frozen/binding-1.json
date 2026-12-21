@@ -1,0 +1,108 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentSnapshot",
+  "target": {
+    "kind": "group",
+    "id": "urn:example:offline:orders"
+  },
+  "createdAt": "2026-12-21T00:00:00Z",
+  "snapshotId": "local-205cf12b8b588ad7",
+  "effectiveConfiguration": {
+    "capability": {
+      "capabilityId": "urn:fulfillment:review",
+      "description": "复核发货单和通知，确认单据齐全、订单号和状态一致。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "orderId",
+          "sku",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "members": [
+        {
+          "memberId": "supervisor",
+          "writeScope": [],
+          "agentId": "urn:fulfillment:supervisor",
+          "snapshot": {
+            "uri": "binding-2.json",
+            "digest": "sha256:7467697ff4b20698b0391fc4370f1c58942183cf99814cf60158ee648b7203a2"
+          }
+        },
+        {
+          "memberId": "clerk",
+          "writeScope": [
+            "dispatch.json",
+            "notice.json"
+          ],
+          "agentId": "urn:fulfillment:clerk",
+          "snapshot": {
+            "uri": "binding-3.json",
+            "digest": "sha256:af677a3c5117e49b3a83169b1960e06783ec1f3b417866960cd9309f9bd54ca2"
+          }
+        }
+      ],
+      "policy": {
+        "selection": "all",
+        "delegateBy": [
+          "supervisor"
+        ],
+        "submitBy": "supervisor",
+        "requiredChecks": [
+          "association"
+        ],
+        "maxParallel": 1,
+        "execution": {
+          "review": "on_delegation",
+          "maxReworkRounds": 0,
+          "finalBudgetReserve": {
+            "modelRequests": 1,
+            "inputTokens": 4096,
+            "outputTokens": 400,
+            "toolCalls": 0,
+            "elapsedMs": 1000
+          },
+          "reviewRule": {
+            "checkerId": "urn:adeap:checker:json-equals",
+            "version": "1",
+            "configuration": {
+              "uri": "binding-1.review.json",
+              "digest": "sha256:66adb7c9876eacd1895c2d2a0340ef2584a17a3df7909aed9384e9691fcfb2d8"
+            }
+          }
+        }
+      }
+    }
+  }
+}

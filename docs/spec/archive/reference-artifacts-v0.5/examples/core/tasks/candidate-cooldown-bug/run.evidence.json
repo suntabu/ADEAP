@@ -1,0 +1,100 @@
+{
+  "taskId": "candidate-cooldown-bug",
+  "planDigest": "sha256:e5cd1832260b8a87eca8682fa0dfa85962cdf802715cac6dd335877b8aec5e69",
+  "revisionDigest": "sha256:6ffe1385b99c13d01d25ccbc697575068661caab42ae9a5cdd907cfd70246121",
+  "actualConfigurationDigest": "sha256:bd3c2ded6fe8088c0db1e39136898f1d64cb2842b1d3a747974f7c21e233348a",
+  "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+  "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "usage": {
+    "modelRequests": 3,
+    "toolCalls": 3,
+    "inputTokens": 2400,
+    "outputTokens": 400,
+    "elapsedMs": 900
+  },
+  "usageComplete": true,
+  "startedAt": "2026-11-23T00:00:10Z",
+  "completedAt": "2026-11-23T00:00:10.900Z",
+  "isolation": {
+    "workspaceId": "candidate-cooldown-bug",
+    "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+    "scoreInputsHidden": true
+  },
+  "noHoldoutAccess": true,
+  "participants": [
+    {
+      "memberId": "lead",
+      "instanceId": "candidate-cooldown-bug/lead",
+      "revisionDigest": "sha256:43e0f4de02714d5ad96ddc4bf2d8920c3c68d20a9e389e15181495ab3833b9cb",
+      "configurationDigest": "sha256:9e4881adf6e6bca50f2ebf623e3976111c1d46c9d9ee0ec7227fa45d51661edb",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "memberId": "developer",
+      "instanceId": "candidate-cooldown-bug/developer",
+      "revisionDigest": "sha256:349c395c5260753d2e0075591e41e5ae72d4aa9e7c46044eaa7886e552d2ebe9",
+      "configurationDigest": "sha256:7628a4c1caa584e80e301f78fbf6f627a3c2fe510f277ac887934b1daadd52fe",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    }
+  ],
+  "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded",
+  "submission": {
+    "status": "committed",
+    "by": "lead",
+    "artifactSetDigest": "sha256:2fe1d8ed87975355f4bdc0db1af6045508a2969fa5b8e08c975364a903deaded"
+  },
+  "mode": "demonstration",
+  "protocolVersion": "0.5",
+  "kind": "RunRecord",
+  "producerId": "urn:example:host:local-core",
+  "recordVersion": "1",
+  "acceptedAt": "2026-11-23T00:00:10Z",
+  "admitted": true,
+  "terminalObserved": true,
+  "notStarted": false,
+  "noDelivery": false,
+  "effectsSettled": true,
+  "deadlineAt": "2026-11-23T00:00:15.000Z",
+  "outputDigest": "sha256:3200fc1fb5f43bcd9d31d4f6b7c8ef20ac460885fc621890d10904badf52b162"
+}

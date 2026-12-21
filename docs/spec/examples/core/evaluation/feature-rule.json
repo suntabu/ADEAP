@@ -1,0 +1,16 @@
+{
+  "format": "nunit3",
+  "successExitCode": 0,
+  "requiredTests": [
+    "CooldownTests.RechargeAllowed"
+  ],
+  "invocation": {
+    "resourceId": "fixture-nunit-runner",
+    "version": "fixture-1",
+    "arguments": [
+      "run",
+      "Cooldown.Tests.dll"
+    ],
+    "implementationDigest": "sha256:fea675f1b1d5450338476cb3fb4f133cb87a948ea21e29bbaaa258f1f8d41d26"
+  }
+}

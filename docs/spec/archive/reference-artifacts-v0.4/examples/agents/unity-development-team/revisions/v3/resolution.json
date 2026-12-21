@@ -1,0 +1,44 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:0aadb5e30d17739078368625d951f6df9018b082c5e517aacc15abc6a775e4ea",
+  "fields": [
+    {
+      "path": "/settings/entryMemberId",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/members",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/allowedRoutes",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxChildren",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxParallel",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/routingMode",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "宿主工作流决定开发、审核、测试及返工的顺序。"
+    },
+    {
+      "path": "/settings/workflow",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "固定审核门槛、变更集绑定和最多两次开发尝试。"
+    }
+  ]
+}

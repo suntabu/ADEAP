@@ -1,0 +1,9 @@
+{
+  "policyId": "urn:example:policy:unity-development-team:tester-check",
+  "policyVersion": "3",
+  "workspace": "review-approved-isolated-snapshot",
+  "projectAccess": "read_only",
+  "requireCurrentTaskReviewApproval": true,
+  "requireRegisteredChecks": true,
+  "restrictToApprovedTaskCriteria": true
+}

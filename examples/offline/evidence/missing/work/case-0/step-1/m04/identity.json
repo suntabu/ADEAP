@@ -1,0 +1,8 @@
+{
+  "member": "supervisor",
+  "eventId": "R102",
+  "agentId": "urn:fulfillment:supervisor",
+  "snapshotDigest": "sha256:7467697ff4b20698b0391fc4370f1c58942183cf99814cf60158ee648b7203a2",
+  "round": 1,
+  "startedAt": "2026-12-21T00:00:00Z"
+}

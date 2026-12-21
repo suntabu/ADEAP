@@ -1,0 +1,683 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "SystemPairedRun",
+  "caseKey": "unity-trip-restart-1",
+  "side": "baseline",
+  "mode": "demonstration",
+  "snapshot": {
+    "uri": "baseline.snapshot.v1.json",
+    "digest": "sha256:840d24f64f4360cb9c21c1ef0c47ae86766c17ac2d9ae59dc3cadeeccb283eb4"
+  },
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "eventStream": {
+    "uri": "event-stream.json",
+    "digest": "sha256:5adb46b697a359de1e3b9cf01ac8a0af3b65a30d7012adb3c117c83ed949953a"
+  },
+  "initialState": {
+    "uri": "initial-state.json",
+    "digest": "sha256:689b4bc6066bb506b8f84818f3e10ca6f8532520853475c8b6fce846d9f26358"
+  },
+  "window": {
+    "fromAt": "2026-11-27T07:00:00.000Z",
+    "throughAt": "2026-11-27T07:00:05.000Z"
+  },
+  "record": {
+    "uri": "baseline.record.json",
+    "digest": "sha256:5037eabf64df3a931af4860eb362eab94d82d6279a888fa04742e3b62b430639"
+  },
+  "requests": [
+    {
+      "requestId": "req-unity",
+      "outcome": "fail",
+      "reason": "timed_out",
+      "observedAt": "2026-11-27T07:00:03.900Z",
+      "result": {
+        "uri": "baseline.unity.timeout.json",
+        "digest": "sha256:6527a9c1386857e0bade2dbf67a508950821b00adc4edfe41ee580c6ec59d7be"
+      }
+    },
+    {
+      "requestId": "req-trip",
+      "outcome": "pass",
+      "reason": "delivered",
+      "observedAt": "2026-11-27T07:00:01.250Z",
+      "result": {
+        "uri": "baseline.trip.delivery.json",
+        "digest": "sha256:875501780d242c6953f9563bb9f4008c6dfc418f0db9281e5a4ca4760c9d1035"
+      }
+    }
+  ],
+  "usage": {
+    "modelRequests": 7,
+    "toolCalls": 8,
+    "inputTokens": 7300,
+    "outputTokens": 1100,
+    "elapsedMs": 3900
+  },
+  "ledger": {
+    "budget": {
+      "modelRequests": 8,
+      "toolCalls": 10,
+      "inputTokens": 8000,
+      "outputTokens": 1600,
+      "elapsedMs": 5000
+    },
+    "events": [
+      {
+        "seq": 1,
+        "reservationId": "solo-model-1",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.010Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 975,
+          "outputTokens": 175
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 2,
+        "reservationId": "solo-model-1",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.095Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 900,
+          "outputTokens": 150
+        },
+        "chargeId": "physical/solo-model-1",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 3,
+        "reservationId": "solo-probe-unused",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.145Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 4,
+        "reservationId": "solo-probe-unused",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.155Z",
+        "action": "release",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 5,
+        "reservationId": "solo-tool-1",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.200Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 6,
+        "reservationId": "solo-tool-1",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.245Z",
+        "action": "unknown",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 7,
+        "reservationId": "solo-model-2",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.350Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1075,
+          "outputTokens": 185
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 8,
+        "reservationId": "solo-tool-1",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.361Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-1",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 9,
+        "reservationId": "solo-model-2",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.480Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1000,
+          "outputTokens": 160
+        },
+        "chargeId": "physical/solo-model-2",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 10,
+        "reservationId": "solo-tool-2",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.510Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 11,
+        "reservationId": "solo-tool-2",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.530Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-2",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 12,
+        "reservationId": "solo-model-3",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.560Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1275,
+          "outputTokens": 165
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 13,
+        "reservationId": "solo-model-3",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.680Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1200,
+          "outputTokens": 140
+        },
+        "chargeId": "physical/solo-model-3",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 14,
+        "reservationId": "solo-tool-3",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.750Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 15,
+        "reservationId": "solo-tool-3",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.790Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-3",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 16,
+        "reservationId": "solo-model-4",
+        "actorId": "single",
+        "requestId": "req-trip",
+        "at": "2026-11-27T07:00:00.860Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1075,
+          "outputTokens": 185
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 17,
+        "reservationId": "solo-model-4",
+        "actorId": "single",
+        "requestId": "req-trip",
+        "at": "2026-11-27T07:00:01.000Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1000,
+          "outputTokens": 160
+        },
+        "chargeId": "physical/solo-model-4",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 18,
+        "reservationId": "solo-model-5",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.300Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1075,
+          "outputTokens": 195
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 19,
+        "reservationId": "solo-model-5",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.410Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1000,
+          "outputTokens": 170
+        },
+        "chargeId": "physical/solo-model-5",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 20,
+        "reservationId": "solo-tool-4",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.470Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 21,
+        "reservationId": "solo-tool-4",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.530Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-4",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 22,
+        "reservationId": "solo-tool-5",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.710Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 23,
+        "reservationId": "solo-tool-5",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.820Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-5",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 24,
+        "reservationId": "solo-tool-6",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.960Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 25,
+        "reservationId": "solo-tool-6",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.040Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-6",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 26,
+        "reservationId": "solo-model-6",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.100Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1275,
+          "outputTokens": 195
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 27,
+        "reservationId": "solo-model-6",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.300Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1200,
+          "outputTokens": 170
+        },
+        "chargeId": "physical/solo-model-6",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 28,
+        "reservationId": "solo-tool-7",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.400Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 29,
+        "reservationId": "solo-tool-7",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.480Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-7",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 30,
+        "reservationId": "solo-model-7",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.650Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1075,
+          "outputTokens": 175
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 31,
+        "reservationId": "solo-model-7",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.780Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1000,
+          "outputTokens": 150
+        },
+        "chargeId": "physical/solo-model-7",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 32,
+        "reservationId": "solo-tool-8",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.000Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      },
+      {
+        "seq": 33,
+        "reservationId": "solo-tool-8",
+        "actorId": "single",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.120Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/solo-tool-8",
+        "observation": {
+          "uri": "baseline.resources.json",
+          "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+        }
+      }
+    ],
+    "coverage": {
+      "settled": true,
+      "observation": {
+        "uri": "baseline.resources.json",
+        "digest": "sha256:791dce708d5e6e317130bf0f2f8bb62c2930f91903ee55588eaef89a89b58a75"
+      }
+    }
+  }
+}

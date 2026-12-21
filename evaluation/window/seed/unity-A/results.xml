@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.0932844">
+  <test-suite type="TestSuite" id="1000" name="project" fullname="project" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.093284" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <failure>
+      <message>One or more child tests had errors</message>
+    </failure>
+    <test-suite type="Assembly" id="1004" name="AdeapUnityCooldown.Tests.dll" fullname="AdeapUnityCooldown.Tests.dll" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.076944" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <failure>
+        <message>One or more child tests had errors</message>
+      </failure>
+      <test-suite type="TestSuite" id="1005" name="AdeapUnityCooldown" fullname="AdeapUnityCooldown" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.075775" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <failure>
+          <message>One or more child tests had errors</message>
+        </failure>
+        <test-suite type="TestSuite" id="1006" name="Tests" fullname="AdeapUnityCooldown.Tests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.075187" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <failure>
+            <message>One or more child tests had errors</message>
+          </failure>
+          <test-suite type="TestFixture" id="1001" name="InteractionCooldownTests" fullname="AdeapUnityCooldown.Tests.InteractionCooldownTests" classname="AdeapUnityCooldown.Tests.InteractionCooldownTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.070231" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <failure>
+              <message>One or more child tests had errors</message>
+            </failure>
+            <test-case id="1002" name="AcceptsAfterCooldown" fullname="AdeapUnityCooldown.Tests.InteractionCooldownTests.AcceptsAfterCooldown" methodname="AcceptsAfterCooldown" classname="AdeapUnityCooldown.Tests.InteractionCooldownTests" runstate="Runnable" seed="142525795" result="Failed" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.040809" asserts="0">
+              <failure>
+                <message>  The cooldown should follow the four interaction expectations.
+  Expected: &lt;empty&gt;
+  But was:  &lt; "The configured cooldown has expired.", "The next cooldown has expired." &gt;
+</message>
+                </failure>
+              </test-case>
+            <test-case id="1003" name="IgnoresDuringCooldown" fullname="AdeapUnityCooldown.Tests.InteractionCooldownTests.IgnoresDuringCooldown" methodname="IgnoresDuringCooldown" classname="AdeapUnityCooldown.Tests.InteractionCooldownTests" runstate="Runnable" seed="1420185900" result="Passed" start-time="2026-11-27 09:12:14Z" end-time="2026-11-27 09:12:14Z" duration="0.005143" asserts="0">
+              </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

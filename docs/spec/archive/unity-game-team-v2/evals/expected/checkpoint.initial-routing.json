@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TaskRoutingState",
+  "taskId": "urn:example:task:unity-feature-delivery:v2:checkpoint",
+  "stateVersion": 1,
+  "ownerAgentId": "urn:example:agent:unity-game-team:lead",
+  "authority": {
+    "mode": "workflow",
+    "workflowId": "urn:example:workflow:unity-feature-delivery",
+    "workflowRevision": "2",
+    "workflowRunId": "urn:example:workflow-run:unity-feature-delivery:v2:checkpoint"
+  },
+  "groupBinding": {
+    "groupId": "urn:example:group:unity-game-team",
+    "groupRevisionDigest": "sha256:17d801ca46bc9e107f23edb7903291906a98d28c245b9957dda76551e26bbd5b",
+    "groupRunId": "urn:example:group-run:unity-game-team:v2:checkpoint",
+    "ownerMemberId": "lead"
+  }
+}

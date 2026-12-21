@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentRevision",
+  "target": {
+    "kind": "group",
+    "id": "urn:libicrabot:adeap:unity-delivery:group:on-demand"
+  },
+  "revisionId": "delegate-control-v2",
+  "configurationDigest": "sha256:c67b2d4c238977c479b32b812bad3a7834fa1a671bb60a1d8a26735a2ffd8cba",
+  "effectiveConfiguration": {
+    "uri": "effective.json",
+    "digest": "sha256:c67b2d4c238977c479b32b812bad3a7834fa1a671bb60a1d8a26735a2ffd8cba"
+  },
+  "sourceDefinition": {
+    "uri": "agent.definition.json",
+    "digest": "sha256:10243140e09e08c2aebdd51a23494017f600bbdd6ca5b7397b14e689db9cfee5"
+  },
+  "resolution": {
+    "uri": "resolution.json",
+    "digest": "sha256:e727f5d36720ea247bef2195590f7929f442c7638fb1d639cdc4fcc390b360ef"
+  },
+  "skillCatalog": {
+    "uri": "../delivery.skills.json",
+    "digest": "sha256:762209dcabc19ba6322159ce70ebc9b874f361baac67d9b4e499b9d7ae46d641"
+  }
+}

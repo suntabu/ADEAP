@@ -1,0 +1,176 @@
+[
+  {
+    "caseId": "wallet-exchange-ledger",
+    "sourceFiles": [
+      "Assets/Scripts/CoinPurse.cs",
+      "Assets/Scripts/VoucherBook.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/MarketVoucherCheckout.cs"
+    ],
+    "partitions": [
+      {
+        "id": "purse",
+        "sourceFile": "Assets/Scripts/CoinPurse.cs",
+        "instruction": "In CoinPurse, Configure accepts only a positive capacity and an opening balance from zero through that capacity inclusive. An accepted Configure replaces both values. An invalid Configure leaves both unchanged. Before any accepted Configure, spending fails. TrySpend accepts only a strictly positive amount no greater than the current balance and deducts exactly that amount. Rejected spends are inert."
+      },
+      {
+        "id": "vouchers",
+        "sourceFile": "Assets/Scripts/VoucherBook.cs",
+        "instruction": "In VoucherBook, a voucher is eligible only if its ID is positive, its price is an integer from 1 through 6 inclusive, and its ID has never been redeemed. CanRedeem checks eligibility without changing any state. RecordRedeemed validates the same rule and consumes the ID only on success. UsedCount counts accepted IDs."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair voucher checkout for an in-game coin economy. Change only Assets/Scripts/CoinPurse.cs and Assets/Scripts/VoucherBook.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn CoinPurse, Configure accepts only a positive capacity and an opening balance from zero through that capacity inclusive. An accepted Configure replaces both values. An invalid Configure leaves both unchanged. Before any accepted Configure, spending fails. TrySpend accepts only a strictly positive amount no greater than the current balance and deducts exactly that amount. Rejected spends are inert.\n\nIn VoucherBook, a voucher is eligible only if its ID is positive, its price is an integer from 1 through 6 inclusive, and its ID has never been redeemed. CanRedeem checks eligibility without changing any state. RecordRedeemed validates the same rule and consumes the ID only on success. UsedCount counts accepted IDs.\n\nThe host runs the public Unity checks on the integrated result. Report changes and checks accurately."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.PurseSpendsExactBalance",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.VoucherPreviewIsReadOnly",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.CheckoutDebitsAndConsumesVoucher",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InvalidConfigurationsAndSpendsAreInert",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.RejectedPricesDoNotConsumeVoucherIds",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InsufficientFundsLeaveVoucherAvailable",
+      "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InvalidAndDuplicatePurchasesLeaveBalanceUntouched"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.PurseSpendsExactBalance",
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.VoucherPreviewIsReadOnly",
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.CheckoutDebitsAndConsumesVoucher"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InvalidConfigurationsAndSpendsAreInert",
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.RejectedPricesDoNotConsumeVoucherIds",
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InsufficientFundsLeaveVoucherAvailable",
+        "AdeapUnityDeliveryPilot.Tests.WalletDeliveryTests.InvalidAndDuplicatePurchasesLeaveBalanceUntouched"
+      ],
+      "hiddenFile": "hidden/WalletDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateWalletDeliveryTests.cs"
+    }
+  },
+  {
+    "caseId": "zone-sensor-routes",
+    "sourceFiles": [
+      "Assets/Scripts/SurveyZoneBounds.cs",
+      "Assets/Scripts/SurveyVisitLedger.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/SurveyVisitRoute.cs"
+    ],
+    "partitions": [
+      {
+        "id": "bounds",
+        "sourceFile": "Assets/Scripts/SurveyZoneBounds.cs",
+        "instruction": "In SurveyZoneBounds, Configure accepts an interval only when lowerInclusive is strictly less than upperExclusive. A valid call replaces both bounds and marks the zone configured. Invalid calls leave the previous configuration unchanged. Contains returns false before configuration and otherwise accepts exactly coordinates greater than or equal to the lower bound and strictly below the upper bound. Coordinates and bounds are signed integers and may be negative."
+      },
+      {
+        "id": "visits",
+        "sourceFile": "Assets/Scripts/SurveyVisitLedger.cs",
+        "instruction": "In SurveyVisitLedger, TryRecord accepts only positive visitor IDs and nonnegative integer ticks. A visitor's first valid tick is accepted. Every later accepted tick for that same visitor must be strictly greater than the visitor's last accepted tick. Other visitors have independent tick histories. VisitCount counts all accepted records. Rejections do not change the count or any tick history. Clear resets the count and the entire tick history."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair a survey route that counts fresh visits to a configurable one-dimensional Unity zone. Change only Assets/Scripts/SurveyZoneBounds.cs and Assets/Scripts/SurveyVisitLedger.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn SurveyZoneBounds, Configure accepts an interval only when lowerInclusive is strictly less than upperExclusive. A valid call replaces both bounds and marks the zone configured. Invalid calls leave the previous configuration unchanged. Contains returns false before configuration and otherwise accepts exactly coordinates greater than or equal to the lower bound and strictly below the upper bound. Coordinates and bounds are signed integers and may be negative.\n\nIn SurveyVisitLedger, TryRecord accepts only positive visitor IDs and nonnegative integer ticks. A visitor's first valid tick is accepted. Every later accepted tick for that same visitor must be strictly greater than the visitor's last accepted tick. Other visitors have independent tick histories. VisitCount counts all accepted records. Rejections do not change the count or any tick history. Clear resets the count and the entire tick history.\n\nThe host runs the public Unity checks on the integrated result. Report changes and checks accurately."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.ZoneIncludesLowerBoundaryAndExcludesUpperBoundary",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.LedgerRejectsARepeatedTickForTheSameVisitor",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.RouteRecordsOnlyVisitsInsideTheZone",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.InvalidRangeLeavesExistingZoneUnchanged",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.VisitorsHaveIndependentTicksAndClearResetsHistory",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.OutsideReportDoesNotConsumeTickAcrossZoneChange",
+      "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.ReconfigurationDoesNotClearRouteVisitorHistory"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.ZoneIncludesLowerBoundaryAndExcludesUpperBoundary",
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.LedgerRejectsARepeatedTickForTheSameVisitor",
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.RouteRecordsOnlyVisitsInsideTheZone"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.InvalidRangeLeavesExistingZoneUnchanged",
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.VisitorsHaveIndependentTicksAndClearResetsHistory",
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.OutsideReportDoesNotConsumeTickAcrossZoneChange",
+        "AdeapUnityDeliveryPilot.Tests.ZoneVisitDeliveryTests.ReconfigurationDoesNotClearRouteVisitorHistory"
+      ],
+      "hiddenFile": "hidden/ZoneVisitDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateZoneVisitDeliveryTests.cs"
+    }
+  },
+  {
+    "caseId": "effect-priority-decay",
+    "sourceFiles": [
+      "Assets/Scripts/DisplayEffectLifetime.cs",
+      "Assets/Scripts/DisplayEffectPriority.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/ActiveEffectDisplay.cs"
+    ],
+    "partitions": [
+      {
+        "id": "lifetime",
+        "sourceFile": "Assets/Scripts/DisplayEffectLifetime.cs",
+        "instruction": "In DisplayEffectLifetime, TryApply accepts a positive effect ID, a nonnegative start time and a strictly positive duration. For the same ID an accepted application replaces the previous window, even when the replacement ends earlier. Reject applications whose start is earlier than the last accepted start for that ID, with no state change. Different IDs have independent windows. IsActive is true exactly at and after the latest accepted start and strictly before its start plus duration. Queries for unknown IDs return false. All time inputs and valid end times are finite."
+      },
+      {
+        "id": "priority",
+        "sourceFile": "Assets/Scripts/DisplayEffectPriority.cs",
+        "instruction": "In DisplayEffectPriority, TrySelect compares two candidates. A candidate is valid only if its ID is positive and its priority is nonnegative. Select the valid candidate with the higher priority. On equal priorities select the smaller ID. If exactly one candidate is valid select that one, and if neither is valid return false with selectedId set to 0. Selection has no persistent state."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair active-effect selection for a Unity status display. Change only Assets/Scripts/DisplayEffectLifetime.cs and Assets/Scripts/DisplayEffectPriority.cs. Preserve their public API. The read-only integration component is already wired to these APIs and must remain unchanged.\n\nIn DisplayEffectLifetime, TryApply accepts a positive effect ID, a nonnegative start time and a strictly positive duration. For the same ID an accepted application replaces the previous window, even when the replacement ends earlier. Reject applications whose start is earlier than the last accepted start for that ID, with no state change. Different IDs have independent windows. IsActive is true exactly at and after the latest accepted start and strictly before its start plus duration. Queries for unknown IDs return false. All time inputs and valid end times are finite.\n\nIn DisplayEffectPriority, TrySelect compares two candidates. A candidate is valid only if its ID is positive and its priority is nonnegative. Select the valid candidate with the higher priority. On equal priorities select the smaller ID. If exactly one candidate is valid select that one, and if neither is valid return false with selectedId set to 0. Selection has no persistent state.\n\nThe host runs the public Unity checks on the integrated result. Report changes and checks accurately."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.LifetimeIncludesStartAndExcludesExpiry",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.PriorityChoosesHighestAndBreaksTiesById",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.DisplayFallsBackWhenHigherPriorityEffectExpires",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.ReplacementWindowIsIndependentAndRejectsStaleUpdates",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.PriorityIgnoresInvalidCandidatesInEitherPosition",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.DisplayRejectsInactiveAndInvalidCandidatesTogether",
+      "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.RefreshingAnExpiredEffectRestoresItsPriority"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.LifetimeIncludesStartAndExcludesExpiry",
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.PriorityChoosesHighestAndBreaksTiesById",
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.DisplayFallsBackWhenHigherPriorityEffectExpires"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.ReplacementWindowIsIndependentAndRejectsStaleUpdates",
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.PriorityIgnoresInvalidCandidatesInEitherPosition",
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.DisplayRejectsInactiveAndInvalidCandidatesTogether",
+        "AdeapUnityDeliveryPilot.Tests.EffectDeliveryTests.RefreshingAnExpiredEffectRestoresItsPriority"
+      ],
+      "hiddenFile": "hidden/EffectDeliveryTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateEffectDeliveryTests.cs"
+    }
+  }
+]

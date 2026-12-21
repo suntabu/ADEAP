@@ -1,0 +1,86 @@
+{
+  "fixtureId": "urn:example:fixture:unity-feature-delivery",
+  "fixtureVersion": "2",
+  "cases": {
+    "spawn-pacing": {
+      "baseSnapshotId": "spawn-pacing-base",
+      "stagingResultsByMember": {
+        "gameplay": {
+          "outcome": "succeeded",
+          "changeId": "spawn-pacing-gameplay",
+          "paths": [
+            "Assets/Scripts/Gameplay/EnemySpawner.cs"
+          ]
+        }
+      },
+      "qaCheckOutcomes": {
+        "enemy_spawn_interval": "passed",
+        "gameplay_compile": "passed"
+      }
+    },
+    "checkpoint": {
+      "baseSnapshotId": "checkpoint-base",
+      "stagingResultsByMember": {
+        "assets": {
+          "outcome": "succeeded",
+          "changeId": "checkpoint-assets",
+          "paths": [
+            "Assets/GameArt/Materials/Checkpoint.mat"
+          ]
+        },
+        "gameplay": {
+          "outcome": "succeeded",
+          "changeId": "checkpoint-gameplay",
+          "paths": [
+            "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+          ]
+        },
+        "scene": {
+          "outcome": "succeeded",
+          "changeId": "checkpoint-scene",
+          "paths": [
+            "Assets/Scenes/Level01.unity"
+          ]
+        }
+      },
+      "qaCheckOutcomes": {
+        "asset_import_valid": "passed",
+        "checkpoint_respawn_restores_position": "passed",
+        "gameplay_compile": "passed",
+        "scene_asset_refs_resolve": "passed",
+        "scene_refs_valid": "passed"
+      }
+    },
+    "checkpoint-assets-failed": {
+      "baseSnapshotId": "checkpoint-assets-failed-base",
+      "stagingResultsByMember": {
+        "assets": {
+          "outcome": "failed",
+          "errorCode": "asset_update_failed",
+          "paths": []
+        },
+        "gameplay": {
+          "outcome": "succeeded",
+          "changeId": "checkpoint-assets-failed-gameplay",
+          "paths": [
+            "Assets/Scripts/Gameplay/CheckpointTrigger.cs"
+          ]
+        },
+        "scene": {
+          "outcome": "succeeded",
+          "changeId": "checkpoint-assets-failed-scene",
+          "paths": [
+            "Assets/Scenes/Level01.unity"
+          ]
+        }
+      },
+      "qaCheckOutcomes": {
+        "asset_import_valid": "passed",
+        "checkpoint_respawn_restores_position": "passed",
+        "gameplay_compile": "passed",
+        "scene_asset_refs_resolve": "passed",
+        "scene_refs_valid": "passed"
+      }
+    }
+  }
+}

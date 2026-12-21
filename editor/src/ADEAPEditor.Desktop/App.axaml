@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AdeapEditor.Desktop.App">
+    <Application.Resources>
+        <FontFamily x:Key="EditorFontFamily">Consolas, Menlo, DejaVu Sans Mono</FontFamily>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <Style Selector="TextBlock.editorMuted, SelectableTextBlock.editorMuted">
+            <Setter Property="Opacity" Value="0.76" />
+        </Style>
+        <Style Selector="TextBox.editorSource">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontFamily" Value="{StaticResource EditorFontFamily}" />
+        </Style>
+    </Application.Styles>
+</Application>

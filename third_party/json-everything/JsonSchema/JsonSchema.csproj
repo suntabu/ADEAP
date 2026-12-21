@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Json.Schema</RootNamespace>
+    <AssemblyName>JsonSchema.Net</AssemblyName>
+    <Version>9.4.1</Version>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA2255</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../JsonPointer/JsonPointer.csproj" />
+    <EmbeddedResource Include="../Meta-Schemas/**/*.json" Link="Meta-Schemas/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

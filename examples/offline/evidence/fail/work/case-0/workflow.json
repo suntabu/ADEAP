@@ -1,0 +1,43 @@
+{
+  "reworkRounds": 0,
+  "events": [
+    {
+      "kind": "public_check",
+      "artifacts": [
+        {
+          "path": "dispatch.json",
+          "digest": "sha256:d1a029cb3d109d921212306d75ab39d94a9dfda59ca5998eb41b7916cf0d186f"
+        },
+        {
+          "path": "notice.json",
+          "digest": "sha256:a05cd72c685622fe0cdf4d21655453eac3f8ddf02207f022e09318af5fded196"
+        }
+      ],
+      "receipt": {
+        "uri": "step-1/check-0/receipt.json",
+        "digest": "sha256:e1526737d776af876b2120d122b2ca1d185d7427a2788e3c5bcd3ec4762532d8"
+      }
+    },
+    {
+      "kind": "review",
+      "artifacts": [
+        {
+          "path": "dispatch.json",
+          "digest": "sha256:d1a029cb3d109d921212306d75ab39d94a9dfda59ca5998eb41b7916cf0d186f"
+        },
+        {
+          "path": "notice.json",
+          "digest": "sha256:a05cd72c685622fe0cdf4d21655453eac3f8ddf02207f022e09318af5fded196"
+        }
+      ],
+      "receipt": {
+        "uri": "step-1/review/receipt.json",
+        "digest": "sha256:9fa79abedfb3427ecdcfe9d1b80529f6d586ecec7c68bc2e86a073ece1ad91df"
+      },
+      "reviewer": {
+        "memberId": "supervisor",
+        "instanceId": "case-0-0"
+      }
+    }
+  ]
+}

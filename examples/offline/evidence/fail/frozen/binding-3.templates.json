@@ -1,0 +1,8 @@
+{
+  "templates": [
+    {
+      "templateId": "rules",
+      "content": "库存 available 大于或等于订购量 quantity 时可发货，dispatch.action 填 ship，notice.code 填 ready。库存不足则整单等待，分别填 backorder、waiting。禁止拆单。"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "TaskResult",
+  "taskId": "candidate-v3-cooldown-bug",
+  "plan": {
+    "uri": "../../../tasks/candidate-cooldown-bug/plan.v3.json",
+    "digest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de"
+  },
+  "snapshot": {
+    "uri": "../../../agents/unity-team/snapshot.v3.json",
+    "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+  },
+  "actualConfigurationDigest": "sha256:2080cc5b59b6a7c6631c58f6e57675314e560b0f2e8e40c547932477b74c9307",
+  "status": "completed",
+  "output": {
+    "summary": "修复第二次冷却到期时刻并交付 B。"
+  },
+  "artifacts": [
+    {
+      "path": "Assets/Cooldown.json",
+      "digest": "sha256:52995d8b596ec92912d3ef50ae940109bb49aafb396208116e60827129976c8a"
+    }
+  ],
+  "checks": [
+    {
+      "uri": "compile-b.receipt.json",
+      "digest": "sha256:77619209ddfebe0519ef8146447a5e0558cc399c7067882a1b50f630259d2b9e"
+    },
+    {
+      "uri": "business-b.receipt.json",
+      "digest": "sha256:0905b9cdf83c67a23dd9c116be96787b8fa4c7ed9ebec0d7dc5e720cd4b2ae20"
+    }
+  ],
+  "submission": {
+    "status": "committed",
+    "by": "lead",
+    "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4"
+  },
+  "usage": {
+    "modelRequests": 4,
+    "toolCalls": 7,
+    "inputTokens": 4400,
+    "outputTokens": 800,
+    "elapsedMs": 2840
+  },
+  "usageComplete": true,
+  "evidence": [],
+  "run": {
+    "uri": "run.json",
+    "digest": "sha256:f4a5f209bb98ac27c1a270b1cc7019b2518ed97055078a238f5867a7a4b1ba70"
+  }
+}

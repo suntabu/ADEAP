@@ -1,0 +1,67 @@
+{
+  "format": "unity-feature-fixture-run-plan-v2",
+  "executionMode": "synthetic",
+  "groupRevision": {
+    "uri": "../revisions/v2/revision.json",
+    "digest": "sha256:17d801ca46bc9e107f23edb7903291906a98d28c245b9957dda76551e26bbd5b"
+  },
+  "acceptancePolicy": {
+    "uri": "./acceptance.policy.json",
+    "digest": "sha256:091bff886668f69193112c3ac6564d243592ceea3d2713fcf9a612d7ae1e92a3"
+  },
+  "cases": [
+    {
+      "caseId": "spawn-pacing",
+      "initialRouting": {
+        "uri": "./expected/spawn-pacing.initial-routing.json",
+        "digest": "sha256:a2dd74247adcd55ac67362b456751889b7ce41ebafc40f76c6863100d38913db"
+      },
+      "expectedReply": {
+        "uri": "./expected/spawn-pacing.reply.json",
+        "digest": "sha256:c667f771280a13f46b107be501d3411e8f95e5e2314b33beee258a141335511d"
+      },
+      "expectedFixtureState": {
+        "uri": "./expected/spawn-pacing.fixture-state.json",
+        "digest": "sha256:83584b3ca0ee364017bd5ba967ae7c2536ac3230741e0b885c2e04d9d2138d97"
+      },
+      "qaDelegateRequest": {
+        "uri": "./expected/spawn-pacing.qa-delegate.request.json",
+        "digest": "sha256:dbc8d0d26a9a7c02c84c0025076b5563bcf77d9e7cc91bb07f1f877317575b8f"
+      }
+    },
+    {
+      "caseId": "checkpoint",
+      "initialRouting": {
+        "uri": "./expected/checkpoint.initial-routing.json",
+        "digest": "sha256:f802c0a0617ad94315fec8ee44f3076f0b0e057bc80e9ce01639026582947a7e"
+      },
+      "expectedReply": {
+        "uri": "./expected/checkpoint.reply.json",
+        "digest": "sha256:f272f2039b26957b2146943dcdfa3ef6fde7c14816157d4d269ba004f9b2faf0"
+      },
+      "expectedFixtureState": {
+        "uri": "./expected/checkpoint.fixture-state.json",
+        "digest": "sha256:9dd7d8562eb9bb2149f878fb91cf5d51bd917445196a5c86a34f02753c8b920f"
+      },
+      "qaDelegateRequest": {
+        "uri": "./expected/checkpoint.qa-delegate.request.json",
+        "digest": "sha256:5ae6ad7e6da47b4a079c05a2923663089af6538516416c1b68ec7afb4185a7c1"
+      }
+    },
+    {
+      "caseId": "checkpoint-assets-failed",
+      "initialRouting": {
+        "uri": "./expected/checkpoint-assets-failed.initial-routing.json",
+        "digest": "sha256:b1b8611de81554eafddfcc0864c8e8937c76948fcc8195bae9727d9ec7971530"
+      },
+      "expectedReply": {
+        "uri": "./expected/checkpoint-assets-failed.reply.json",
+        "digest": "sha256:58444a07d69f62a53d0a3603fa89e3aad1e4031dc9f767ed9e5b3c85d56145d2"
+      },
+      "expectedFixtureState": {
+        "uri": "./expected/checkpoint-assets-failed.fixture-state.json",
+        "digest": "sha256:9a0c001eca7bea8d0fe8067b5662bc4349dc8c37d360a983e8324efa581a18a3"
+      }
+    }
+  ]
+}

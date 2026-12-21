@@ -1,0 +1,246 @@
+[
+  {
+    "caseId": "convoy-route-handoff",
+    "sourceFiles": [
+      "Assets/Scripts/RouteHandoffLedger.cs",
+      "Assets/Scripts/ConvoyCapacityPool.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/ConvoyHandoffCoordinator.cs"
+    ],
+    "partitions": [
+      {
+        "id": "routes",
+        "sourceFile": "Assets/Scripts/RouteHandoffLedger.cs",
+        "instruction": "RouteHandoffLedger owns each convoy's committed route and one pending HandoffTicket. Register accepts one positive convoy and route assignment per convoy. Prepare requires the convoy's exact current route, a different positive destination, a positive attempt greater than its previous accepted attempt and no pending transfer. An accepted prepare consumes that attempt even if later canceled. TryGetPending returns only the matching convoy and attempt. Cancel invalidates only that exact pending ticket and does not move the convoy. Commit moves the convoy only when the ticket matches the entire pending record and the CapacityReceipt contains the exact same ticket with positive seats. Consume the pending record on commit. Rejected operations do not change committed route, pending transfer or attempt history. CurrentRoute returns zero for unknown convoys."
+      },
+      {
+        "id": "capacity",
+        "sourceFile": "Assets/Scripts/ConvoyCapacityPool.cs",
+        "instruction": "ConvoyCapacityPool tracks occupied seats and held destination capacity under one capacity per route. SetCapacity accepts a positive route and a nonnegative limit that covers all allocated and held seats. Board accepts a new positive convoy and positive seat count on a route with sufficient free seats. TryHold requires that the ticket's From route equals the convoy's actual route, a positive attempt, a different destination with sufficient free seats and no existing hold for that convoy. Return a CapacityReceipt with that complete ticket and its allocated seat count. Deduct held seats from destination free capacity while keeping source seats occupied. Release cancels exactly the matching receipt. Apply requires an exact outstanding receipt and committedRoute equal to its destination. Convert its hold to the convoy's allocation and release the source only then. Rejections leave holds and allocations unchanged. Available returns zero for unknown routes. All limits and sums fit in Int32."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair two-phase handoff of occupied convoy seats across route capacity limits. Change only Assets/Scripts/RouteHandoffLedger.cs and Assets/Scripts/ConvoyCapacityPool.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nRouteHandoffLedger owns each convoy's committed route and one pending HandoffTicket. Register accepts one positive convoy and route assignment per convoy. Prepare requires the convoy's exact current route, a different positive destination, a positive attempt greater than its previous accepted attempt and no pending transfer. An accepted prepare consumes that attempt even if later canceled. TryGetPending returns only the matching convoy and attempt. Cancel invalidates only that exact pending ticket and does not move the convoy. Commit moves the convoy only when the ticket matches the entire pending record and the CapacityReceipt contains the exact same ticket with positive seats. Consume the pending record on commit. Rejected operations do not change committed route, pending transfer or attempt history. CurrentRoute returns zero for unknown convoys.\n\nConvoyCapacityPool tracks occupied seats and held destination capacity under one capacity per route. SetCapacity accepts a positive route and a nonnegative limit that covers all allocated and held seats. Board accepts a new positive convoy and positive seat count on a route with sufficient free seats. TryHold requires that the ticket's From route equals the convoy's actual route, a positive attempt, a different destination with sufficient free seats and no existing hold for that convoy. Return a CapacityReceipt with that complete ticket and its allocated seat count. Deduct held seats from destination free capacity while keeping source seats occupied. Release cancels exactly the matching receipt. Apply requires an exact outstanding receipt and committedRoute equal to its destination. Convert its hold to the convoy's allocation and release the source only then. Rejections leave holds and allocations unchanged. Available returns zero for unknown routes. All limits and sums fit in Int32.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.DestinationHoldDoesNotFreeOccupiedSource",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.LedgerRejectsReceiptForDifferentDestination",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.RejectedIntegratedMoveDoesNotReleaseSourceOrLeavePending",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.IntegratedMoveCanTransferAgainUsingCommittedRoute",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.WrongCommittedRouteAndTamperedReceiptDoNotConsumeHold",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.CancelKeepsAcceptedAttemptWatermark",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.HoldsCompeteAndCannotBeOvercommittedByShrinkingRoute",
+      "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.CommitConsumesPreparedTicketAndKeepsRejectedWorkInert"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.DestinationHoldDoesNotFreeOccupiedSource",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.LedgerRejectsReceiptForDifferentDestination",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.RejectedIntegratedMoveDoesNotReleaseSourceOrLeavePending",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.IntegratedMoveCanTransferAgainUsingCommittedRoute"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.WrongCommittedRouteAndTamperedReceiptDoNotConsumeHold",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.CancelKeepsAcceptedAttemptWatermark",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.HoldsCompeteAndCannotBeOvercommittedByShrinkingRoute",
+        "AdeapUnityDeliveryPilot.Tests.ConvoyRouteHandoffTests.CommitConsumesPreparedTicketAndKeepsRejectedWorkInert"
+      ],
+      "hiddenFile": "hidden/ConvoyRouteHandoffTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateConvoyRouteHandoffTests.cs"
+    },
+    "challenge": "cross-module"
+  },
+  {
+    "caseId": "terrain-chunk-generation",
+    "sourceFiles": [
+      "Assets/Scripts/ChunkGenerationIndex.cs",
+      "Assets/Scripts/ChunkMeshLeaseBook.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/TerrainChunkCoordinator.cs"
+    ],
+    "partitions": [
+      {
+        "id": "index",
+        "sourceFile": "Assets/Scripts/ChunkGenerationIndex.cs",
+        "instruction": "ChunkGenerationIndex tracks highest requested and last published build separately per chunk. Request requires positive chunk and strictly increasing positive generation and preserves the old publication. IsPending reports only the exact latest unconsumed request. Publish requires a pending ticket plus a MeshReceipt for the exact same chunk and generation, positive mesh ID and positive bytes. Publish consumes the request and exposes the receipt's mesh and generation. Stale or mismatched evidence is inert. PublishedGeneration and PublishedMesh return zero until a chunk has a published build."
+      },
+      {
+        "id": "leases",
+        "sourceFile": "Assets/Scripts/ChunkMeshLeaseBook.cs",
+        "instruction": "ChunkMeshLeaseBook has a shared 100-byte budget for all active and staged meshes. TryStage validates positive chunk, generation, mesh ID and bytes. A chunk can have at most one staged receipt. A mesh ID must be unique across every staged or active entry. A replacement must fit alongside the old active mesh. Used is the sum of active and staged bytes. IsStaged and Cancel require the entire matching staged receipt, including exact chunk, generation, mesh and bytes. Activate requires that exact receipt and the matching published generation and mesh from the index. Consume the stage and release the replaced active mesh only on successful activation. Rejections leave usage and leases unchanged."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair asynchronous terrain chunk publication and bounded mesh staging without losing the visible generation. Change only Assets/Scripts/ChunkGenerationIndex.cs and Assets/Scripts/ChunkMeshLeaseBook.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nChunkGenerationIndex tracks highest requested and last published build separately per chunk. Request requires positive chunk and strictly increasing positive generation and preserves the old publication. IsPending reports only the exact latest unconsumed request. Publish requires a pending ticket plus a MeshReceipt for the exact same chunk and generation, positive mesh ID and positive bytes. Publish consumes the request and exposes the receipt's mesh and generation. Stale or mismatched evidence is inert. PublishedGeneration and PublishedMesh return zero until a chunk has a published build.\n\nChunkMeshLeaseBook has a shared 100-byte budget for all active and staged meshes. TryStage validates positive chunk, generation, mesh ID and bytes. A chunk can have at most one staged receipt. A mesh ID must be unique across every staged or active entry. A replacement must fit alongside the old active mesh. Used is the sum of active and staged bytes. IsStaged and Cancel require the entire matching staged receipt, including exact chunk, generation, mesh and bytes. Activate requires that exact receipt and the matching published generation and mesh from the index. Consume the stage and release the replaced active mesh only on successful activation. Rejections leave usage and leases unchanged.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ReceiptFromAnotherGenerationCannotPublish",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ReplacementMustFitWithoutDroppingVisibleMesh",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.IntegrationRejectsStaleCompletionAndFreesOnlyTheStagingBytes",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ActivationRequiresTheMatchingPublishedMesh",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.MeshIdIsUniqueAcrossChunksAndPublishedOldIdBecomesReusable",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ForgedStageBytesCannotPublishOrCancelOriginalReceipt",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.CompletedGenerationIsConsumedAndAnotherChunkCanUseTheExactRemainingBudget",
+      "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.StageRejectsWrongChunkAndCannotReplaceAnOutstandingLease"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ReceiptFromAnotherGenerationCannotPublish",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ReplacementMustFitWithoutDroppingVisibleMesh",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.IntegrationRejectsStaleCompletionAndFreesOnlyTheStagingBytes",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ActivationRequiresTheMatchingPublishedMesh"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.MeshIdIsUniqueAcrossChunksAndPublishedOldIdBecomesReusable",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.ForgedStageBytesCannotPublishOrCancelOriginalReceipt",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.CompletedGenerationIsConsumedAndAnotherChunkCanUseTheExactRemainingBudget",
+        "AdeapUnityDeliveryPilot.Tests.TerrainChunkGenerationTests.StageRejectsWrongChunkAndCannotReplaceAnOutstandingLease"
+      ],
+      "hiddenFile": "hidden/TerrainChunkGenerationTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateTerrainChunkGenerationTests.cs"
+    },
+    "challenge": "cross-module"
+  },
+  {
+    "caseId": "tutorial-progress-rewind",
+    "sourceFiles": [
+      "Assets/Scripts/TutorialStepHistory.cs",
+      "Assets/Scripts/TutorialRewardJournal.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/TutorialLessonCoordinator.cs"
+    ],
+    "partitions": [
+      {
+        "id": "history",
+        "sourceFile": "Assets/Scripts/TutorialStepHistory.cs",
+        "instruction": "TutorialStepHistory.StartLesson accepts a strictly increasing positive lesson and clears progress and the accepted action watermark. TryRecord requires the current lesson, a positive action greater than every accepted action in that lesson and one valid next step. The graph is 0 to 1, then 1 to either 2 or 3, then either branch to 4, then 4 to 5, with 5 terminal. Rejected records are inert. TryRewind keeps only the first retainedCount records of the current lesson, accepting counts from zero through Count. Keep the greatest accepted action watermark even after a rewind. CurrentStep and LastRetainedAction refer to the last record still retained, or zero if empty. Rewinding never changes the active lesson."
+      },
+      {
+        "id": "rewards",
+        "sourceFile": "Assets/Scripts/TutorialRewardJournal.cs",
+        "instruction": "TutorialRewardJournal.StartLesson accepts a strictly increasing positive lesson, resetting all rewards and the accepted action watermark. TryAward requires the active lesson, positive item and points, and a positive action ID strictly greater than every accepted action in that lesson. GetTotal counts only current, retained rewards for the given item. RevokeAfter removes every reward with action ID greater than retainedAction for the current lesson, accepts nonnegative cutoffs including zero, and preserves the accepted action watermark. Rejections never mutate the journal. Accepted totals fit in Int32."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "input": {
+      "text": "Repair branched tutorial completion and rewind so recorded progress and granted rewards describe the same retained route. Change only Assets/Scripts/TutorialStepHistory.cs and Assets/Scripts/TutorialRewardJournal.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nTutorialStepHistory.StartLesson accepts a strictly increasing positive lesson and clears progress and the accepted action watermark. TryRecord requires the current lesson, a positive action greater than every accepted action in that lesson and one valid next step. The graph is 0 to 1, then 1 to either 2 or 3, then either branch to 4, then 4 to 5, with 5 terminal. Rejected records are inert. TryRewind keeps only the first retainedCount records of the current lesson, accepting counts from zero through Count. Keep the greatest accepted action watermark even after a rewind. CurrentStep and LastRetainedAction refer to the last record still retained, or zero if empty. Rewinding never changes the active lesson.\n\nTutorialRewardJournal.StartLesson accepts a strictly increasing positive lesson, resetting all rewards and the accepted action watermark. TryAward requires the active lesson, positive item and points, and a positive action ID strictly greater than every accepted action in that lesson. GetTotal counts only current, retained rewards for the given item. RevokeAfter removes every reward with action ID greater than retainedAction for the current lesson, accepts nonnegative cutoffs including zero, and preserves the accepted action watermark. Rejections never mutate the journal. Accepted totals fit in Int32.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.HistoryRejectsSkippedBranchAndCannotReuseAnUndoneAction",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RewardRevokeRestoresTotalsButRetainsReplayWatermark",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RewindAndAlternateBranchReplaceUncommittedRewards",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.ASecondRewindAndRestartKeepIndependentWatermarks",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.StaleAndOversizedRewindsCannotChangeEitherSubsystem",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.TerminalStepRejectsMoreActionsUntilRewound",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RepeatedRevokeDoesNotChangeOtherRewardsOrReopenAConsumedId",
+      "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RejectedActionDoesNotBecomeTheHighWatermark"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.HistoryRejectsSkippedBranchAndCannotReuseAnUndoneAction",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RewardRevokeRestoresTotalsButRetainsReplayWatermark",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RewindAndAlternateBranchReplaceUncommittedRewards",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.ASecondRewindAndRestartKeepIndependentWatermarks"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.StaleAndOversizedRewindsCannotChangeEitherSubsystem",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.TerminalStepRejectsMoreActionsUntilRewound",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RepeatedRevokeDoesNotChangeOtherRewardsOrReopenAConsumedId",
+        "AdeapUnityDeliveryPilot.Tests.TutorialProgressRewindTests.RejectedActionDoesNotBecomeTheHighWatermark"
+      ],
+      "hiddenFile": "hidden/TutorialProgressRewindTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateTutorialProgressRewindTests.cs"
+    },
+    "challenge": "rework"
+  },
+  {
+    "caseId": "equipment-swap-replay",
+    "sourceFiles": [
+      "Assets/Scripts/EquipmentSlotTable.cs",
+      "Assets/Scripts/EquipmentSwapJournal.cs"
+    ],
+    "readOnlySources": [
+      "Assets/Scripts/EquipmentSwapCoordinator.cs"
+    ],
+    "partitions": [
+      {
+        "id": "slots",
+        "sourceFile": "Assets/Scripts/EquipmentSlotTable.cs",
+        "instruction": "EquipmentSlotTable.Install accepts a positive new slot ID and a nonnegative item ID, where zero means empty. A positive item may occupy at most one slot. Successful installation starts revision 1. ReadItem and ReadRevision return zero for absent slots. TrySwap requires two different installed slots and exact expected item IDs and expected revisions on both sides of EquipmentSwap. If any check fails, change neither slot. On success exchange the item IDs atomically and increment both slot revisions exactly once. All accepted revision counts fit Int32."
+      },
+      {
+        "id": "journal",
+        "sourceFile": "Assets/Scripts/EquipmentSwapJournal.cs",
+        "instruction": "EquipmentSwapJournal.Begin accepts a strictly increasing positive loadout ID and clears prior receipts only on success. Lookup returns -1 with applied false for an invalid or stale loadout, nonpositive operation ID or same operation ID with a different EquipmentSwap. For a valid unseen operation return 0 and applied false. Return 1 and the saved outcome only for an exact replay of all six swap fields in the active loadout. TryRecord stores one immutable outcome for a valid unseen ID and returns false otherwise. Both successful and failed outcomes must replay. The journal never mutates slots."
+      }
+    ],
+    "facts": {
+      "componentCount": 3,
+      "independentCheckGroups": 2
+    },
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "input": {
+      "text": "Repair replay-safe, revision-conditional swaps between Unity equipment slots. Change only Assets/Scripts/EquipmentSlotTable.cs and Assets/Scripts/EquipmentSwapJournal.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.\n\nEquipmentSlotTable.Install accepts a positive new slot ID and a nonnegative item ID, where zero means empty. A positive item may occupy at most one slot. Successful installation starts revision 1. ReadItem and ReadRevision return zero for absent slots. TrySwap requires two different installed slots and exact expected item IDs and expected revisions on both sides of EquipmentSwap. If any check fails, change neither slot. On success exchange the item IDs atomically and increment both slot revisions exactly once. All accepted revision counts fit Int32.\n\nEquipmentSwapJournal.Begin accepts a strictly increasing positive loadout ID and clears prior receipts only on success. Lookup returns -1 with applied false for an invalid or stale loadout, nonpositive operation ID or same operation ID with a different EquipmentSwap. For a valid unseen operation return 0 and applied false. Return 1 and the saved outcome only for an exact replay of all six swap fields in the active loadout. TryRecord stores one immutable outcome for a valid unseen ID and returns false otherwise. Both successful and failed outcomes must replay. The journal never mutates slots.\n\nUse the available public Unity checks where useful and report their actual result."
+    },
+    "expectedTests": [
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.StaleRightRevisionCannotMutateEitherSlot",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.JournalReplaysFailedOutcomesAndRejectsConflictingSignatures",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.InterleavedFreshStaleAndReplayedSignalsKeepBothSlotRevisions",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.NewLoadoutRejectsOldPacketsEvenWhenTheSwapStillFits",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.EmptySlotsCanBeInstalledMoreThanOnceButAnItemCannot",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.MissingAndSelfSwapCannotCreateOrIncrementSlots",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.FailedReplayDoesNotReevaluateAfterTheTargetSlotAppears",
+      "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.InvalidOperationIdNeverChangesSlotsOrConsumesAValidId"
+    ],
+    "fixture": {
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.StaleRightRevisionCannotMutateEitherSlot",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.JournalReplaysFailedOutcomesAndRejectsConflictingSignatures",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.InterleavedFreshStaleAndReplayedSignalsKeepBothSlotRevisions",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.NewLoadoutRejectsOldPacketsEvenWhenTheSwapStillFits"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.EmptySlotsCanBeInstalledMoreThanOnceButAnItemCannot",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.MissingAndSelfSwapCannotCreateOrIncrementSlots",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.FailedReplayDoesNotReevaluateAfterTheTargetSlotAppears",
+        "AdeapUnityDeliveryPilot.Tests.EquipmentSwapReplayTests.InvalidOperationIdNeverChangesSlotsOrConsumesAValidId"
+      ],
+      "hiddenFile": "hidden/EquipmentSwapReplayTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateEquipmentSwapReplayTests.cs"
+    },
+    "challenge": "rework"
+  }
+]

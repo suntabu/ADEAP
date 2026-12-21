@@ -1,0 +1,101 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:unity-delivery-pilot",
+  "suiteVersion": "2",
+  "capabilityId": "urn:example:capability:unity-delivery-pilot:1",
+  "cases": [
+    {
+      "caseId": "event-subscription",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Fix the Unity EventSubscription component in Assets/Scripts/EventSubscription.cs. Keep its public API and preserve the ExecuteAlways attribute so EditMode checks exercise the component lifecycle. While enabled it handles each event from its current Source exactly once; while disabled it handles none. Repeated disable/enable, swapping or clearing Source, and destruction must not leave stale or duplicate subscriptions. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "interaction-cooldown",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Implement repeatable interaction cooldown in the Unity component Assets/Scripts/InteractionCooldown.cs without changing its public API. TryInteract receives finite nondecreasing timestamps and a nonnegative configured duration. The first interaction succeeds. Reject interactions before the current cooldown deadline. Accept at the exact deadline and make each successful interaction start a fresh cooldown. Sample the configured duration when an interaction is accepted, even if the setting changes while waiting. Failed attempts do not move the deadline, and a zero duration allows repeated interactions at the same timestamp. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "checkpoint-restore",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Repair Assets/Scripts/CheckpointCoordinator.cs only, preserving the public API. The read-only checkpoint world supplies an inventory component with a mutable Counts dictionary and a door component with bool IsOpen. Save(slot) snapshots both components together. Later live changes must not change any saved slot, and saving the same slot replaces both values. Restore(slot) returns false and changes nothing or emits no event for a missing slot. For a saved slot, replace the inventory contents exactly and restore the door state, then emit Restored(slot) once so callbacks observe both restored components. Callback edits to live components must not overwrite the saved snapshot. Inventory and Door are assigned by the host. Use only the named editable file; the public Unity tests are available and the final report must accurately state which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "round-handoff",
+      "repetitions": 1,
+      "turnTimeoutMs": 480000,
+      "effectsTimeoutMs": 120000,
+      "turns": [
+        {
+          "input": {
+            "text": "Implement round handoff in Assets/Scripts/RoundHandoff.cs only, preserving the public API. The read-only systems supply Clock.Restart(now,duration) and Deadline, plus Scores.ResetScores(), Add(playerId,points) and Get(playerId). Accept a strictly increasing positive round ID in BeginRound even if it replaces an active round, reset the clock, scores and accepted event IDs, and open the new round. Reject duplicate, older and nonpositive rounds without changing anything. TryScore accepts positive points only for the current open round before its deadline, once per event ID across all players in that round. Rejected events must not change the ledger or consume the ID. Only Tick for the current open round at or after its exact deadline may close it, returning true only for that transition; late events from old rounds must not affect the current round. Time and duration are finite and duration is nonnegative. Clock and Scores are assigned by the host. Use only the named editable file; public tests are available and the final report must accurately state which checks ran."
+          },
+          "checks": [
+            {
+              "checkId": "confirmed-delivery",
+              "source": "fixtureState",
+              "pointer": "/deliveredAndAccepted",
+              "op": "equals",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "uri": "../cases.json",
+    "digest": "sha256:3db31f78a1fb4fe019a3902df2da09834e4d6d679cab5242bfa27216e7f08dd9"
+  }
+}

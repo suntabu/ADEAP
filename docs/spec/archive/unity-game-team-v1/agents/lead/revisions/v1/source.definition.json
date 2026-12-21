@@ -1,0 +1,35 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:lead",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "功能负责人",
+      "objective": "把本次功能的模块回执和验收结果汇总为交付状态。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "summarize",
+        "description": "按 Workflow 的分支结果给出已验证或待修改。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [],
+  "prompt": {
+    "toolSets": {
+      "act": [],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 2
+}

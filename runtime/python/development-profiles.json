@@ -1,0 +1,65 @@
+{
+  "urn:example:group:unity-development": {
+    "title": "UnityTeam",
+    "root": "docs/spec/examples/core",
+    "group": "agents/unity-team",
+    "versions": [
+      "v2",
+      "v3"
+    ],
+    "exclude": [
+      "v1"
+    ],
+    "suite": "examples/unity-cooldown/team-suite.json",
+    "plugins": [
+      "runtime/python/adapters/unity/tools.py"
+    ],
+    "resources": [
+      "ADEAP_UNITY_EDITOR"
+    ]
+  },
+  "urn:fulfillment:team": {
+    "title": "Fulfillment",
+    "root": "examples/fulfillment",
+    "group": ".",
+    "versions": [
+      "v1"
+    ],
+    "exclude": [],
+    "suite": "examples/fulfillment/cases.json",
+    "plugins": [
+      "examples/fulfillment/tools.py"
+    ],
+    "resources": []
+  },
+  "urn:full-stack:team": {
+    "title": "FullStack",
+    "root": "examples/full-stack",
+    "group": ".",
+    "versions": [
+      "v1"
+    ],
+    "exclude": [],
+    "suite": "examples/full-stack/cases.json",
+    "plugins": [
+      "examples/delivery.py"
+    ],
+    "resources": [],
+    "brief": true
+  },
+  "urn:unity-studio:team": {
+    "title": "GameStudio",
+    "root": "examples/unity-studio",
+    "group": ".",
+    "versions": [
+      "v1"
+    ],
+    "exclude": [],
+    "suite": "examples/unity-studio/cases.json",
+    "plugins": [
+      "examples/delivery.py"
+    ],
+    "resources": [],
+    "brief": true
+  }
+}

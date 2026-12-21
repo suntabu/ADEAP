@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CheckReceipt",
+  "checkId": "workflow-review",
+  "taskId": "R102",
+  "artifactSetDigest": "sha256:1d81b9dacf6d590799892d46345b5051b27d6442e784bd98f162fbd8e4b98657",
+  "independent": false,
+  "checkerId": "urn:adeap:checker:json-equals",
+  "checkerVersion": "1",
+  "status": "pass",
+  "evidence": [
+    {
+      "uri": "observation.json",
+      "digest": "sha256:5d3e10a47ad73fa34f2dd022e5080f9cb264d485268d91f370379c80038a22cc"
+    }
+  ]
+}

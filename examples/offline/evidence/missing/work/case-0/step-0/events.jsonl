@@ -1,0 +1,7 @@
+{"at": "2026-12-21T00:00:00Z", "kind": "batch", "members": ["clerk"]}
+{"at": "2026-12-21T00:00:00Z", "kind": "start", "member": "clerk"}
+{"at": "2026-12-21T00:00:00Z", "kind": "request", "member": "clerk", "seq": 1, "event": "R102"}
+{"at": "2026-12-21T00:00:00Z", "kind": "tool", "member": "clerk", "seq": 1, "action": "lookup_stock"}
+{"at": "2026-12-21T00:00:00Z", "kind": "request", "member": "clerk", "seq": 2, "event": "R102"}
+{"at": "2026-12-21T00:00:00Z", "kind": "tool", "member": "clerk", "seq": 2, "action": "record_order"}
+{"at": "2026-12-21T00:00:00Z", "kind": "request", "member": "clerk", "seq": 3, "event": "R102"}

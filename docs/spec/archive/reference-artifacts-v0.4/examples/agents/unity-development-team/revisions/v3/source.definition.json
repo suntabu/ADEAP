@@ -1,0 +1,47 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentGroupDefinition",
+  "groupId": "urn:example:group:unity-game-team",
+  "entryMemberId": "lead",
+  "allowedRoutes": [
+    {
+      "from": "lead",
+      "to": "developer",
+      "actions": [
+        "delegate"
+      ]
+    },
+    {
+      "from": "lead",
+      "to": "tester",
+      "actions": [
+        "delegate"
+      ]
+    }
+  ],
+  "maxChildren": 4,
+  "maxParallel": 1,
+  "members": [
+    {
+      "memberId": "lead",
+      "revision": {
+        "uri": "../../members/lead/revisions/v3/revision.json",
+        "digest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2"
+      }
+    },
+    {
+      "memberId": "developer",
+      "revision": {
+        "uri": "../../members/developer/revisions/v3/revision.json",
+        "digest": "sha256:f15efb936d3ff1698f7290eee34ffb3aedf86375b4a6bf318786ccca252d028f"
+      }
+    },
+    {
+      "memberId": "tester",
+      "revision": {
+        "uri": "../../members/tester/revisions/v3/revision.json",
+        "digest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4"
+      }
+    }
+  ]
+}

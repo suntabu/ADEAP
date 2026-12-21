@@ -1,0 +1,40 @@
+{
+  "issuerId": "urn:example:authority:standing-fixture",
+  "classification": "synthetic",
+  "approvedScope": {
+    "triggerId": "daily-cooldown",
+    "revision": 1,
+    "principalId": "mei",
+    "threadId": "unity-operations",
+    "coordinatorSnapshot": {
+      "uri": "coordinator.snapshot.v1.json",
+      "digest": "sha256:d34f8469e35bdb61f18164693ff2011e97b41847c3130f1397083a25e80f0629"
+    },
+    "issuedAt": "2026-11-27T06:46:00Z",
+    "expiresAt": "2026-11-28T08:00:00Z",
+    "schedule": {
+      "anchorAt": "2026-11-27T07:00:00Z",
+      "everyMs": 86400000,
+      "startGraceMs": 50
+    },
+    "missedPolicy": "replay_once",
+    "catchUpWindowMs": 600000,
+    "overlapPolicy": "skip_while_active",
+    "terms": {
+      "goal": "每日检查 Unity 冷却回归，发现故障时在获准工作区内修复。",
+      "constraints": [
+        "只能修改已授权的 Unity 工作区。"
+      ],
+      "expectedDelivery": "提交通过独立回归检查的产物，并发送验收摘要。",
+      "acceptance": "在最终产物上独立复算，第二次冷却到期时刻等于 30。",
+      "completionPolicy": "delivered"
+    },
+    "budget": {
+      "modelRequests": 8,
+      "toolCalls": 16,
+      "inputTokens": 12000,
+      "outputTokens": 2400,
+      "elapsedMs": 10000
+    }
+  }
+}

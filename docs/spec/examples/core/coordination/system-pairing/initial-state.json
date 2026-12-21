@@ -1,0 +1,53 @@
+{
+  "mode": "demonstration",
+  "principalId": "mei",
+  "workspaceSeed": {
+    "uri": "../../evaluation/initial-state.json",
+    "digest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+  },
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "memories": [],
+  "permissionScopes": [
+    "workspace:Unity:read-write",
+    "tool:public-compile",
+    "tool:public-cooldown-check",
+    "source:public-travel",
+    "delivery:user:mei"
+  ],
+  "privateCheckerAccess": false,
+  "sideResets": [
+    "baseline/isolated-workspace-and-memory",
+    "candidate/isolated-workspace-and-memory"
+  ],
+  "sameOpportunities": [
+    "all-events-in-order",
+    "approved-public-tools",
+    "public-diagnostics",
+    "pause-and-recover",
+    "retry-within-cap",
+    "same-delivery-deadlines"
+  ],
+  "baselineQualification": {
+    "target": "urn:example:agent:strong-single-system",
+    "delegation": false,
+    "canOptimizeOrderAndCheckpoint": true,
+    "supportsBothRequests": true
+  },
+  "candidateBindings": {
+    "unity-replacement": {
+      "uri": "../../agents/unity-team/snapshot.v3.json",
+      "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+    }
+  }
+}

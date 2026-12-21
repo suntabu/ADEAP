@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:read-staged-diff",
+  "contract": {
+    "uri": "../contracts/read-staged-diff.tool.json",
+    "digest": "sha256:f4f30c3217806b76dfba8386c9f500c7be71580bf92d7cb0fdb241ca3b6d87e9"
+  },
+  "modelName": "read_staged_diff",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "3",
+    "sourceId": "urn:example:source:unity-development-workspace",
+    "sourceVersion": "unity-development-team-v3",
+    "nativeName": "workspace.readStagedDiff",
+    "scopeId": "urn:example:scope:unity-staged-diff-read"
+  }
+}

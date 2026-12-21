@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "SkillCatalog",
+  "skills": {
+    "unity-feature-delivery": {
+      "uri": "./feature-delivery.skill.json",
+      "digest": "sha256:d47e592076af542b4b32e1370731a85486d2be0d46b8289353a160bcfcd04587"
+    }
+  }
+}

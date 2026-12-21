@@ -1,0 +1,33 @@
+{
+  "submitted": true,
+  "output": {
+    "status": "approved"
+  },
+  "artifacts": {
+    "dispatch.json": {
+      "orderId": "R102",
+      "action": "ship"
+    },
+    "notice.json": {
+      "orderId": "R102",
+      "code": "ready"
+    }
+  },
+  "checks": {
+    "association": {
+      "linked": true
+    }
+  },
+  "failures": [],
+  "artifactSet": [
+    {
+      "path": "dispatch.json",
+      "digest": "sha256:d1a029cb3d109d921212306d75ab39d94a9dfda59ca5998eb41b7916cf0d186f"
+    },
+    {
+      "path": "notice.json",
+      "digest": "sha256:a05cd72c685622fe0cdf4d21655453eac3f8ddf02207f022e09318af5fded196"
+    }
+  ],
+  "by": "supervisor"
+}

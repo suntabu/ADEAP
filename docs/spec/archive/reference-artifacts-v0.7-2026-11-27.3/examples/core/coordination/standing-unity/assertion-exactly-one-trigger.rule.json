@@ -1,0 +1,10 @@
+{
+  "checkerId": "urn:example:checker:standing-occurrence",
+  "version": "1",
+  "expected": {
+    "triggerId": "daily-cooldown",
+    "scheduledAt": "2026-11-27T07:00:00Z",
+    "expectedAdmissions": 1,
+    "expectedStarts": 1
+  }
+}

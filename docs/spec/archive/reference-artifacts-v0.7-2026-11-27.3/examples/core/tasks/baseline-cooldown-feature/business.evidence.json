@@ -1,0 +1,19 @@
+{
+  "taskId": "baseline-cooldown-feature",
+  "artifactSetDigest": "sha256:e103582cf1805f50cc79cabca28149bc1b120b18bda521457eefc7ca53a77ce0",
+  "checkerId": "urn:adeap:checker:process-tests",
+  "independent": true,
+  "checkerVersion": "1",
+  "producerId": "urn:example:checker:independent",
+  "process": {
+    "completed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "invocationDigest": "sha256:e9049cca715070119ef079cea614abb53832b5f9225c55263afd624d7ee27fd9"
+  },
+  "output": {
+    "uri": "business.output.xml",
+    "digest": "sha256:b2d6e2e27d6dfe322853fb623e8d5505d381f4a0cabe02b9a92b08f31c680201",
+    "mediaType": "application/xml"
+  }
+}

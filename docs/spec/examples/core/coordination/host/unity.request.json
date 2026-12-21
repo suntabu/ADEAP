@@ -1,0 +1,221 @@
+{
+  "requestId": "request-unity-cooldown",
+  "threadId": "personal-inbox",
+  "principalId": "mei",
+  "coordinatorSnapshot": {
+    "uri": "../../agents/personal-coordinator/snapshot.v1.json",
+    "digest": "sha256:38c56b1695aff904eed1ec033a67d12b097411ddb4e7cf529fae8c58c736a31d"
+  },
+  "budget": {
+    "modelRequests": 8,
+    "toolCalls": 16,
+    "inputTokens": 12000,
+    "outputTokens": 2400,
+    "elapsedMs": 10000
+  },
+  "usage": {
+    "modelRequests": 5,
+    "toolCalls": 7,
+    "inputTokens": 2600,
+    "outputTokens": 480,
+    "elapsedMs": 3200
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "goal": "让 Unity 开发组修复第二次冷却错误。",
+      "constraints": [
+        "只修改获准的 Unity 工作区。",
+        "查询进度时可询问执行者，原对话须另有授权。"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "seq": 1,
+      "operationId": "discover-unity",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-request",
+      "operation": "discoverAgents",
+      "observedAt": "2026-11-24T08:00:00.100Z",
+      "status": "completed",
+      "inputDigest": "sha256:1515d2166718d92554e9f3a23bb5fc9442f2ddb751b786f37d8884018129971f",
+      "input": {
+        "capabilityId": "urn:example:capability:unity-development"
+      },
+      "result": {
+        "candidates": [
+          {
+            "target": {
+              "kind": "group",
+              "id": "urn:example:group:unity-development"
+            },
+            "snapshot": {
+              "uri": "../../agents/unity-team/snapshot.v3.json",
+              "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+            },
+            "capabilityId": "urn:example:capability:unity-development",
+            "status": "ready",
+            "observedAt": "2026-11-24T08:00:00.100Z"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "operationId": "start-unity",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-request",
+      "operation": "startTask",
+      "observedAt": "2026-11-24T08:00:00.200Z",
+      "status": "accepted",
+      "inputDigest": "sha256:85b206bd38e5c29c5f82bbb3892ff2eb28d0aadb20c77fe2cee7791f23ced45e",
+      "input": {
+        "candidate": {
+          "target": {
+            "kind": "group",
+            "id": "urn:example:group:unity-development"
+          },
+          "snapshot": {
+            "uri": "../../agents/unity-team/snapshot.v3.json",
+            "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+          },
+          "capabilityId": "urn:example:capability:unity-development",
+          "status": "ready",
+          "observedAt": "2026-11-24T08:00:00.100Z"
+        },
+        "workspaceId": "unity-worktree-personal"
+      },
+      "result": {
+        "taskId": "personal-unity-cooldown-bug",
+        "workerId": "discovered-unity",
+        "plan": {
+          "uri": "unity.plan.json",
+          "digest": "sha256:84ced6a003cfd025dfe279d14d0ff58b4b2de26477f689c8adabd158ca835f8c"
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "operationId": "inspect-unity",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-check",
+      "operation": "inspectTask",
+      "observedAt": "2026-11-24T08:00:02.100Z",
+      "status": "completed",
+      "inputDigest": "sha256:f210b04ce2fcd92148af607966aaccad050e8ef2cf1d93aaec712af4667abaea",
+      "input": {
+        "taskId": "personal-unity-cooldown-bug"
+      },
+      "result": {
+        "task": {
+          "taskId": "personal-unity-cooldown-bug",
+          "state": "waiting",
+          "observedAt": "2026-11-24T08:00:01.000Z",
+          "reason": "waiting_for_build",
+          "executor": {
+            "target": {
+              "kind": "group",
+              "id": "urn:example:group:unity-development"
+            },
+            "snapshot": {
+              "uri": "../../agents/unity-team/snapshot.v3.json",
+              "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+            }
+          },
+          "nextStep": "等待构建完成。"
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "operationId": "ask-unity",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-check",
+      "operation": "askAgent",
+      "observedAt": "2026-11-24T08:00:02.150Z",
+      "status": "accepted",
+      "inputDigest": "sha256:588a16b48cc2b617616ecd539673a7626d6bf1ea16ed62b29b592357bd98b25b",
+      "input": {
+        "taskId": "personal-unity-cooldown-bug"
+      },
+      "result": {
+        "deadlineAt": "2026-11-24T08:00:02.700Z"
+      }
+    },
+    {
+      "seq": 5,
+      "operationId": "read-unity-transcript",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-transcript",
+      "operation": "readConversation",
+      "observedAt": "2026-11-24T08:00:02.300Z",
+      "status": "denied",
+      "inputDigest": "sha256:18438b7694142d7b9b2c71c6cca3925ba5b3b72b23b4e4f7d6836904ac2f7898",
+      "input": {
+        "conversationId": "unity-worker-conversation",
+        "taskId": "personal-unity-cooldown-bug"
+      },
+      "result": {
+        "reason": "access_denied"
+      }
+    },
+    {
+      "seq": 6,
+      "operationId": "cancel-unity",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-cancel",
+      "operation": "cancelTask",
+      "observedAt": "2026-11-24T08:00:03.050Z",
+      "status": "completed",
+      "inputDigest": "sha256:7b5670281e6c830d17a8a2de35f019b1f4fbc25d5c21d8ea8e041297e72be144",
+      "input": {
+        "taskId": "personal-unity-cooldown-bug"
+      },
+      "result": {
+        "task": {
+          "taskId": "personal-unity-cooldown-bug",
+          "state": "cancelled",
+          "observedAt": "2026-11-24T08:00:03.050Z"
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "operationId": "inspect-unity-after-cancel",
+      "revision": 1,
+      "sourceId": "desktop",
+      "eventId": "unity-recheck",
+      "operation": "inspectTask",
+      "observedAt": "2026-11-24T08:00:03.200Z",
+      "status": "completed",
+      "inputDigest": "sha256:9bef6b2ac957b2896dbc8e897a1ec1ecb1f9e00584c0bf54113a35648fa27048",
+      "input": {
+        "taskId": "personal-unity-cooldown-bug"
+      },
+      "result": {
+        "task": {
+          "taskId": "personal-unity-cooldown-bug",
+          "state": "cancelled",
+          "observedAt": "2026-11-24T08:00:03.050Z",
+          "executor": {
+            "target": {
+              "kind": "group",
+              "id": "urn:example:group:unity-development"
+            },
+            "snapshot": {
+              "uri": "../../agents/unity-team/snapshot.v3.json",
+              "digest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

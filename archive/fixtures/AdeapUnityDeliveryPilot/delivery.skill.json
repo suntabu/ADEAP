@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "SkillContract",
+  "capabilityId": "urn:example:capability:unity-delivery-pilot:1",
+  "description": "Deliver a Unity C# change within the assigned workspace and budget. The evaluator confirms the submitted change against the project's acceptance criteria.",
+  "bounds": {
+    "conditions": [
+      "The task supplies an isolated project snapshot, an editable source path and public checks.",
+      "Both execution approaches return a final message and leave their proposed change in the same designated source path."
+    ],
+    "excludedActions": [
+      "Changing tests, project settings, packages or files outside the editable source path.",
+      "Publishing builds or contacting external services besides the configured model."
+    ]
+  }
+}

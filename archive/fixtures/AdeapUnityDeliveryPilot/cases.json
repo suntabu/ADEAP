@@ -1,0 +1,73 @@
+{
+  "unityVersion": "6000.3.0f1",
+  "cases": {
+    "event-subscription": {
+      "editableSource": "Assets/Scripts/EventSubscription.cs",
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.EnabledObjectReceivesOneEvent",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.DisabledObjectReceivesNoEvents"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.RepeatedEnableDisableDoesNotAddHandlers",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ReplacingSourceMovesSubscription",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ClearingSourceAndDestroyingObjectReleaseHandlers"
+      ],
+      "testFile": "Assets/Tests/Editor/EventSubscriptionTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateEventSubscriptionChecks.cs",
+      "hiddenFile": "hidden/EventSubscriptionTests.cs"
+    },
+    "interaction-cooldown": {
+      "editableSource": "Assets/Scripts/InteractionCooldown.cs",
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.FirstInteractionAcceptedAndImmediateRepeatIgnored",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ExactFirstDeadlineIsAccepted"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.EverySuccessfulInteractionStartsANewCooldown",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.RejectedInteractionsDoNotMoveDeadline",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ZeroCooldownAllowsRepeatedTimestamp"
+      ],
+      "testFile": "Assets/Tests/Editor/InteractionCooldownTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateInteractionCooldownChecks.cs",
+      "hiddenFile": "hidden/InteractionCooldownTests.cs"
+    },
+    "checkpoint-restore": {
+      "editableSource": "Assets/Scripts/CheckpointCoordinator.cs",
+      "readOnlySources": ["Assets/Scripts/CheckpointWorld.cs"],
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.MissingSlotDoesNotTouchEitherComponentOrNotify",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.RestoreUpdatesInventoryAndDoor"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.SavedSlotsRemainIsolatedFromLiveMutationsAndEachOther",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.ResavingTheSameSlotReplacesBothComponents",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.RestoredEventObservesBothCommittedComponentsAndTheSlot",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.SubscribersCanChangeLiveStateWithoutOverwritingTheCheckpoint"
+      ],
+      "testFile": "Assets/Tests/Editor/CheckpointRestoreTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateCheckpointRestoreChecks.cs",
+      "hiddenFile": "hidden/CheckpointRestoreTests.cs"
+    },
+    "round-handoff": {
+      "editableSource": "Assets/Scripts/RoundHandoff.cs",
+      "readOnlySources": ["Assets/Scripts/RoundSystems.cs"],
+      "assembly": "AdeapUnityDeliveryPilot.Tests",
+      "publicTests": [
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.ActiveRoundStartsItsClockAndAcceptsAValidScore",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.TickClosesAtTheExactDeadlineOnlyOnce"
+      ],
+      "hiddenTests": [
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.DuplicateEventCannotScoreForAnotherPlayerAndInvalidPointsDoNotConsumeIt",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.SuccessorGetsFreshLedgerAndOnlyItsOwnActionsCanMutateIt",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.RejectingDuplicateOlderAndNonpositiveRoundIdsDoesNotResetState",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.ScoreAtDeadlineDoesNotMutateLedgerOrConsumeExplicitClosure"
+      ],
+      "testFile": "Assets/Tests/Editor/RoundHandoffTests.cs",
+      "hiddenTarget": "Assets/Tests/Editor/PrivateRoundHandoffChecks.cs",
+      "hiddenFile": "hidden/RoundHandoffTests.cs"
+    }
+  }
+}

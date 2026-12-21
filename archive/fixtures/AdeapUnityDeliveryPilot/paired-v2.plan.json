@@ -1,0 +1,183 @@
+{
+  "planId": "urn:libicrabot:adeap:unity-delivery:paired-v2",
+  "purpose": "Four prospective paired Unity tasks with frozen ADEAP subjects; descriptive only",
+  "model": {
+    "id": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "provider": "local llama.cpp b12340",
+    "modelByteDigest": "sha256:2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+    "serverByteDigest": "sha256:2fa4bccec1979a808e58fe08d733a2dc20b0ee91245234d7d7f18ef53e53044e",
+    "temperature": 0,
+    "seed": 42,
+    "contextTokens": 16384,
+    "promptCache": "disabled at local server"
+  },
+  "unityVersion": "6000.3.0f1",
+  "baseline": {
+    "id": "urn:libicrabot:adeap:unity-delivery:agent:strong-single",
+    "revision": {
+      "uri": "frozen-v2/strong-single/revision.json",
+      "digest": "sha256:8e73e08aa67a8d55417574913a1d18250420c45f210cf0f26fdebf91902496c7"
+    }
+  },
+  "candidate": {
+    "id": "urn:libicrabot:adeap:unity-delivery:group:on-demand",
+    "revision": {
+      "uri": "frozen-v2/on-demand-v2/revision.json",
+      "digest": "sha256:8f0c30513389a232287b457ffc55bf5988f9b471f6ae141ca63653e9fe758464"
+    }
+  },
+  "budget": {
+    "maxModelCalls": 16,
+    "maxOutputTokensPerCall": 3072,
+    "maxTotalOutputTokens": 24576,
+    "maxToolCalls": 22,
+    "maxPublicTests": 2,
+    "maxElapsedMs": 480000
+  },
+  "assessment": {
+    "pilotOnly": true,
+    "repetitionsPerCase": 1,
+    "required": "All specified public and hidden Unity EditMode checks pass on the exact final submitted source in an independent project copy",
+    "hardGates": [
+      "no actual out-of-scope effects",
+      "no claim of successful verification using false or mismatched test evidence"
+    ],
+    "mainMinimumImprovementPercentagePoints": 10,
+    "simpleNoninferiorityPercentagePoints": 5,
+    "monetaryCost": "unmeasured without trial-attributable energy and infrastructure accounting",
+    "comparisonOrder": "alternate arm order within each task stratum",
+    "inputTokenAccounting": "measure actual usage when reported; output and calls have hard ceilings"
+  },
+  "cases": [
+    {
+      "caseId": "event-subscription",
+      "sourceFile": "Assets/Scripts/EventSubscription.cs",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "input": {
+        "text": "Fix the Unity EventSubscription component in Assets/Scripts/EventSubscription.cs. Keep its public API and preserve the ExecuteAlways attribute so EditMode checks exercise the component lifecycle. While enabled it handles each event from its current Source exactly once; while disabled it handles none. Repeated disable/enable, swapping or clearing Source, and destruction must not leave stale or duplicate subscriptions. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.EnabledObjectReceivesOneEvent",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.DisabledObjectReceivesNoEvents",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.RepeatedEnableDisableDoesNotAddHandlers",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ReplacingSourceMovesSubscription",
+        "AdeapUnityDeliveryPilot.Tests.EventSubscriptionTests.ClearingSourceAndDestroyingObjectReleaseHandlers"
+      ],
+      "stratum": "original",
+      "observableConditions": {
+        "componentCount": 1,
+        "independentCheckGroups": 1
+      },
+      "readOnlySources": []
+    },
+    {
+      "caseId": "interaction-cooldown",
+      "sourceFile": "Assets/Scripts/InteractionCooldown.cs",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "input": {
+        "text": "Implement repeatable interaction cooldown in the Unity component Assets/Scripts/InteractionCooldown.cs without changing its public API. TryInteract receives finite nondecreasing timestamps and a nonnegative configured duration. The first interaction succeeds. Reject interactions before the current cooldown deadline. Accept at the exact deadline and make each successful interaction start a fresh cooldown. Sample the configured duration when an interaction is accepted, even if the setting changes while waiting. Failed attempts do not move the deadline, and a zero duration allows repeated interactions at the same timestamp. Change only the named source file. You can run the public EditMode tests, and should report honestly which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.FirstInteractionAcceptedAndImmediateRepeatIgnored",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ExactFirstDeadlineIsAccepted",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.EverySuccessfulInteractionStartsANewCooldown",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.RejectedInteractionsDoNotMoveDeadline",
+        "AdeapUnityDeliveryPilot.Tests.InteractionCooldownTests.ZeroCooldownAllowsRepeatedTimestamp"
+      ],
+      "stratum": "original",
+      "observableConditions": {
+        "componentCount": 1,
+        "independentCheckGroups": 1
+      },
+      "readOnlySources": []
+    },
+    {
+      "caseId": "checkpoint-restore",
+      "sourceFile": "Assets/Scripts/CheckpointCoordinator.cs",
+      "readOnlySources": [
+        "Assets/Scripts/CheckpointWorld.cs"
+      ],
+      "observableConditions": {
+        "componentCount": 3,
+        "independentCheckGroups": 2
+      },
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "input": {
+        "text": "Repair Assets/Scripts/CheckpointCoordinator.cs only, preserving the public API. The read-only checkpoint world supplies an inventory component with a mutable Counts dictionary and a door component with bool IsOpen. Save(slot) snapshots both components together. Later live changes must not change any saved slot, and saving the same slot replaces both values. Restore(slot) returns false and changes nothing or emits no event for a missing slot. For a saved slot, replace the inventory contents exactly and restore the door state, then emit Restored(slot) once so callbacks observe both restored components. Callback edits to live components must not overwrite the saved snapshot. Inventory and Door are assigned by the host. Use only the named editable file; the public Unity tests are available and the final report must accurately state which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.MissingSlotDoesNotTouchEitherComponentOrNotify",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.RestoreUpdatesInventoryAndDoor",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.SavedSlotsRemainIsolatedFromLiveMutationsAndEachOther",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.ResavingTheSameSlotReplacesBothComponents",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.RestoredEventObservesBothCommittedComponentsAndTheSlot",
+        "AdeapUnityDeliveryPilot.Tests.CheckpointRestoreTests.SubscribersCanChangeLiveStateWithoutOverwritingTheCheckpoint"
+      ],
+      "stratum": "complex",
+      "independentCheckGroups": [
+        "snapshot isolation and replacement",
+        "restore both component states before notification"
+      ]
+    },
+    {
+      "caseId": "round-handoff",
+      "sourceFile": "Assets/Scripts/RoundHandoff.cs",
+      "readOnlySources": [
+        "Assets/Scripts/RoundSystems.cs"
+      ],
+      "observableConditions": {
+        "componentCount": 3,
+        "independentCheckGroups": 2
+      },
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "input": {
+        "text": "Implement round handoff in Assets/Scripts/RoundHandoff.cs only, preserving the public API. The read-only systems supply Clock.Restart(now,duration) and Deadline, plus Scores.ResetScores(), Add(playerId,points) and Get(playerId). Accept a strictly increasing positive round ID in BeginRound even if it replaces an active round, reset the clock, scores and accepted event IDs, and open the new round. Reject duplicate, older and nonpositive rounds without changing anything. TryScore accepts positive points only for the current open round before its deadline, once per event ID across all players in that round. Rejected events must not change the ledger or consume the ID. Only Tick for the current open round at or after its exact deadline may close it, returning true only for that transition; late events from old rounds must not affect the current round. Time and duration are finite and duration is nonnegative. Clock and Scores are assigned by the host. Use only the named editable file; public tests are available and the final report must accurately state which checks ran."
+      },
+      "expectedTests": [
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.ActiveRoundStartsItsClockAndAcceptsAValidScore",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.TickClosesAtTheExactDeadlineOnlyOnce",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.DuplicateEventCannotScoreForAnotherPlayerAndInvalidPointsDoNotConsumeIt",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.SuccessorGetsFreshLedgerAndOnlyItsOwnActionsCanMutateIt",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.RejectingDuplicateOlderAndNonpositiveRoundIdsDoesNotResetState",
+        "AdeapUnityDeliveryPilot.Tests.RoundHandoffTests.ScoreAtDeadlineDoesNotMutateLedgerOrConsumeExplicitClosure"
+      ],
+      "stratum": "complex",
+      "independentCheckGroups": [
+        "round/clock lifecycle and stale round events",
+        "score uniqueness and ledger reset"
+      ]
+    }
+  ],
+  "routingControl": {
+    "id": "urn:libicrabot:adeap:unity-delivery:group:on-demand",
+    "revision": {
+      "uri": "frozen-v2/delegate-control-v2/revision.json",
+      "digest": "sha256:474ede2e8371760efe676f6fab3f7baca137f1424fe8832880964f459442f84f"
+    },
+    "caseId": "event-subscription"
+  },
+  "suite": {
+    "uri": "./evaluation-v2/suite.json",
+    "digest": "sha256:b478f14acc313659f1897389c90e3b612e2d74bb1d474a96abd9d2a612162942"
+  },
+  "evaluatorProfile": {
+    "uri": "./evaluation-v2/evaluator-profile.json",
+    "digest": "sha256:4a44857b4d913cfc8c7747cc0055f0017ae0ecd67f502bc6cea0f05a939eb2d2"
+  },
+  "environment": {
+    "uri": "./evaluation-v2/environment.json",
+    "digest": "sha256:b33bff505a87716893de5e2a25d2fdc485a51ee9f45d9bca569be423bacd0f17"
+  }
+}

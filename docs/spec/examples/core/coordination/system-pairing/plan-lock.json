@@ -1,0 +1,6 @@
+{
+  "mode": "demonstration",
+  "producerId": "urn:example:fixture:paired-lock",
+  "lockedAt": "2026-11-27T06:59:00.000Z",
+  "planDigest": "sha256:3bf2610c87223930eeb24f28c81e5a18e6753ef88edf37fa159ea7dc4ec76c38"
+}

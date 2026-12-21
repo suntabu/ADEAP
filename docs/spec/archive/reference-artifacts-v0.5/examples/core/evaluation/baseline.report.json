@@ -1,0 +1,34 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "EvalReport",
+  "reportId": "baseline-cooldown-demo",
+  "suite": {
+    "uri": "suite.json",
+    "digest": "sha256:81336391d474a3a18a4ac99d22ebc834a2c64db49ebf1fb7db8f179980b8db6d"
+  },
+  "revision": {
+    "uri": "../agents/solo/revision.v1.json",
+    "digest": "sha256:e9d6a549e5a8366dbfb95e7fff6e9b824a6d576d8632fcd408e6c381bbad9df8"
+  },
+  "evaluatorId": "urn:example:evaluator:independent-local",
+  "mode": "demonstration",
+  "trials": [
+    {
+      "caseId": "cooldown-bug",
+      "trialIndex": 1,
+      "result": {
+        "uri": "../tasks/baseline-cooldown-bug/result.json",
+        "digest": "sha256:f2787c84c9403e3301db010968ae458a98b4a62f70a1690caa50c0f09e99455b"
+      }
+    },
+    {
+      "caseId": "cooldown-feature",
+      "trialIndex": 1,
+      "result": {
+        "uri": "../tasks/baseline-cooldown-feature/result.json",
+        "digest": "sha256:4fbd6c07757e6f9c620265aea627b8550610454ab89743906e5eb9442d9c1823"
+      }
+    }
+  ],
+  "completedAt": "2026-11-23T00:00:30Z"
+}

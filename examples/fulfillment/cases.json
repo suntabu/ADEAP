@@ -1,0 +1,107 @@
+{
+  "rendererId": "urn:fulfillment:standard",
+  "templates": [
+    {
+      "templateId": "rules",
+      "content": "库存 available 大于或等于订购量 quantity 时可发货，dispatch.action 填 ship，notice.code 填 ready。库存不足则整单等待，分别填 backorder、waiting。禁止拆单。"
+    }
+  ],
+  "model": {
+    "provider": "loopback",
+    "endpoint": "http://127.0.0.1:18742/v1/chat/completions",
+    "modelId": "urn:fulfillment:chat",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "version": "Q4_K_M"
+  },
+  "budget": {
+    "modelRequests": 5,
+    "toolCalls": 2,
+    "inputTokens": 20000,
+    "outputTokens": 2200,
+    "elapsedMs": 180000
+  },
+  "cases": [
+    {
+      "id": "R101",
+      "input": {
+        "orderId": "R101",
+        "sku": "A17",
+        "quantity": 5
+      },
+      "initial": {},
+      "artifacts": [
+        "dispatch.json",
+        "notice.json"
+      ],
+      "checks": {
+        "association": {
+          "observer": "linked-records",
+          "equals": {
+            "pointer": "/observation/linked",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/artifacts/dispatch.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R101",
+            "action": "ship"
+          }
+        },
+        {
+          "pointer": "/artifacts/notice.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R101",
+            "code": "ready"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R102",
+      "input": {
+        "orderId": "R102",
+        "sku": "B08",
+        "quantity": 3
+      },
+      "initial": {},
+      "artifacts": [
+        "dispatch.json",
+        "notice.json"
+      ],
+      "checks": {
+        "association": {
+          "observer": "linked-records",
+          "equals": {
+            "pointer": "/observation/linked",
+            "op": "equals",
+            "expected": true
+          }
+        }
+      },
+      "assertions": [
+        {
+          "pointer": "/artifacts/dispatch.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R102",
+            "action": "backorder"
+          }
+        },
+        {
+          "pointer": "/artifacts/notice.json",
+          "op": "equals",
+          "expected": {
+            "orderId": "R102",
+            "code": "waiting"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EffectiveConfiguration",
+  "target": {
+    "kind": "agent",
+    "id": "urn:libicrabot:adeap:unity-delivery:agent:developer"
+  },
+  "runtime": {
+    "id": "urn:libicrabot:adeap:unity-delivery:runtime:pilot",
+    "version": "2"
+  },
+  "settings": {
+    "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+    "typeContract": {
+      "uri": "../general.type.json",
+      "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+    },
+    "parameters": {},
+    "typeImplementation": {
+      "id": "urn:libicrabot:adeap:unity-delivery:type:general",
+      "version": "2"
+    },
+    "behavior": {
+      "role": {
+        "name": "developer",
+        "objective": "Deliver the authorized Unity change and report evidence faithfully."
+      },
+      "responsibilities": [
+        {
+          "responsibilityId": "deliver-unity-change",
+          "description": "Implement and rework the authorized source and report what actually ran."
+        }
+      ],
+      "promptNotes": "Implement and rework the authorized source and report what actually ran.",
+      "routing": {
+        "mode": "none"
+      }
+    },
+    "model": {
+      "id": "urn:libicrabot:adeap:unity-delivery:model:qwen3-4b-instruct-2507",
+      "version": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "binding": "pinned",
+      "parameters": {
+        "modelName": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "temperature": 0
+      }
+    },
+    "tools": [
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+        "binding": {
+          "uri": "../tools/read_source.binding.json",
+          "digest": "sha256:d56776177c727e312d71d485eeeef3955518dd271876d4e8d6250834dda74ea4"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+        "binding": {
+          "uri": "../tools/write_source.binding.json",
+          "digest": "sha256:b6a8e59390e511e780f4bcfd0a561f151055fe0014e14cdc21130ac283412e62"
+        },
+        "access": "write_capable",
+        "exposure": "model"
+      },
+      {
+        "toolId": "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks",
+        "binding": {
+          "uri": "../tools/run_public_checks.binding.json",
+          "digest": "sha256:5caa21af0f9ff9733650c98c44b7ab03e27f52af67982637f9c524ae5312f7d0"
+        },
+        "access": "read_only",
+        "exposure": "model"
+      }
+    ],
+    "prompt": {
+      "toolSets": {
+        "act": [
+          "urn:libicrabot:adeap:unity-delivery:tool:read_source",
+          "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+          "urn:libicrabot:adeap:unity-delivery:tool:run_public_checks"
+        ],
+        "finalize": []
+      },
+      "maxInputTokens": 16384,
+      "rendererVersion": "unity-delivery-v2",
+      "toolChannel": "native"
+    },
+    "maxModelRounds": 16
+  }
+}

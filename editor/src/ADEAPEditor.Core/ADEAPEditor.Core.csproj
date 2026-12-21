@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.1.0-preview.1</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ADEAPEditor.Core</AssemblyName>
+    <RootNamespace>AdeapEditor.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../third_party/json-everything/JsonSchema/JsonSchema.csproj" />
+    <EmbeddedResource Include="../../../docs/spec/schemas/protocol.schema.json" LogicalName="ADEAPEditor.Core.protocol.schema.json" />
+    <EmbeddedResource Include="../../../docs/spec/examples/core/spec-revision.2026-12-20.1.json" LogicalName="ADEAPEditor.Core.spec-revision.json" />
+    <InternalsVisibleTo Include="ADEAPEditor.Desktop" />
+    <InternalsVisibleTo Include="ADEAPEditor.Tests" />
+  </ItemGroup>
+</Project>

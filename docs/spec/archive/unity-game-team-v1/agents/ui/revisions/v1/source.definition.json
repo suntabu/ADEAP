@@ -1,0 +1,55 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:unity-game-team:ui",
+  "agentType": "urn:agent-capability-evaluation:agent-type:general:1",
+  "typeContract": {
+    "uri": "../../../../contracts/general.type.json",
+    "digest": "sha256:f5d441f4d0c73cb62f6cc1d0e72e86ac9ba4d2946e45a75274e0875cc805a4d8"
+  },
+  "parameters": {},
+  "behavior": {
+    "role": {
+      "name": "界面开发",
+      "objective": "根据工作项和共同接口实现界面变更。"
+    },
+    "responsibilities": [
+      {
+        "responsibilityId": "deliver-ui",
+        "description": "在 UI 模块内暂存本次功能变更并返回回执。"
+      }
+    ],
+    "routing": {
+      "mode": "none"
+    }
+  },
+  "modelId": "urn:example:model:unity-team",
+  "tools": [
+    {
+      "toolId": "urn:example:tool:read-project-file",
+      "contract": {
+        "uri": "../../../../contracts/read-project-file.tool.json",
+        "digest": "sha256:0a8d8b697db84f38e2270f82c299b2f1648f717096a8bacf0d7bdf2fefc54a11"
+      },
+      "exposure": "model"
+    },
+    {
+      "toolId": "urn:example:tool:stage-module-change",
+      "contract": {
+        "uri": "../../../../contracts/stage-module-change.tool.json",
+        "digest": "sha256:860a53a1b5ceb1249cb0d26f3c68fa3a17225fc9ece009ce37c34e3f659d594b"
+      },
+      "exposure": "model"
+    }
+  ],
+  "prompt": {
+    "toolSets": {
+      "act": [
+        "urn:example:tool:read-project-file",
+        "urn:example:tool:stage-module-change"
+      ],
+      "finalize": []
+    }
+  },
+  "maxModelRounds": 4
+}

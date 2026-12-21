@@ -1,0 +1,57 @@
+{
+  "catalogId": "urn:example:unity:feature-delivery-checks",
+  "catalogVersion": "2",
+  "checks": {
+    "gameplay_compile": {
+      "kind": "compile",
+      "requiresMembers": [
+        "gameplay"
+      ],
+      "criterion": "玩法变更编译通过。"
+    },
+    "ui_bindings_valid": {
+      "kind": "editmode",
+      "requiresMembers": [
+        "ui"
+      ],
+      "criterion": "本次更新的界面绑定能解析。"
+    },
+    "scene_refs_valid": {
+      "kind": "editmode",
+      "requiresMembers": [
+        "scene"
+      ],
+      "criterion": "变更场景中的序列化引用能解析。"
+    },
+    "asset_import_valid": {
+      "kind": "asset-import",
+      "requiresMembers": [
+        "assets"
+      ],
+      "criterion": "本次变更的资源能够导入。"
+    },
+    "scene_asset_refs_resolve": {
+      "kind": "editmode",
+      "requiresMembers": [
+        "scene",
+        "assets"
+      ],
+      "criterion": "变更场景正确解析本次更新的资源引用。"
+    },
+    "enemy_spawn_interval": {
+      "kind": "playmode",
+      "requiresMembers": [
+        "gameplay"
+      ],
+      "criterion": "生成敌人的间隔与关卡配置一致。"
+    },
+    "checkpoint_respawn_restores_position": {
+      "kind": "playmode",
+      "requiresMembers": [
+        "gameplay",
+        "scene"
+      ],
+      "criterion": "激活检查点后，玩家重生在该检查点位置。"
+    }
+  }
+}

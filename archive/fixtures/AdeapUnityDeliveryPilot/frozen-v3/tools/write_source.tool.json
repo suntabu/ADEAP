@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:libicrabot:adeap:unity-delivery:tool:write_source",
+  "description": "Replace the one editable file with complete C# code. Preserve its public API.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "content"
+    ]
+  }
+}

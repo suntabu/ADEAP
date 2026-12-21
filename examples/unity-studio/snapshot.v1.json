@@ -1,0 +1,161 @@
+{
+  "kind": "AgentSnapshot",
+  "protocolVersion": "0.7",
+  "snapshotId": "v1",
+  "target": {
+    "kind": "group",
+    "id": "urn:unity-studio:team"
+  },
+  "createdAt": "2026-12-21T03:00:00Z",
+  "effectiveConfiguration": {
+    "capability": {
+      "capabilityId": "urn:unity-studio:delivery",
+      "description": "复核全部交付物。检查需求覆盖、跨模块接口、验证步骤、风险与发布门槛。仅当缺项为空、关联检查通过且交付可评审时返回 approved，否则返回 rejected。不得声称已经构建、上线或实测。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "featureId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brief": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "featureId",
+          "brief"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "members": [
+        {
+          "memberId": "lead",
+          "agentId": "urn:unity-studio:lead",
+          "snapshot": {
+            "uri": "lead/snapshot.v1.json",
+            "digest": "sha256:10d672a9cbe5f06d741e9628af5cddb8a6869dfaa09092bfb54abd513d0795e4"
+          },
+          "writeScope": []
+        },
+        {
+          "memberId": "design",
+          "agentId": "urn:unity-studio:design",
+          "snapshot": {
+            "uri": "design/snapshot.v1.json",
+            "digest": "sha256:3ceaecb6fb229accc7698b4f1af3afa8ab07dfe1a2bca42e386491958ed10752"
+          },
+          "writeScope": [
+            "design.json"
+          ]
+        },
+        {
+          "memberId": "gameplay",
+          "agentId": "urn:unity-studio:gameplay",
+          "snapshot": {
+            "uri": "gameplay/snapshot.v1.json",
+            "digest": "sha256:d5ce417f8f10cdfddf5a59b1e62a2828b35dfa3130241a59b8e0299d794212f7"
+          },
+          "writeScope": [
+            "gameplay.json"
+          ]
+        },
+        {
+          "memberId": "world",
+          "agentId": "urn:unity-studio:world",
+          "snapshot": {
+            "uri": "world/snapshot.v1.json",
+            "digest": "sha256:0c0ddfc1bf57cf51939a2e87f6d78f3716c260abf3088cbc0f26f2cc422499cf"
+          },
+          "writeScope": [
+            "world.json"
+          ]
+        },
+        {
+          "memberId": "interface",
+          "agentId": "urn:unity-studio:interface",
+          "snapshot": {
+            "uri": "interface/snapshot.v1.json",
+            "digest": "sha256:f2818d3bc3b21a2ecd2147512416eb86fae83b4b5eccc46a07803b389b3f7e79"
+          },
+          "writeScope": [
+            "interface.json"
+          ]
+        },
+        {
+          "memberId": "qa",
+          "agentId": "urn:unity-studio:qa",
+          "snapshot": {
+            "uri": "qa/snapshot.v1.json",
+            "digest": "sha256:1b97f630610a34b8d9ae5e4ca79c4b6850f59cc1133f266187a9dda322366f80"
+          },
+          "writeScope": [
+            "qa.json"
+          ]
+        },
+        {
+          "memberId": "release",
+          "agentId": "urn:unity-studio:release",
+          "snapshot": {
+            "uri": "release/snapshot.v1.json",
+            "digest": "sha256:7e3f3231d2c0f5c6cb412e4efab4259db0eeaa1356cf3edb78813622a10ba7ac"
+          },
+          "writeScope": [
+            "release.json"
+          ]
+        }
+      ],
+      "policy": {
+        "selection": "all",
+        "delegateBy": [
+          "lead"
+        ],
+        "submitBy": "lead",
+        "requiredChecks": [
+          "association"
+        ],
+        "maxParallel": 2,
+        "execution": {
+          "review": "on_delegation",
+          "maxReworkRounds": 0,
+          "finalBudgetReserve": {
+            "modelRequests": 1,
+            "inputTokens": 16384,
+            "outputTokens": 900,
+            "toolCalls": 0,
+            "elapsedMs": 1000
+          },
+          "reviewRule": {
+            "checkerId": "urn:adeap:checker:json-equals",
+            "version": "1",
+            "configuration": {
+              "uri": "review.json",
+              "digest": "sha256:66adb7c9876eacd1895c2d2a0340ef2584a17a3df7909aed9384e9691fcfb2d8"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "callId": "demo-1",
+  "toolId": "urn:fulfillment:record",
+  "member": "clerk",
+  "output": {
+    "saved": true
+  },
+  "changes": {
+    "dispatch.json": {
+      "orderId": "R102",
+      "action": "backorder"
+    },
+    "notice.json": {
+      "orderId": "R999",
+      "code": "waiting"
+    }
+  },
+  "after": "sha256:361a9cf9b2539aceee3fc878c7f882ebf58829cae63f35fec6224ccaa48d468b",
+  "at": "2026-12-21T00:00:00Z"
+}

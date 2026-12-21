@@ -1,0 +1,44 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ConfigurationResolution",
+  "configurationDigest": "sha256:e1a759b0200fff5335b8cce700c78180e7735b81be0af5dbf8df564f58d7f73f",
+  "fields": [
+    {
+      "path": "/settings/entryMemberId",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/members",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/allowedRoutes",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxChildren",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/maxParallel",
+      "source": "definition",
+      "decision": "applied"
+    },
+    {
+      "path": "/settings/routingMode",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "宿主绑定工作流作为任务路由决策方。"
+    },
+    {
+      "path": "/settings/workflow",
+      "source": "host_policy",
+      "decision": "defaulted",
+      "reason": "宿主固定功能交付流程及 QA 启动条件。"
+    }
+  ]
+}

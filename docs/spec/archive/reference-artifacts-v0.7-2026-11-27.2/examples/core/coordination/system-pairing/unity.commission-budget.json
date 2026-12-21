@@ -1,0 +1,551 @@
+{
+  "requestId": "req-unity",
+  "ledger": {
+    "budget": {
+      "modelRequests": 7,
+      "toolCalls": 9,
+      "inputTokens": 7000,
+      "outputTokens": 1400,
+      "elapsedMs": 3900
+    },
+    "events": [
+      {
+        "seq": 1,
+        "reservationId": "coordinate-unity",
+        "actorId": "coordinator",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.015Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 575,
+          "outputTokens": 85
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 2,
+        "reservationId": "coordinate-unity",
+        "actorId": "coordinator",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.055Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 500,
+          "outputTokens": 60
+        },
+        "chargeId": "physical/coordinate-unity",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 3,
+        "reservationId": "unity-first-model",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.120Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 985,
+          "outputTokens": 105
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 4,
+        "reservationId": "unity-first-model",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.180Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 910,
+          "outputTokens": 80
+        },
+        "chargeId": "physical/unity-first-model",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 5,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.205Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 6,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.230Z",
+        "action": "unknown",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 7,
+        "reservationId": "unity-first-tool",
+        "actorId": "unity-first",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.350Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-first-tool",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 8,
+        "reservationId": "unity-model-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.410Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 205
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 9,
+        "reservationId": "unity-model-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.500Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 180
+        },
+        "chargeId": "physical/unity-model-1",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 10,
+        "reservationId": "unity-tool-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.600Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 11,
+        "reservationId": "unity-tool-1",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.620Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-1",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 12,
+        "reservationId": "unity-tool-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.900Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 13,
+        "reservationId": "unity-tool-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:00.960Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-2",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 14,
+        "reservationId": "unity-model-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.040Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 215
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 15,
+        "reservationId": "unity-model-2",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.180Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 190
+        },
+        "chargeId": "physical/unity-model-2",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 16,
+        "reservationId": "unity-tool-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.300Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 17,
+        "reservationId": "unity-tool-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.400Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-3",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 18,
+        "reservationId": "unity-tool-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.560Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 19,
+        "reservationId": "unity-tool-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.630Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-4",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 20,
+        "reservationId": "unity-model-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.740Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 235
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 21,
+        "reservationId": "unity-model-3",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:01.870Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 210
+        },
+        "chargeId": "physical/unity-model-3",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 22,
+        "reservationId": "unity-tool-5",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.140Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 23,
+        "reservationId": "unity-tool-5",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.250Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-5",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 24,
+        "reservationId": "unity-tool-6",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.430Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 25,
+        "reservationId": "unity-tool-6",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.520Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-6",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 26,
+        "reservationId": "unity-model-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:02.780Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1175,
+          "outputTokens": 245
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 27,
+        "reservationId": "unity-model-4",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.020Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 1,
+          "toolCalls": 0,
+          "inputTokens": 1100,
+          "outputTokens": 220
+        },
+        "chargeId": "physical/unity-model-4",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 28,
+        "reservationId": "unity-tool-7",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.120Z",
+        "action": "reserve",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      },
+      {
+        "seq": 29,
+        "reservationId": "unity-tool-7",
+        "actorId": "unity-replacement",
+        "requestId": "req-unity",
+        "at": "2026-11-27T07:00:03.200Z",
+        "action": "settle",
+        "amount": {
+          "modelRequests": 0,
+          "toolCalls": 1,
+          "inputTokens": 0,
+          "outputTokens": 0
+        },
+        "chargeId": "physical/unity-tool-7",
+        "observation": {
+          "uri": "unity.commission-resources.json",
+          "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+        }
+      }
+    ],
+    "coverage": {
+      "settled": true,
+      "observation": {
+        "uri": "unity.commission-resources.json",
+        "digest": "sha256:2219d09bcb3f0d0d0d59c067c9e9bc110de9c2f9b5b2d5956e2e3eb5938ae5d9"
+      }
+    }
+  }
+}

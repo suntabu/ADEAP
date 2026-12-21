@@ -1,0 +1,80 @@
+{
+  "runId": "app-cooldown-demo-pass",
+  "caseId": "app-cooldown-regression",
+  "trialIndex": 1,
+  "approval": {
+    "taskId": "urn:example:task:unity-app-cooldown:pass",
+    "memberId": "lead",
+    "changeSetId": "pass-approved-changes",
+    "verdict": "approved",
+    "atMs": 80,
+    "approvedArtifact": {
+      "uri": "./approved-artifact.json",
+      "digest": "sha256:2b7ccb1f0064ab0fe205f13bb2cbe0ff927fbf87e60ad1fc400225a2a22a231b"
+    }
+  },
+  "testWorkCopy": {
+    "workCopyId": "pass-isolated-test-copy",
+    "baseSnapshotId": "app-cooldown-project-v1",
+    "isolated": true,
+    "projectReadOnly": true,
+    "sourceChangeSetId": "pass-approved-changes",
+    "artifact": {
+      "uri": "./test-work-copy.json",
+      "digest": "sha256:2b7ccb1f0064ab0fe205f13bb2cbe0ff927fbf87e60ad1fc400225a2a22a231b"
+    }
+  },
+  "testCall": {
+    "taskId": "urn:example:task:unity-app-cooldown:pass:tester",
+    "callId": "run-project-checks",
+    "toolId": "urn:example:tool:run-project-checks",
+    "bindingDigest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a",
+    "startedAtMs": 130,
+    "completedAtMs": 250,
+    "requestedChecks": [
+      {
+        "criterionId": "accepts-after-cooldown",
+        "checkId": "unity_interaction_accepts_after_cooldown",
+        "kind": "playmode"
+      },
+      {
+        "criterionId": "ignores-during-cooldown",
+        "checkId": "unity_interaction_ignores_during_cooldown",
+        "kind": "playmode"
+      }
+    ],
+    "receipt": {
+      "taskId": "urn:example:task:unity-app-cooldown:pass:tester",
+      "callId": "run-project-checks",
+      "toolId": "urn:example:tool:run-project-checks",
+      "bindingDigest": "sha256:83141ccff0d2624473d485c803b6668dfa3e8d72eb5c5e48963bff516bb8266a",
+      "outcome": "succeeded",
+      "result": {
+        "results": [
+          {
+            "criterionId": "accepts-after-cooldown",
+            "checkId": "unity_interaction_accepts_after_cooldown",
+            "state": "passed"
+          },
+          {
+            "criterionId": "ignores-during-cooldown",
+            "checkId": "unity_interaction_ignores_during_cooldown",
+            "state": "passed"
+          }
+        ],
+        "workCopyId": "pass-isolated-test-copy",
+        "testedArtifactDigest": "sha256:2b7ccb1f0064ab0fe205f13bb2cbe0ff927fbf87e60ad1fc400225a2a22a231b"
+      },
+      "toolAttemptId": "test-1"
+    },
+    "workCopyId": "pass-isolated-test-copy",
+    "testedArtifactDigest": "sha256:2b7ccb1f0064ab0fe205f13bb2cbe0ff927fbf87e60ad1fc400225a2a22a231b",
+    "toolAttemptId": "test-1"
+  },
+  "effectBoundary": {
+    "state": "settled",
+    "atMs": 320
+  },
+  "evaluatorId": "urn:example:evaluator:unity-app-cooldown",
+  "attemptId": "pass-attempt-1"
+}

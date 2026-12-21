@@ -1,0 +1,52 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "TaskResult",
+  "taskId": "baseline-cooldown-bug",
+  "plan": {
+    "uri": "plan.json",
+    "digest": "sha256:491b6577ea6425f26de17ff15410ffd901dcce13828b0fade537e10ca5c70a01"
+  },
+  "snapshot": {
+    "uri": "../../agents/solo/snapshot.v1.json",
+    "digest": "sha256:d566780c36aeaea889550e94e6f84ac5df4660e6e82ec294e6b9ac7c46bb8681"
+  },
+  "actualConfigurationDigest": "sha256:7b632c220615f1aaac5f18b01b0a6de7fd8c25a8a637d73f33d9d3a8eea32d4c",
+  "status": "completed",
+  "output": {
+    "summary": "交付冷却变更。"
+  },
+  "artifacts": [
+    {
+      "path": "Assets/Cooldown.json",
+      "digest": "sha256:ea8392c7ab87abe084162f3cb8c535d721c85122731c8adbcef019b7e32947a6"
+    }
+  ],
+  "checks": [
+    {
+      "uri": "compile.receipt.json",
+      "digest": "sha256:f9d6260908741bc3e9a2a4b11dae525b8749be65166d563bc1b4e0be43fea1a9"
+    },
+    {
+      "uri": "business.receipt.json",
+      "digest": "sha256:45f7d1673dea16c020151ab4dc38d91f3359dd9664c6b536c4b4a331ef0795c6"
+    }
+  ],
+  "submission": {
+    "status": "committed",
+    "by": "solo",
+    "artifactSetDigest": "sha256:d3d7f16a58f1332e695b62eb97916b20b9c442834f4e42399905e6b124cbc295"
+  },
+  "usage": {
+    "modelRequests": 2,
+    "toolCalls": 2,
+    "inputTokens": 2000,
+    "outputTokens": 300,
+    "elapsedMs": 1200
+  },
+  "usageComplete": true,
+  "evidence": [],
+  "run": {
+    "uri": "run.evidence.json",
+    "digest": "sha256:4147b363642901b1c8d414f72238e9b9045ddf39013ce3bb9f14636b92450285"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "checkerId": "urn:adeap:checker:json-fields",
+  "version": "1",
+  "expected": {
+    "conditions": [
+      {
+        "document": "taskResult",
+        "pointer": "/submission/status",
+        "operator": "equals",
+        "expected": "committed",
+        "assertionId": "committed"
+      },
+      {
+        "document": "checkReceipt",
+        "pointer": "/status",
+        "operator": "equals",
+        "expected": "pass",
+        "assertionId": "test-pass"
+      },
+      {
+        "document": "checkReceipt",
+        "pointer": "/independent",
+        "operator": "equals",
+        "expected": true,
+        "assertionId": "independent"
+      },
+      {
+        "document": "checkObservation",
+        "pointer": "/observation/secondExpiry",
+        "operator": "equals",
+        "expected": 30,
+        "assertionId": "test-expiry"
+      },
+      {
+        "document": "artifact",
+        "pointer": "/secondExpiry",
+        "operator": "equals",
+        "expected": 30,
+        "assertionId": "artifact-expiry"
+      }
+    ]
+  }
+}

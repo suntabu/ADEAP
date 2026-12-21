@@ -1,0 +1,7 @@
+{
+  "policyId": "urn:example:policy:unity-development-team:workspace-read",
+  "policyVersion": "3",
+  "pathBase": "project-root",
+  "projectAccess": "read_only",
+  "restrictToAuthorizedWorkspace": true
+}

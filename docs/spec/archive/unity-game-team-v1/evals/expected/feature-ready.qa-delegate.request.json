@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "TaskRoutingRequest",
+  "taskId": "urn:example:task:unity-feature-delivery:feature-ready",
+  "expectedStateVersion": 3,
+  "operationId": "verify-combined-changes",
+  "action": "delegate",
+  "targetAgentId": "urn:example:agent:unity-game-team:qa",
+  "targetMemberId": "qa"
+}

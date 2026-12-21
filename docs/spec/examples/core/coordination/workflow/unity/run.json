@@ -1,0 +1,161 @@
+{
+  "taskId": "candidate-v3-cooldown-bug",
+  "planDigest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de",
+  "snapshotDigest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+  "actualConfigurationDigest": "sha256:2080cc5b59b6a7c6631c58f6e57675314e560b0f2e8e40c547932477b74c9307",
+  "inputDigest": "sha256:5ad7352d347235faf0bcb0fb4155cd133d0f2585e6f17e1f862c0498e7316212",
+  "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    },
+    "binding": {
+      "resourceId": "local-model/strong",
+      "version": "2026-11-23-fixed"
+    }
+  },
+  "budget": {
+    "modelRequests": 6,
+    "toolCalls": 8,
+    "inputTokens": 10000,
+    "outputTokens": 2000,
+    "elapsedMs": 5000
+  },
+  "usage": {
+    "modelRequests": 4,
+    "toolCalls": 7,
+    "inputTokens": 4400,
+    "outputTokens": 800,
+    "elapsedMs": 2840
+  },
+  "usageComplete": true,
+  "startedAt": "2026-11-27T07:00:00.400Z",
+  "completedAt": "2026-11-27T07:00:03.240Z",
+  "isolation": {
+    "workspaceId": "candidate-v3-cooldown-bug",
+    "initialStateDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d",
+    "scoreInputsHidden": true
+  },
+  "noHoldoutAccess": true,
+  "participants": [
+    {
+      "memberId": "lead",
+      "instanceId": "candidate-v3-cooldown-bug/lead",
+      "snapshotDigest": "sha256:13bc11001c92916596318e161e859ce8530e2c4cff013084c9b6c591ba1bceab",
+      "configurationDigest": "sha256:635c666911f3a6782852153758cc1bf498607758100e5d0401939b25b7dd0392",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    },
+    {
+      "memberId": "developer",
+      "instanceId": "candidate-v3-cooldown-bug/developer",
+      "snapshotDigest": "sha256:de008c2a4a203926d24f3ddf84c9b22eeaf110bccd95a69291141fe3fef7e822",
+      "configurationDigest": "sha256:d44b5de818da8a8837dad37e88dd84c3a0c28363032a96948a0aecc51874fedb",
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      }
+    }
+  ],
+  "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+  "submission": {
+    "status": "committed",
+    "by": "lead",
+    "artifactSetDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4"
+  },
+  "mode": "demonstration",
+  "protocolVersion": "0.7",
+  "kind": "RunRecord",
+  "producerId": "urn:example:host:workflow-synthetic",
+  "recordVersion": "1",
+  "acceptedAt": "2026-11-27T07:00:00.400Z",
+  "admitted": true,
+  "terminalObserved": true,
+  "notStarted": false,
+  "noDelivery": false,
+  "effectsSettled": true,
+  "deadlineAt": "2026-11-27T07:00:05.400Z",
+  "outputDigest": "sha256:cbc4873c59add45bfa3f2f5d44ed991a6c1a1a6eff79ad7013fb53e6a54f974f",
+  "workflowReview": {
+    "reworkRounds": 1,
+    "events": [
+      {
+        "kind": "review",
+        "artifacts": [
+          {
+            "path": "Assets/Cooldown.json",
+            "digest": "sha256:0c32baf7d18da60ef06864ee15ae6945dba9c5f066196ad3933c2d8f9901f4eb"
+          }
+        ],
+        "receipt": {
+          "uri": "review-a.receipt.json",
+          "digest": "sha256:017cea30ec7b6132f3d260e26b93a8a4b146b31ea07b20aab05a7a8fd4476491"
+        },
+        "reviewer": {
+          "memberId": "lead",
+          "instanceId": "candidate-v3-cooldown-bug/lead"
+        },
+        "rework": {
+          "diagnostic": "产物 A 第二次到期时刻为 20，要求为 30。",
+          "members": [
+            "developer"
+          ],
+          "writeScope": [
+            "Assets/Cooldown.json"
+          ]
+        }
+      },
+      {
+        "kind": "review",
+        "artifacts": [
+          {
+            "path": "Assets/Cooldown.json",
+            "digest": "sha256:52995d8b596ec92912d3ef50ae940109bb49aafb396208116e60827129976c8a"
+          }
+        ],
+        "receipt": {
+          "uri": "review-b.receipt.json",
+          "digest": "sha256:44e6d3d111a2b2d60d870a57127fa428e42edf4231165c6d4c24143e92c6cc6b"
+        },
+        "reviewer": {
+          "memberId": "lead",
+          "instanceId": "candidate-v3-cooldown-bug/lead"
+        }
+      },
+      {
+        "kind": "public_check",
+        "artifacts": [
+          {
+            "path": "Assets/Cooldown.json",
+            "digest": "sha256:52995d8b596ec92912d3ef50ae940109bb49aafb396208116e60827129976c8a"
+          }
+        ],
+        "receipt": {
+          "uri": "compile-b.receipt.json",
+          "digest": "sha256:77619209ddfebe0519ef8146447a5e0558cc399c7067882a1b50f630259d2b9e"
+        }
+      }
+    ]
+  }
+}

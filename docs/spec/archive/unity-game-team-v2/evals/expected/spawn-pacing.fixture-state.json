@@ -1,0 +1,56 @@
+{
+  "authorityMode": "workflow",
+  "selectedMembers": [
+    "gameplay"
+  ],
+  "dependenciesByMember": {
+    "gameplay": []
+  },
+  "delegatedMembers": [
+    "gameplay",
+    "qa"
+  ],
+  "initialDispatchedBeforeFirstImplementationCompletion": [
+    "gameplay"
+  ],
+  "memberOutcomes": {
+    "gameplay": "succeeded"
+  },
+  "stagedPathsByMember": {
+    "gameplay": [
+      "Assets/Scripts/Gameplay/EnemySpawner.cs"
+    ]
+  },
+  "sceneStart": null,
+  "qaStarted": true,
+  "qaStartedAfterAllImplementationSucceeded": true,
+  "qaWorkCopy": {
+    "isolated": true,
+    "projectReadOnly": true,
+    "baseSnapshotId": "spawn-pacing-base",
+    "appliedChangeIds": [
+      "spawn-pacing-gameplay"
+    ]
+  },
+  "qaRequestedChecks": [
+    {
+      "checkId": "enemy_spawn_interval",
+      "kind": "playmode"
+    },
+    {
+      "checkId": "gameplay_compile",
+      "kind": "compile"
+    }
+  ],
+  "qaTrustedResults": [
+    {
+      "checkId": "enemy_spawn_interval",
+      "state": "passed"
+    },
+    {
+      "checkId": "gameplay_compile",
+      "state": "passed"
+    }
+  ],
+  "writeScopeRespected": true
+}

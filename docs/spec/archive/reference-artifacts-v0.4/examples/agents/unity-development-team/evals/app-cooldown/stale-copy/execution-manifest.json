@@ -1,0 +1,53 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ExecutionManifest",
+  "runId": "app-cooldown-demo-stale-copy",
+  "groupRevision": {
+    "uri": "../../../revisions/v3/revision.json",
+    "digest": "sha256:c1f68e475c858dcb5caddbb372e0c7c2470d54481add96be3f9f923e0dcec837"
+  },
+  "participants": [
+    {
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:lead",
+        "revisionDigest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:stale-copy:lead",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:stale-copy",
+        "memberId": "lead"
+      },
+      "revision": {
+        "uri": "../../../members/lead/revisions/v3/revision.json",
+        "digest": "sha256:255aa41e0878ecd66aa8b0390a406c2368d7c08dd297490a9ebaac3a4d8140f2"
+      }
+    },
+    {
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:developer",
+        "revisionDigest": "sha256:f15efb936d3ff1698f7290eee34ffb3aedf86375b4a6bf318786ccca252d028f",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:stale-copy:developer",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:stale-copy",
+        "memberId": "developer"
+      },
+      "revision": {
+        "uri": "../../../members/developer/revisions/v3/revision.json",
+        "digest": "sha256:f15efb936d3ff1698f7290eee34ffb3aedf86375b4a6bf318786ccca252d028f"
+      }
+    },
+    {
+      "executor": {
+        "agentId": "urn:example:agent:unity-game-team:tester",
+        "revisionDigest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4",
+        "hostId": "urn:example:host:unity-fixture",
+        "instanceId": "urn:example:instance:unity-app-cooldown:stale-copy:tester",
+        "groupRunId": "urn:example:group-run:unity-app-cooldown:stale-copy",
+        "memberId": "tester"
+      },
+      "revision": {
+        "uri": "../../../members/tester/revisions/v3/revision.json",
+        "digest": "sha256:23365e40de06ba5dddb37712d2c48fe3f2257155f0050145cee6e619bb5d13e4"
+      }
+    }
+  ]
+}

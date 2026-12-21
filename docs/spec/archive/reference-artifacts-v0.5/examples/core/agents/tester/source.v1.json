@@ -1,0 +1,66 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:tester",
+  "name": "测试人员",
+  "agentType": "general",
+  "capability": {
+    "capabilityId": "urn:example:capability:unity-development",
+    "description": "完成Unity项目中的代码变更，并交付可检查的产物。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "requirement",
+        "acceptanceCriteria"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "main",
+      "description": "检查已提交产物"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "development"
+    ],
+    "maxInputTokens": 10000
+  },
+  "tools": [],
+  "maxModelRounds": 6,
+  "parameters": {}
+}

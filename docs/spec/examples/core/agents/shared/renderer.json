@@ -1,0 +1,13 @@
+{
+  "rendererId": "urn:example:renderer:local-core",
+  "version": "1",
+  "implementationDigest": "sha256:6fcb6d122eb1c9f7095c213f63706b86fbd8835018e569e599785cb90870e395",
+  "rules": {
+    "order": [
+      "system_templates",
+      "input",
+      "authorized_tool_results"
+    ],
+    "expandOnce": true
+  }
+}

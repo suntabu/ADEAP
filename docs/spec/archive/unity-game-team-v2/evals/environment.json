@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "EvalEnvironment",
+  "environmentId": "urn:example:environment:unity-feature-fixture",
+  "environmentVersion": "2",
+  "fixture": {
+    "uri": "./feature-delivery.fixture.json",
+    "digest": "sha256:9ede0bc6df39dfbc4414b5594fe5e6f76d29de76db51d97806d45672ce3deb62"
+  },
+  "settings": {
+    "resetBeforeTrial": true,
+    "workspaceMode": "isolated-fixture-work-copy",
+    "testRunnerMode": "fixture",
+    "caseSelection": "caseId"
+  }
+}

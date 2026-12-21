@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolBinding",
+  "toolId": "urn:example:tool:stage-module-change",
+  "contract": {
+    "uri": "../contracts/stage-module-change.tool.json",
+    "digest": "sha256:860a53a1b5ceb1249cb0d26f3c68fa3a17225fc9ece009ce37c34e3f659d594b"
+  },
+  "modelName": "stage_module_change",
+  "invocation": {
+    "adapterId": "urn:example:adapter:unity-feature-fixture",
+    "adapterVersion": "2",
+    "sourceId": "urn:example:source:unity-feature-workspace",
+    "sourceVersion": "unity-feature-fixture-v2",
+    "nativeName": "workspace.stage",
+    "scopeId": "urn:example:scope:unity-assets-write"
+  }
+}

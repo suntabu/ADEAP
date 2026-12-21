@@ -1,0 +1,55 @@
+name: Prepare source candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - run: dotnet restore ADEAP.slnx --locked-mode "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904"
+      - run: python -m pip install -r requirements-lock.txt
+      - run: python -m pip check
+      - run: python -B tools/release_check.py
+      - name: Audit locked Python dependencies
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP/audit"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $py = "$env:RUNNER_TEMP/audit/Scripts/python.exe"
+          & $py -m pip install pip-audit==2.10.1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -m pip_audit --no-deps --disable-pip -r requirements-lock.txt
+      - name: Scan all Git history with Gitleaks
+        shell: pwsh
+        run: |
+          $archive = "$env:RUNNER_TEMP/gitleaks.zip"
+          Invoke-WebRequest "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_windows_x64.zip" -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne "54fe94f644b832dd08e8c3a5915efb3bfa862386d59fb27ca0792cb687a83573") { throw "Unexpected Gitleaks SHA-256" }
+          Expand-Archive $archive "$env:RUNNER_TEMP/leaks"
+          & "$env:RUNNER_TEMP/leaks/gitleaks.exe" git --redact --no-banner --log-opts="--all" .
+      - run: python -B verify.py --checkout
+      - run: python -B tools/release_check.py --source
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: adeap-source-candidate
+          path: |
+            artifacts/ADEAP-source.zip
+            artifacts/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7

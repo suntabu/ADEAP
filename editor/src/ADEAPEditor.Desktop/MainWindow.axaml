@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AdeapEditor.Desktop"
+        x:Class="AdeapEditor.Desktop.MainWindow"
+        Title="{DynamicResource Localization.Adeap.WindowTitle}"
+        Width="1000" Height="720" MinWidth="700" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+    <Grid RowDefinitions="Auto,*" Margin="16,12,16,0">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="16,4,16,0" ColumnSpacing="12">
+            <TextBlock Text="{DynamicResource Localization.Adeap.WindowTitle}" TextTrimming="CharacterEllipsis" FontSize="20" FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+            <Button x:Name="HomeButton" Grid.Column="1" Content="{DynamicResource Localization.Adeap.DemoHome}" Click="OnHome"/>
+            <Button x:Name="EditorButton" Grid.Column="2" Content="{DynamicResource Localization.Adeap.DemoEditor}" Click="OnEditor"/>
+            <Button x:Name="HealthButton" Grid.Column="3" Content="{DynamicResource Localization.Adeap.DemoHealth}" Click="OnHealth"/>
+            <Button Grid.Column="4" Content="{DynamicResource Localization.Adeap.SwitchLanguage}"
+                    Click="OnSwitchLanguage" />
+        </Grid>
+        <local:AdeapEditorView Grid.Row="1" x:Name="EditorView" />
+        <local:DemoPanel Grid.Row="1" x:Name="Demo" IsVisible="False"/>
+    </Grid>
+</Window>

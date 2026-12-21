@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "0.5",
+  "kind": "CheckReceipt",
+  "checkId": "business",
+  "taskId": "baseline-cooldown-bug",
+  "artifactSetDigest": "sha256:d3d7f16a58f1332e695b62eb97916b20b9c442834f4e42399905e6b124cbc295",
+  "status": "fail",
+  "checkerId": "urn:adeap:checker:json-equals",
+  "independent": true,
+  "evidence": [
+    {
+      "uri": "business.evidence.json",
+      "digest": "sha256:ff964d5f5ac8ad7315384ac5aca034274f27da20a24465e35a79913fad16a29f"
+    }
+  ],
+  "checkerVersion": "1"
+}

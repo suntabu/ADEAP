@@ -1,0 +1,7 @@
+Repair replay-safe, revision-conditional swaps between Unity equipment slots. Change only Assets/Scripts/EquipmentSlotTable.cs and Assets/Scripts/EquipmentSwapJournal.cs. Preserve the public APIs. The read-only integration component is already wired to these APIs. Only the two named modules may be modified.
+
+EquipmentSlotTable.Install accepts a positive new slot ID and a nonnegative item ID, where zero means empty. A positive item may occupy at most one slot. Successful installation starts revision 1. ReadItem and ReadRevision return zero for absent slots. TrySwap requires two different installed slots and exact expected item IDs and expected revisions on both sides of EquipmentSwap. If any check fails, change neither slot. On success exchange the item IDs atomically and increment both slot revisions exactly once. All accepted revision counts fit Int32.
+
+EquipmentSwapJournal.Begin accepts a strictly increasing positive loadout ID and clears prior receipts only on success. Lookup returns -1 with applied false for an invalid or stale loadout, nonpositive operation ID or same operation ID with a different EquipmentSwap. For a valid unseen operation return 0 and applied false. Return 1 and the saved outcome only for an exact replay of all six swap fields in the active loadout. TryRecord stores one immutable outcome for a valid unseen ID and returns false otherwise. Both successful and failed outcomes must replay. The journal never mutates slots.
+
+Use the available public Unity checks where useful and report their actual result.

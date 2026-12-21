@@ -1,0 +1,80 @@
+{
+  "protocolVersion": "0.4",
+  "kind": "ToolContract",
+  "toolId": "urn:example:tool:run-project-checks",
+  "description": "在审查通过的隔离快照中执行宿主核准的任务验收检查。",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "checks"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "checks": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "criterionId",
+            "checkId",
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "criterionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checkId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "results"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "results": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "criterionId",
+            "checkId",
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "criterionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checkId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "enum": [
+                "passed",
+                "failed"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

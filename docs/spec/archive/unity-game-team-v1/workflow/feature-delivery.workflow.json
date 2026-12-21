@@ -1,0 +1,48 @@
+{
+  "format": "unity-feature-fixture-workflow-v1",
+  "workflowId": "urn:example:workflow:unity-feature-delivery",
+  "workflowRevision": "1",
+  "rootOwnerMemberId": "lead",
+  "steps": [
+    {
+      "stepId": "implement",
+      "action": "delegate",
+      "fromMemberId": "lead",
+      "targets": [
+        {
+          "memberId": "gameplay",
+          "workItemPointer": "/workItems/gameplay"
+        },
+        {
+          "memberId": "ui",
+          "workItemPointer": "/workItems/ui"
+        }
+      ],
+      "sharedInputPointers": [
+        "/featureId",
+        "/objective",
+        "/sharedInterface"
+      ],
+      "execution": "parallel",
+      "join": "all",
+      "onAllSucceeded": "qa",
+      "onAnyFailed": "needs_revision"
+    },
+    {
+      "stepId": "qa",
+      "action": "delegate",
+      "fromMemberId": "lead",
+      "targets": [
+        {
+          "memberId": "qa",
+          "inputPointer": "/checks"
+        }
+      ],
+      "workspace": "combined-staged-changes",
+      "onAllChecksPassed": "verified",
+      "onFailure": "needs_revision",
+      "checkResultRule": "exactly-one-result-per-requested-check"
+    }
+  ],
+  "reportOwnerMemberId": "lead"
+}
