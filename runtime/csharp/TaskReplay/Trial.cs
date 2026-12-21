@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Adeap.Independent;
@@ -51,6 +53,13 @@ internal sealed class Trial
         lead = plan.Text("submitBy");
         slots = plan.Array("members").Items().ToDictionary(m => m.Text("memberId"));
         agents = slots.ToDictionary(pair => pair.Key, pair => evidence.Follow(pair.Value.Required("snapshot")));
+        foreach (var snapshot in agents.Values.Append(target))
+        {
+            string stamp = snapshot.Text("createdAt");
+            Require(Regex.IsMatch(stamp, @"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?Z\z")
+                && DateTime.TryParseExact(stamp[..19], "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _), "invalid snapshot time");
+        }
         Require(slots.ContainsKey(lead), "missing submitter");
         if (policy != null)
         {

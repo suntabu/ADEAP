@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import uuid
 
-from candidates import load_pair, prepare, storage
+from candidates import changed_sources, draft_info, load_pair, package_root, prepare, profile_for, storage
 import publication
 from common import follow, jcs, local, read, require, save, sha
 from compare import compare
@@ -20,7 +20,7 @@ def inspect_pair(manifest, tag):
         path, group = follow(root, info["snapshot"], root)
         settings = group["effectiveConfiguration"]["settings"]
         members = {}
-        for slot in settings["members"]:
+        for slot in settings.get("members", []):
             agent = follow(path.parent, slot["snapshot"], root)[1]
             members[slot["memberId"]] = agent["effectiveConfiguration"]
             # Diff the expanded member behavior, not the per-build URI and timestamp-dependent hash.
@@ -30,12 +30,26 @@ def inspect_pair(manifest, tag):
 
 
 def candidate_list(manifest):
+    import starter
+    profile = profile_for(read(manifest))
+    root = package_root(manifest, profile)
     items = []
+    cache = {}
     for path in (storage(manifest)/"candidates").glob("*/candidate.json"):
         record = read(path)
         if jcs(record)[7:] != path.parent.name:
             continue
-        items.append(dict(id=path.parent.name, created=record["createdAt"],
+        only = False
+        if profile.get("single"):
+            try:
+                baseline, candidate = starter.choice_ids(path.parent, record)
+                only = baseline != candidate
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                # A damaged candidate must not take down history, or be offered for evaluation.
+                print(f"Unreadable decision snapshot: {type(error).__name__}", file=sys.stderr)
+                continue
+        items.append(dict(id=path.parent.name, candidateOnly=only, created=record["createdAt"], presentation=record.get("presentation", {}),
+                          changedSources=changed_sources(root, record, cache),
                           baseline=record["arms"]["baseline"]["label"],
                           candidate=record["arms"]["candidate"]["label"],
                           digest=record["arms"]["candidate"]["snapshot"]["digest"]))
@@ -137,23 +151,55 @@ def history(manifest):
 
 
 def command(manifest, action, value):
+    if action == "create":
+        import starter
+        return starter.create(manifest, json.loads(value))
+    if action in ("cases", "save-cases"):
+        import starter
+        from candidates import catalog
+        from common import parse
+        import tempfile
+        root, doc, _, _ = catalog(manifest)
+        require(starter.family(doc) == "decision", "unsupported_package")
+        path = root / "cases.json"
+        require(not path.is_symlink() and path.resolve() == path, "publication_path")
+        if action == "cases":
+            current = path.read_bytes() if path.exists() else b""
+            require(len(current) <= 1024 * 1024, "invalid_cases")
+            return dict(source=current.decode("utf8"), revision=jcs(current.hex()), choiceIds=draft_info(manifest).get("choiceIds", []))
+        payload = json.loads(value)
+        require(len(payload["source"].encode()) <= 1024 * 1024, "invalid_cases")
+        rows = parse(payload["source"])
+        starter.cases(rows)
+        with tempfile.TemporaryDirectory(dir=root) as staging:
+            updated = Path(staging) / "cases.json"
+            save(updated, rows)
+            require(updated.stat().st_size <= 1024 * 1024, "invalid_cases")
+            current = path.read_bytes() if path.exists() else b""
+            require(jcs(current.hex()) == payload["revision"], "manifest_conflict")
+            updated.replace(path)
+        return dict(count=len(rows))
     if action == "compare-demo":
         import task_compare
         pins = json.loads(value)
         result = task_compare.compare(manifest, pins["lock"], pins["seal"])
         return {"verdict":result["verdict"]}
     if action == "list":
-        return dict(**publication.status(manifest), suite=development_runner.describe(manifest), candidates=candidate_list(manifest),
+        return dict(**publication.status(manifest), **draft_info(manifest), suite=development_runner.describe(manifest), candidates=candidate_list(manifest),
                     history=history(manifest), root=str(storage(manifest)))
     if action in ("publish","switch","rollback"):
         request = json.loads(value)
         return publication.update(manifest, action, request["revision"], request["target"])
+    if action == "prepare-named":
+        data = json.loads(value)
+        return {"id":prepare(manifest, data["baseline"], name=data["name"], note=data["note"])}
     if action == "prepare":
         return {"id":prepare(manifest, value)}
     if action == "inspect":
         return inspect_pair(manifest, value)
-    if action == "run":
-        return development_runner.evaluate(manifest, value, batch_path(manifest, uuid.uuid4().hex))
+    if action in ("run", "run-snapshot"):
+        return development_runner.evaluate(manifest, value, batch_path(manifest, uuid.uuid4().hex),
+                                           allow_saved=action == "run-snapshot")
     if action == "deliveries":
         # Recompute from the original locks first. Never display cached plugin output as verified.
         report = command(manifest, "rescore", value)
@@ -174,12 +220,12 @@ def command(manifest, action, value):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=["deliveries","compare-demo","list","prepare","inspect","run","rescore","publish","switch","rollback"])
+    cli.add_argument("action", choices=["prepare-named","cases","save-cases","create","deliveries","compare-demo","list","prepare","inspect","run","run-snapshot","rescore","publish","switch","rollback"])
     cli.add_argument("manifest", type=Path)
     cli.add_argument("value", nargs="?")
     args = cli.parse_args()
     try:
-        result = command(args.manifest.resolve(strict=True), args.action, args.value)
+        result = command(args.manifest.resolve(strict=True), args.action, sys.stdin.buffer.read().decode("utf8") if args.action == "save-cases" else args.value)
         print(json.dumps(result, ensure_ascii=True))
     except Exception as error:
         from jsonschema.exceptions import ValidationError

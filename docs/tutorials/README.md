@@ -1,5 +1,7 @@
 # Specialize, delegate and measure · 定义、分工与评测
 
+[Start with your own decision project](../getting-started/README.md). The standalone definitions below illustrate the protocol without the local execution profile.
+
 [Run an order fulfillment team](runner.md) with local tools, explicit permissions, checkpoints and offline scoring.
 
 ## 1. Choose a precise task

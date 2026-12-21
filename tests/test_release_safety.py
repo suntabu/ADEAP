@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -10,10 +11,49 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parents[1] / "runtime/python"
 sys.path.insert(0, str(HERE))
 import compare
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+import package_release
+import verify_release
 from common import child_environment, save, sha
 from adapters.unity.resources import check_profile
 from freeze import freeze
 from view import view
+
+
+class ReleaseBundles(unittest.TestCase):
+    def test_package_requires_a_clean_commit(self):
+        for status in (b"?? omitted.py", b"M  staged.py", b" M edited.py"):
+            with self.subTest(status=status), patch.object(package_release, "git", return_value=status):
+                with self.assertRaisesRegex(ValueError, "clean checkout"):
+                    package_release.clean_commit()
+
+    def test_missing_local_targets_inside_package(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("README.md", "[guide](docs/guide.md#start)")
+                archive.writestr("docs/guide.md", "[license](../LICENSE) [docs](https://example.org)")
+            with zipfile.ZipFile(path) as archive:
+                with self.assertRaisesRegex(ValueError, "docs/guide.md"):
+                    verify_release.check_links(archive)
+            with zipfile.ZipFile(path, "a") as archive:
+                archive.writestr("LICENSE", "fixture")
+            with zipfile.ZipFile(path) as archive:
+                verify_release.check_links(archive)
+
+    def test_data_only_template_rejects_executables(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                for name in verify_release.REQUIRED[verify_release.TEAMS]:
+                    archive.writestr(name, "{}")
+                for name in ("README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"):
+                    archive.writestr(name, "1.0.0")
+            verify_release.check_package(path, verify_release.TEAMS, "1.0.0")
+            with zipfile.ZipFile(path, "a") as archive:
+                archive.writestr("examples/unity-studio/tool.py", "raise SystemExit")
+            with self.assertRaisesRegex(ValueError, "data-only"):
+                verify_release.check_package(path, verify_release.TEAMS, "1.0.0")
 
 
 class ReleaseSafety(unittest.TestCase):

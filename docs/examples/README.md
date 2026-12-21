@@ -1,5 +1,7 @@
 # Example map · 示例导航
 
+[Create and run a new decision project](../getting-started/README.md) before exploring the prebuilt files. 新建需求分流项目可直接修改分类依据和测试集。
+
 Start with the [offline editor lab](../../examples/offline/README.md) to compare four synthetic records without a model.
 
 Open a manifest with **Open Agent**. Use **Open JSON** for a single definition or a record. All paths below belong to this checkout.

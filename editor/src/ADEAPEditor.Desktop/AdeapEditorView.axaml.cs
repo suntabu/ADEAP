@@ -11,9 +11,10 @@ using Avalonia.Threading;
 
 namespace AdeapEditor.Desktop;
 
-public partial class AdeapEditorView : UserControl
+public partial class AdeapEditorView : Panel
 {
     private AdeapEditorViewModel? _observedModel;
+    private bool _moduleRevealPending;
 
     public AdeapEditorView()
     {
@@ -28,6 +29,22 @@ public partial class AdeapEditorView : UserControl
             graph.EdgePressed += OpenDependencyEdge;
         }
         DataContextChanged += (_, _) => ObserveModel();
+        var modules = this.FindControl<ListBox>("ModuleList")!;
+        modules.SelectionChanged += (_, _) => RevealSelection();
+        modules.SizeChanged += (_, _) => RevealSelection();
+
+        void RevealSelection()
+        {
+            if (_moduleRevealPending) return;
+            _moduleRevealPending = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _moduleRevealPending = false;
+                if (modules.IsEffectivelyVisible && modules.SelectedIndex >= 0)
+                    modules.ScrollIntoView(modules.SelectedIndex);
+            }, DispatcherPriority.Loaded);
+        }
+
         if (this.FindControl<TabControl>("EditorTabs") is { } tabs)
             tabs.SelectionChanged += (_, args) =>
             {
@@ -256,12 +273,18 @@ public partial class AdeapEditorView : UserControl
         await new EditorDiffWindow(diff.LeftLabel, diff.LeftText, diff.RightLabel, diff.RightText).ShowDialog(owner);
     }
 
+    private (string Manifest, DevelopmentWindow.BaselineChoice? Choice)? _lastBaseline;
+
     private async void OnDevelopmentClick(object? sender, RoutedEventArgs args)
     {
         if (DataContext is not AdeapEditorViewModel { CanEvaluate: true, DevelopmentManifest: { } manifest } model ||
             TopLevel.GetTopLevel(this) is not Window owner) return;
-        var window = new DevelopmentWindow(manifest);
+        var window = new DevelopmentWindow(manifest)
+        {
+            RestoreChoice = _lastBaseline is { } last && last.Manifest == manifest ? last.Choice : null
+        };
         await window.ShowDialog(owner);
+        _lastBaseline = (manifest, window.CurrentChoice);
         if (window.ManifestChanged && model.DevelopmentManifest == manifest && model.CanOpen)
             await model.ReloadAfterPublicationAsync();
     }

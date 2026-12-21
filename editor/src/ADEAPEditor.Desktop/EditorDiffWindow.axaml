@@ -19,7 +19,17 @@
                               AutomationProperties.Name="{DynamicResource Localization.Adeap.DiffRightSnapshot}" />
                 </StackPanel>
             </Grid>
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock x:Name="CaseSummary" IsVisible="False" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <Grid x:Name="CaseNavigation" IsVisible="False" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                <ComboBox x:Name="CasePicker" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{DynamicResource Localization.Adeap.DiffChooseCase}"/>
+                <CheckBox x:Name="FailedOnly" Grid.Column="1" VerticalAlignment="Center"
+                          ToolTip.Tip="{DynamicResource Localization.Adeap.DiffFailedHint}"
+                          Content="{DynamicResource Localization.Adeap.DiffFailedOnly}"/>
+                <Button x:Name="PreviousCase" Grid.Column="2" Content="{DynamicResource Localization.Adeap.DiffPreviousCase}"/>
+                <Button x:Name="NextCase" Grid.Column="3" Content="{DynamicResource Localization.Adeap.DiffNextCase}"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
                 <StackPanel Spacing="4" VerticalAlignment="Center">
                     <TextBlock x:Name="DiffSummaryText" TextWrapping="Wrap" />
                     <TextBlock x:Name="DiffLocationText" Classes="editorMuted" />
@@ -34,9 +44,11 @@
                         <ComboBoxItem Content="{DynamicResource Localization.Adeap.DiffFullJson}" />
                     </ComboBox>
                 </StackPanel>
-                <Button x:Name="PreviousChange" Grid.Column="2" Click="OnPrevious"
+                <CheckBox x:Name="SyncScroll" Grid.Column="2" IsChecked="True" VerticalAlignment="Center"
+                          Content="{DynamicResource Localization.Adeap.DiffSync}"/>
+                <Button x:Name="PreviousChange" Grid.Column="3" Click="OnPrevious"
                         Content="{DynamicResource Localization.Adeap.DiffPrevious}" IsEnabled="False" />
-                <Button x:Name="NextChange" Grid.Column="3" Click="OnNext"
+                <Button x:Name="NextChange" Grid.Column="4" Click="OnNext"
                         Content="{DynamicResource Localization.Adeap.DiffNext}" IsEnabled="False" />
             </Grid>
         </StackPanel>

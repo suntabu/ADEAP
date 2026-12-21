@@ -24,6 +24,26 @@ def index(rows, key):
     return values
 
 
+def resolve_output(schema, agent_type, output):
+    """Expand the two protocol output contracts from the installed Schema only."""
+    name = {"decision": "DecisionOutput", "research-report": "ResearchReportOutput"}.get(agent_type)
+    if not name or output != {"$ref": f"urn:adeap:schema:0.7#/$defs/{name}"}:
+        return output  # safe_schema rejects any other external URI, including nested ones.
+
+    def expand(node, parents):
+        if isinstance(node, list):
+            return [expand(child, parents) for child in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            key = node["$ref"].removeprefix("#/$defs/")
+            require(len(node) == 1 and key in schema["$defs"] and key not in parents, "unsupported protocol ref")
+            return expand(schema["$defs"][key], parents | {key})
+        return {key: expand(value, parents) for key, value in node.items()}
+
+    return expand(schema["$defs"][name], {name})
+
+
 def waves(jobs, dependencies, width):
     """Each batch reads one immutable pre-batch state. Conflicts wait for the next batch."""
     todo = {j["to"]: set(j["writeScope"]) for j in jobs}
@@ -108,6 +128,10 @@ class Planner:
             ec = dict(settings=settings, capability=doc["capability"])
             if not group:
                 ec.update(agentType=doc["agentType"], responsibilities=doc["responsibilities"])
+        if target["kind"] == "agent" and ec["agentType"] in ("decision", "research-report"):
+            ec["capability"]["outputSchema"] = resolve_output(
+                read(self.f / "protocol.schema.json"), ec["agentType"], ec["capability"]["outputSchema"]
+            )
         for key in ("inputSchema", "outputSchema"):
             safe_schema(ec["capability"][key])
         if target["kind"] == "agent":

@@ -1,6 +1,8 @@
 # 编辑器开发集评测
 
-　　保存组和成员源稿，选择一个已发布快照作为基线，生成候选，再用相同的测试条件分别运行两侧。生成、评测、发布和切换默认快照是独立操作。两组共用[通用任务运行器](runner.md)。
+　　初次使用可先[创建离线分流 Agent](../getting-started/README.md)。下文介绍接入真实模型的组项目。
+
+　　保存组和成员源稿，选择一个已发布快照作为基线，生成候选，再用相同的测试条件分别运行两侧。生成、评测、发布和切换默认快照是独立操作。这些组共用[通用任务运行器](runner.md)。
 
 | 开发集 | 组入口 | 工作成员 | 评分依据 |
 |---|---|---|---|
@@ -40,7 +42,7 @@ dotnet run --project editor/src/ADEAPEditor.Desktop --no-build -- $manifest
 
 1. 从左栏选择订单专员，在模块或 JSON 中修改 `responsibilities[0].description` 并保存。可要求专员核对通知单和发货单上的订单号。Unity 示例可修改开发者的 `maxModelRounds`，或者修改组的 `policy.execution.maxReworkRounds`。
 2. 点「开发集评测」，确认组名和套件。新建时基线默认为当前快照。订单示例从 v1 开始，Unity 可选 v2、v3，Unity 的 v1 缺少复核策略。
-3. 点「生成候选」和「查看差异」。左侧为所选基线，右侧为读取已保存源稿后生成的组和成员配置。生成不需要启动模型或 Unity。当前宿主允许调整职责、能力说明、模型轮次、已授权模板选择、工具说明、收尾预算和返工上限。扩大权限、替换成员和改变复核规则会被拒绝。
+3. 点「仅生成候选」，在「已有候选」点「查看差异」。左侧为所选基线，右侧为读取已保存源稿后生成的组和成员配置。生成不需要启动模型或 Unity。当前宿主允许调整职责、能力说明、模型轮次、已授权模板选择、工具说明、收尾预算和返工上限。扩大权限、替换成员和改变复核规则会被拒绝。
 4. 选择已有候选可再次执行。候选保留原基线与成员快照，后续编辑只影响重新生成的候选。更改顶部的基线选择不会重新配对已有候选。
 
 ## 3. 执行与历史对比
@@ -49,7 +51,7 @@ dotnet run --project editor/src/ADEAPEditor.Desktop --no-build -- $manifest
 
 　　[全栈和游戏组](../../examples/teams.md)可填写本批需求。两侧共用同一份输入和物理模型绑定。改变需求、地址、模型名或版本后，旧批次不再列入可比历史。请勿输入敏感资料。只有 Unity 冷却回归需要 PowerShell 7，并需要选择可信 Unity Editor 可执行文件，或在启动编辑器前设置 `ADEAP_UNITY_EDITOR`。冷却任务只派发给计划中的工作成员。组快照保留协调器引用，任务层核验后不派发协调器。开发者写入，测试者依赖最新改动进行只读检查，宿主启动 EditMode，组长依据实际结果复核。公开检查失败且仍有额度时，返工会重新执行受影响的分工。
 
-　　点「执行两侧评测」。控制器先登记两侧，核对相同的套件、模型绑定、插件、初始状态和预算，再按顺序运行。每个用例的工作区彼此隔离。点「复算本批次」无需启动模型或 Unity。完成后改一处源稿，保存并生成下一份候选，再评测一次。可在「与历史对比」中选择较早批次的候选作为第三列。套件、实现、协议 Schema 或插件资源摘要改变时，历史仍可查看，但不会进入同条件对比。
+　　点「评测当前源稿」自动生成并执行。要复用刚才核对的候选，在「已有候选」点「重跑两侧」。控制器先登记两侧，核对相同的套件、模型绑定、插件、初始状态和预算，再按顺序运行。每个用例的工作区彼此隔离。点「复算本批次」无需启动模型或 Unity。完成后改一处源稿，保存并生成下一份候选，再评测一次。可在「结果与历史 → 附加对比」中选择较早批次的候选作为第三列。套件、实现、协议 Schema 或插件资源摘要改变时，历史仍可查看，但不会进入同条件对比。
 
 | 结果 | 解读 |
 |---|---|
@@ -98,4 +100,4 @@ $seal = (Get-Content "$run/report.json" -Raw | ConvertFrom-Json).results.candida
 
 ## English quick path
 
-Open an order or Unity group manifest from the working copies above. Edit a member, save, choose **Development evaluation**, select a baseline and create a candidate. Inspect the diff and check the model under **Runtime**. Only the Unity suite requires Unity Editor. Run both sides, then compare the candidate with a previous batch under the same conditions. Recheck evidence offline. Publishing a candidate and changing the default are separate actions.
+Open an order or Unity group manifest from the working copies above. Edit a member, save, choose **Development evaluation**, select a baseline and click **Prepare only**. Inspect the diff and check the model under **Runtime**. Only the Unity suite requires Unity Editor. Under **Saved candidates**, rerun the pair, then compare the candidate with a previous batch under the same conditions. Recheck evidence offline. Publishing a candidate and changing the default are separate actions.

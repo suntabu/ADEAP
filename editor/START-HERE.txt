@@ -1,7 +1,17 @@
-ADEAP Editor  ·  Windows x64  ·  0.1.0-preview.2
+ADEAP Editor  ·  Windows x64  ·  0.1.0-preview.10
 
 完整解压到空目录，保留 ADEAPEditor.exe、Examples 和 Engine 的相对位置。
 双击 ADEAPEditor.exe，无需源码、.NET SDK、系统 Python 或管理员权限。
+
+解压后打开 docs/getting-started/README.md 查看完整离线图文教程。
+第一次使用，建议先点「创建我的第一个 Agent」→「需求分流」→「创建并打开」。
+   1. 进入「开发集评测」，保留离线模拟，点「评测当前源稿」。结果自动打开，双方均为 8/10。
+   2. 关闭评测窗口，在「模块编辑 → Agent 类型参数」表格中修改判断依据。
+      给 frontend 追加 ,布局，给 backend 追加 ,鉴权。保存草稿，再点「评测当前源稿」。
+   3. 预期 v1 为 8/10、候选 10/10。「核验并对比交付物」支持逐题查看和「仅看错题」。
+   4. 自定义业务时可增删、排序选项或切到 JSON。点「编辑测试集」更换题目。
+      选项 ID 集合与基线不同时仅评测候选。可在「结果与历史」确认「发布并用作基线」。
+      已有候选保留原配对，重跑与管理默认快照均在「新评测」页。离线模拟只用关键词。
 
 1. 离线体验
    查看同一订单的四份模拟记录。选择「C# 与 Python 复算」核对原始记录。
@@ -9,7 +19,7 @@ ADEAP Editor  ·  Windows x64  ·  0.1.0-preview.2
    编辑过的副本可从「最近打开」找回。首页每次打开都会创建新副本。
 2. 开发集评测
    在「开发集评测」一栏打开订单履约、全栈开发、Unity 全流程或 Unity 冷却回归。
-   选择成员，编辑源稿并保存。进入「开发集评测」，选择基线，生成候选并查看差异。
+   选择成员，编辑源稿并保存。进入「开发集评测」，选择基线，点「仅生成候选」并查看差异。
    运行前填写本机模型的地址、模型名与版本。两侧均使用该绑定。
    例 http://127.0.0.1:18742/v1/chat/completions
    本机服务要支持 GET /v1/models、工具调用和 JSON Schema 结构化输出。
@@ -22,6 +32,14 @@ ADEAP Editor  ·  Windows x64  ·  0.1.0-preview.2
    %LOCALAPPDATA%\ADEAPEditor\Examples 存放项目，Runs 存放候选和历史。
    只分享检查过的项目副本。请勿直接分享私人运行记录。
    保持 Engine 原样。若环境检测提示异常，请从可信发行包重新解压到空目录。
+
+Read README.md for the offline guide. Edit cases as a table or JSON. Check the live case count.
+Edit choices in Agent type parameters. Filter deliveries to failures or select a case.
+If choice IDs differ, only the candidate runs. Publish it locally to use as your next baseline.
+Create a fresh candidate after edits. Ignore drafts only for a saved snapshot replay.
+Create my first agent → Request triage → Create and open. In Evaluation, keep offline mode on and click Evaluate draft (8/10 each). In parameters.choices append ,布局 to frontend
+and ,鉴权 to backend criteria. Save and evaluate again (8/10 vs 10/10).
+Edit cases to try your own data. Keyword simulation measures rules only, not a model.
 
 Extract into an empty directory. Keep Engine and Examples beside ADEAPEditor.exe.
 Python and .NET runtimes are included. The four simulated records support offline dual replay.

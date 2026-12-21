@@ -1,4 +1,4 @@
-name: Prepare source candidate
+name: Prepare and verify standalone candidate
 on:
   workflow_dispatch:
 permissions:
@@ -44,12 +44,16 @@ jobs:
           Expand-Archive $archive "$env:RUNNER_TEMP/leaks"
           & "$env:RUNNER_TEMP/leaks/gitleaks.exe" git --redact --no-banner --log-opts="--all" .
       - run: python -B verify.py --checkout
-      - run: python -B tools/release_check.py --source
+      - run: python -B tools/package_release.py
+      - run: python -B tools/verify_release.py "artifacts/$((Get-Content runtime/python/VERSION -Raw).Trim())" --commit $env:GITHUB_SHA
+        shell: pwsh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: adeap-source-candidate
+          name: adeap-standalone-candidate
           path: |
-            artifacts/ADEAP-source.zip
-            artifacts/SHA256SUMS
+            artifacts/*/*.zip
+            artifacts/*/SHA256SUMS
+            artifacts/*/README.md
+            artifacts/*/release.json
           if-no-files-found: error
           retention-days: 7

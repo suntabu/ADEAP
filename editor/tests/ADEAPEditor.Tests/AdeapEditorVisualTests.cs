@@ -22,6 +22,77 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
     [Theory]
     [InlineData("zh-CN")]
     [InlineData("en-US")]
+    public async Task Selected_parameters_remain_visible_and_choice_inputs_reachable_after_resize(string culture)
+    {
+        string directory = await CreateAgentDirectoryAsync();
+        try
+        {
+            string path = Path.Combine(directory, "agent.definition.json");
+            var source = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+            source["agentType"] = "decision";
+            source["parameters"] = JsonNode.Parse("""
+                {"question":"Which?","choices":[{"id":"A","criteria":"one"},
+                {"id":"B","criteria":"two"},{"id":"C","criteria":"other"}],"onInsufficientInput":"ask"}
+                """);
+            await File.WriteAllTextAsync(path, source.ToJsonString());
+            await fixture.Session.Dispatch(async () =>
+            {
+                string previous = L10n.Language;
+                L10n.Apply(Application.Current!, culture);
+                var window = new MainWindow(false) { Width = 1002, Height = 752 };
+                var view = window.FindControl<AdeapEditorView>("EditorView")!;
+                using var model = (AdeapEditorViewModel)view.DataContext!;
+                try
+                {
+                    window.Show();
+                    await window.OpenPathAsync(path);
+                    await model.OutlineTask;
+                    var list = view.FindControl<ListBox>("ModuleList")!;
+                    view.FindControl<TabControl>("EditorTabs")!.SelectedIndex = 3;
+                    await Pump();
+                    list.SelectedItem = Assert.Single(model.ModuleSections, item => item.Pointer == "/parameters");
+                    await model.StructuredTask;
+                    await Pump();
+                    void CheckSelection()
+                    {
+                        var row = Assert.IsType<ListBoxItem>(list.ContainerFromIndex(list.SelectedIndex));
+                        var label = Assert.Single(row.GetVisualDescendants().OfType<TextBlock>());
+                        Assert.Equal(label.Text, AutomationProperties.GetName(row));
+                        var y = row.TranslatePoint(default, list)!.Value.Y;
+                        Assert.InRange(y, -1, list.Bounds.Height - row.Bounds.Height + 1);
+                    }
+                    CheckSelection();
+                    var fields = view.FindControl<ItemsControl>("StructuredFieldsList")!;
+                    var inputs = fields.GetVisualDescendants().OfType<TextBox>()
+                        .Where(box => box.IsEffectivelyVisible).ToArray();
+                    Assert.Equal(6, inputs.Count(box => box.DataContext is DecisionChoiceRow));
+                    foreach (var input in inputs)
+                    {
+                        Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(input)));
+                        // Keep passive wrappers out of the input's accessibility ancestry.
+                        Assert.DoesNotContain(input.GetVisualAncestors(), parent => parent is UserControl);
+                    }
+                    window.Width = window.MinWidth;
+                    window.Height = window.MinHeight;
+                    await Pump();
+                    CheckSelection();
+                    Capture(window, "navigation-" + culture);
+                }
+                finally
+                {
+                    window.Close();
+                    window.Content = null;
+                    L10n.Apply(Application.Current!, previous);
+                }
+                return true;
+            }, CancellationToken.None);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Theory]
+    [InlineData("zh-CN")]
+    [InlineData("en-US")]
     public async Task Normal_window_keeps_the_editor_and_diagnostics_inside_the_small_window(string culture)
     {
         string directory = await CreateAgentDirectoryAsync();
@@ -1297,9 +1368,15 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
             {
                 popup.Show();
                 await Pump();
+                var score = popup.FindControl<TextBlock>("Score")!;
+                Assert.False(score.IsEffectivelyVisible);
+                popup.FindControl<Button>("ResultsTab")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(score.IsEffectivelyVisible);
+                Assert.Contains("1/2", score.Text);
                 var prior = popup.FindControl<ComboBox>("Prior")!;
                 Assert.Equal(1, prior.ItemCount);
-                Assert.Equal(0, prior.SelectedIndex);
+                Assert.Equal(-1, prior.SelectedIndex);
+                prior.SelectedIndex = 0;
                 var cells = popup.FindControl<Grid>("Metrics")!.Children.OfType<TextBlock>()
                     .Select(control => control.Text).ToList();
                 Assert.Contains("证据不足", cells);
@@ -1340,6 +1417,13 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
                     Find(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 }
                 string? Selected(string name) => popup.FindControl<ComboBox>(name)!.SelectedItem as string;
+                Assert.False(Find("Run").IsEnabled);
+                popup.FindControl<Expander>("Saved")!.IsExpanded = true;
+                await Pump();
+                var useSaved = popup.FindControl<CheckBox>("UseSaved")!;
+                Assert.True(useSaved.IsEffectivelyVisible);
+                useSaved.IsChecked = true;
+                Assert.True(Find("Run").IsEnabled);
                 Click("Publish");
                 Click("CancelAction");
                 Assert.Empty(service.Actions);
@@ -1352,6 +1436,17 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
                 Click("SwitchDefault");
                 Click("Confirm");
                 Assert.Equal("new", Selected("Baseline"));
+                Assert.Null(Selected("Candidates"));
+                Assert.False(popup.FindControl<Expander>("Saved")!.IsExpanded);
+                Assert.Contains("new", popup.FindControl<TextBlock>("Plan")!.Text);
+                Assert.False(Find("Run").IsEnabled);
+                popup.FindControl<ComboBox>("Baseline")!.SelectedItem = "v3";
+                Assert.False(useSaved.IsChecked);
+                Assert.False(Find("Run").IsEnabled);
+                popup.FindControl<Expander>("Saved")!.IsExpanded = true;
+                popup.FindControl<ComboBox>("Candidates")!.SelectedIndex = 0;
+                useSaved.IsChecked = true;
+                Assert.True(Find("Run").IsEnabled);
                 Click("Rollback");
                 Click("Confirm");
                 Assert.Equal("v3", Selected("Baseline"));
@@ -1359,7 +1454,7 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
                 Assert.True(popup.ManifestChanged);
                 Assert.Equal(new[] { "publish", "switch", "rollback" }, service.Actions);
                 await Pump();
-                foreach (string button in new[] { "Publish","Rollback","SwitchDefault","Prepare","Run" })
+                foreach (string button in new[] { "Rollback","SwitchDefault","Prepare","Evaluate" })
                     AssertInsideWindow(Find(button),popup);
             }
             finally
@@ -1387,7 +1482,9 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
                 await Pump();
                 Assert.Equal(unity, popup.FindControl<Grid>("UnityResource")!.IsVisible);
                 Assert.Equal(L10n.T("Localization.Adeap.DevSuite" + title), popup.FindControl<TextBlock>("Heading")!.Text);
-                Assert.Equal(1, popup.FindControl<ComboBox>("Prior")!.ItemCount);
+                Assert.True(popup.FindControl<ComboBox>("Prior")!.ItemCount == 1, popup.FindControl<SelectableTextBlock>("Status")!.Text);
+                popup.FindControl<Button>("ResultsTab")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                popup.FindControl<ComboBox>("Prior")!.SelectedIndex = 0;
                 var rows = popup.FindControl<Grid>("Metrics")!.Children.OfType<TextBlock>().Select(t => t.Text).ToArray();
                 Assert.Contains(unity ? "cooldown" : "R101", rows);
                 Assert.DoesNotContain("杭州行程", rows);
@@ -1444,6 +1541,237 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
         }
     }
 
+    [Fact]
+    public async Task Deliveries_count_cases_and_scroll_both_ways_across_insertions()
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var one = new { actual = "wrong", review = new { choiceId = "wrong" }, verdict = "fail" };
+            var two = new { actual = "right", review = new { choiceId = "right" }, verdict = "pass" };
+            var data = JsonSerializer.SerializeToElement(new
+            {
+                baseline = new { a = one, b = two, c = one },
+                candidate = new { a = two, b = one, c = one }
+            });
+            Assert.Equal(string.Format(L10n.T("Localization.Adeap.DevDeliverySummary"), 2, 3, 1, 1),
+                DevelopmentWindow.DeliverySummary(data));
+            var missing = JsonSerializer.SerializeToElement(new { baseline = new { state = "unknown" }, candidate = new { } });
+            Assert.Equal(L10n.T("Localization.Adeap.DevNoDeliveryComparison"), DevelopmentWindow.DeliverySummary(missing));
+            string body = string.Join("\n", Enumerable.Range(1, 250));
+            var window = new EditorDiffWindow("A", body, "B", "a\nb\nc\n" + body);
+            try
+            {
+                window.Show();
+                await window.ComparisonTask;
+                await Pump();
+                var left = window.FindControl<ProtocolJsonEditor>("LeftDocument")!;
+                var right = window.FindControl<ProtocolJsonEditor>("RightDocument")!;
+                double unit = left.TextArea.TextView.DefaultLineHeight;
+                var scroll = (Avalonia.Controls.Primitives.IScrollable)left.TextArea.TextView;
+                Assert.True(scroll.Extent.Height > scroll.Viewport.Height,
+                    $"{scroll.Extent} {scroll.Viewport} {unit} {left.Document.LineCount}");
+                scroll.Offset = new Avalonia.Vector(0, 20 * unit);
+                await Pump();
+                Assert.InRange(left.TextArea.TextView.ScrollOffset.Y / unit, 19.8, 20.2);
+                Assert.InRange(right.TextArea.TextView.ScrollOffset.Y / unit, 22.8, 23.2);
+                var other = (Avalonia.Controls.Primitives.IScrollable)right.TextArea.TextView;
+                other.Offset = new Avalonia.Vector(0, 50 * unit);
+                await Pump();
+                Assert.InRange(left.TextArea.TextView.ScrollOffset.Y / unit, 46.8, 47.2);
+                window.FindControl<CheckBox>("SyncScroll")!.IsChecked = false;
+                other.Offset = new Avalonia.Vector(0, 75 * unit);
+                await Pump();
+                Assert.InRange(left.TextArea.TextView.ScrollOffset.Y / unit, 46.8, 47.2);
+            }
+            finally { window.Close(); }
+            return true;
+        }, CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Deliveries_filter_failures_and_select_cases_from_the_verified_batch(bool paired)
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var good = new { input = "alpha", expected = "X", actual = "X", verdict = "pass" };
+            var bad = good with { actual = "Y", verdict = "fail" };
+            var candidate = new { A = good, B = bad, C = good };
+            var data = paired ? JsonSerializer.SerializeToElement(new { baseline = new { A = bad, B = bad, C = good }, candidate })
+                : JsonSerializer.SerializeToElement(new { candidate });
+            var view = DeliveryComparison.From(data, DevelopmentWindow.DeliverySummary(data));
+            var window = new EditorDiffWindow("A", "", "B", "");
+            try
+            {
+                window.SetDeliveries(view);
+                window.Show();
+                await window.ComparisonTask;
+                var picker = window.FindControl<ComboBox>("CasePicker")!;
+                var filter = window.FindControl<CheckBox>("FailedOnly")!;
+                var right = window.FindControl<ProtocolJsonEditor>("RightDocument")!;
+                var left = window.FindControl<ProtocolJsonEditor>("LeftDocument")!;
+                Assert.Equal(4, picker.ItemCount);
+                // Desktop ComboBox temporarily presents null while replacing the filtered source.
+                await Pump();
+                Assert.True(string.IsNullOrEmpty(Assert.IsType<TextBlock>(picker.ItemTemplate!.Build(null)).Text));
+                Assert.Contains("\"C\"", right.Text);
+                filter.IsChecked = true;
+                Assert.Equal(paired ? 2 : 1, picker.ItemCount);
+                if (paired)
+                {
+                    Assert.Equal("A", Assert.IsType<DeliveryCase>(picker.SelectedItem).Id);
+                    window.FindControl<Button>("NextCase")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }
+                await window.ComparisonTask;
+                Assert.Equal("B", Assert.IsType<DeliveryCase>(picker.SelectedItem).Id);
+                Assert.Contains("alpha", left.Text);
+                Assert.Contains("\"expected\"", left.Text);
+                Assert.Equal(paired, left.Text.Contains("\"actual\""));
+                Assert.Contains("\"Y\"", right.Text);
+                Assert.DoesNotContain("\"C\"", right.Text);
+                await Pump();
+                filter.IsChecked = false;
+                await Pump();
+                filter.IsChecked = true;
+                await Pump();
+                filter.IsChecked = false;
+                picker.SelectedIndex = 0;
+                await window.ComparisonTask;
+                Assert.Contains("\"C\"", right.Text);
+            }
+            finally { window.Close(); }
+            return true;
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Development_first_score_has_no_template_column()
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var popup = new DevelopmentWindow(new SingleRun());
+            try
+            {
+                popup.Show();
+                await Pump();
+                Assert.False(popup.FindControl<Expander>("Saved")!.IsExpanded);
+                Assert.False(popup.FindControl<TextBlock>("Score")!.IsEffectivelyVisible);
+                popup.FindControl<Button>("ResultsTab")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.Equal(L10n.T("Localization.Adeap.DevRunSingle"), popup.FindControl<Button>("Run")!.Content);
+                Assert.Contains("1/2", popup.FindControl<TextBlock>("Score")!.Text);
+                var cells = popup.FindControl<Grid>("Metrics")!.Children.OfType<TextBlock>().Select(t => t.Text);
+                Assert.DoesNotContain(L10n.T("Localization.Adeap.DevBaselineColumn"), cells);
+                Assert.Contains(L10n.T("Localization.Adeap.DevCandidate"), cells);
+            }
+            finally { popup.Close(); }
+            return true;
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Development_one_click_uses_new_candidate_then_promotes_only_the_selected_batch()
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var service = new SingleRun();
+            var popup = new DevelopmentWindow(service);
+            try
+            {
+                popup.Show();
+                await Pump();
+                void Click(string name)
+                {
+                    var button = popup.FindControl<Button>(name)!;
+                    Assert.True(button.IsEnabled, name);
+                    button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }
+                var history = popup.FindControl<StackPanel>("HistoryPage")!;
+                var score = popup.FindControl<Border>("ScorePanel")!;
+                Click("ResultsTab");
+                Assert.True(score.IsVisible);
+                Click("SetupTab");
+                Click("Evaluate");
+                Assert.False(score.IsVisible);
+                Assert.False(history.IsVisible);
+                Assert.Equal("prepared", service.RunningId);
+                service.Finish.SetResult(true);
+                await Pump();
+                Assert.True(history.IsVisible);
+                Assert.True(score.IsVisible);
+                Assert.Equal(0, popup.FindControl<ComboBox>("Batches")!.SelectedIndex);
+                Assert.Equal(-1, popup.FindControl<ComboBox>("Prior")!.SelectedIndex);
+                var help = popup.FindControl<Expander>("EvidenceInfo")!;
+                Assert.True(help.IsEffectivelyVisible);
+                Assert.Contains("rawVerified", help.Header!.ToString());
+                Assert.Contains("false", Assert.IsType<TextBlock>(help.Content).Text);
+                Click("UseResult");
+                Assert.False(service.Published);
+                Click("Confirm");
+                await Pump();
+                Assert.True(service.Published);
+                Assert.False(history.IsVisible);
+                Assert.Equal("A", popup.CurrentChoice!.Id);
+                Assert.Equal("v1", popup.CurrentChoice.DefaultId);
+                Assert.False(score.IsVisible);
+                var reopened = new DevelopmentWindow(service) { RestoreChoice = popup.CurrentChoice };
+                try
+                {
+                    reopened.Show();
+                    await Pump();
+                    Assert.Equal("A", reopened.CurrentChoice!.Id);
+                    Assert.Contains("A", reopened.FindControl<TextBlock>("Plan")!.Text);
+                }
+                finally { reopened.Close(); }
+            }
+            finally { popup.Close(); }
+            return true;
+        }, CancellationToken.None);
+    }
+
+    private sealed class SingleRun : IDevelopmentService
+    {
+        public TaskCompletionSource<bool> Finish { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public string? RunningId { get; private set; }
+        public bool Published { get; private set; }
+        public async Task<JsonElement> InvokeAsync(string action, string? value = null,
+            IReadOnlyDictionary<string,string>? resources = null)
+        {
+            if (action == "prepare")
+            {
+                Assert.Equal("v1", value);
+                return JsonSerializer.SerializeToElement(new { id = "prepared" });
+            }
+            if (action == "run")
+            {
+                RunningId = value;
+                await Finish.Task;
+            }
+            else if (action == "publish")
+            {
+                Assert.Equal("prepared", JsonSerializer.Deserialize<JsonElement>(value!).GetProperty("target").GetString());
+                Published = true;
+                return JsonSerializer.SerializeToElement(new { });
+            }
+            else Assert.Equal("list", action);
+            var digest = "sha256:" + new string('a', 64);
+            var candidate = new { state = "dual", agreed = true, rawVerified = false, label = "A", snapshot = digest,
+                cases = new { a = "fail", b = "pass" } };
+            var run = new { id = "12345678", candidateId = "prepared", created = "2026-01-01T00:00:00Z", context = "x",
+                format = "task-suite/1", title = "Decision", results = new { candidate } };
+            if (action == "run") return JsonSerializer.SerializeToElement(run);
+            var published = new Dictionary<string,string> { ["v1"] = "sha256:" + new string('b',64) };
+            if (Published) published["A"] = digest;
+            return JsonSerializer.SerializeToElement(new {
+                current = "v1", revision = "test", previous = (string?)null, published, baselineChoices = new { v1 = new[]{"other"}, A = new[]{"one","two"} }, choiceIds = new[]{"one","two"},
+                choices = published.Keys.ToArray(), root = "runs", history = new[]{run},
+                candidates = new[]{new { id = "prepared", baseline = "v1", candidate = "A", digest,
+                    candidateOnly = true, run.created }},
+                suite = new { title = "Decision", model = "fixture", endpoint = "local", resources = Array.Empty<string>() }
+            });
+        }
+    }
+
     private sealed class PublicationFixture : IDevelopmentService
     {
         public List<string> Actions { get; } = [];
@@ -1466,7 +1794,7 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
             {
                 current = active ? "new" : "v3", revision = Actions.Count.ToString(), previous = active ? "v3" : null,
                 published, choices = published.Keys.ToArray(), root = "runs", history = Array.Empty<object>(),
-                candidates = new[] {new {id="candidate", baseline="v3", candidate="new", digest, created="2026-01-01T00:00:00Z"}}
+                candidates = new[] {new {id="candidate", changedSources = new[] { "agent.definition.json" }, baseline="v3", candidate="new", digest, created="2026-01-01T00:00:00Z"}}
             }));
         }
     }

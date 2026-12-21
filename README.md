@@ -4,15 +4,23 @@
 
 **Agent Definition, Execution and Acceptance Protocol** makes an agent's responsibilities, tools and acceptance criteria inspectable as JSON. Which policy ran? Did the change actually pass its tests? What did it cost? ADEAP links a snapshot to work products and evidence so separate implementations can check the answers.
 
-[Run order fulfillment with the portable CLI](docs/tutorials/runner.md) using a local model, a tool plugin and two test cases. No Unity installation is required.
+## Create and evaluate your own agent
 
-[Evaluate a saved fulfillment or Unity team draft](docs/tutorials/development.md) using two local runs and a previous result.
+**[Choose a download and verify it](docs/distribution.md)** · Windows x64 developer preview. On the repository page, look for **Releases → v0.1.0-preview.10 → Assets**. If there is no published release yet, [build from source](docs/getting-started/README.md#source). The two optional data ZIPs contain no executable.
 
-**Standalone preview.** The specification is broader than the reference runner. Start with the offline examples on Windows. You need no model account or Unity installation for them.
+**Using only the ZIP?** The standalone release README works offline. After extraction, open `START-HERE.txt` or `docs/getting-started/README.md` in the extracted folder. The repository links below are for source users.
 
-## Start offline
+1. Extract **ADEAP-Editor-win-x64-0.1.0-preview.10.zip** on Windows x64 and open **ADEAPEditor.exe**. Keep Engine and Examples beside it. No SDK, Python, account or model required.
+2. Click **Create my first agent → Request triage → Create and open**. In **Development evaluation**, click **Evaluate draft** with offline mode enabled. Each scores **8/10**.
+3. Add two keywords to the draft, save and evaluate the same cases again. Compare **8/10 → 10/10**, inspect both answers and replace the cases in the table or JSON view. These are deterministic rule checks, not live model benchmarks.
 
-With the Windows x64 preview ZIP, extract all files and open **ADEAPEditor.exe**. Keep both Engine and Examples beside the executable. No Python installation, SDK, model account or Unity is required. [Explore four synthetic records](examples/offline/README.md), inspect their evidence and change a temporary copy. The ZIP includes independent Python and C# verifiers. Open **Development projects** to prepare, publish, switch and roll back snapshots locally. Live comparison requires a loopback model service. [Full-stack and Unity production teams](examples/teams.md) accept a custom brief. Only the Unity cooldown regression needs a licensed Unity Editor and PowerShell 7.
+**[Follow the five-minute guide](docs/getting-started/README.md#english)** · [Start from source](docs/getting-started/README.md#source) · [What can I run?](docs/reference/support.md)
+
+## Explore other projects
+
+[Replay four synthetic order records](examples/offline/README.md) in C# and Python. Remove evidence from a disposable copy and see why a score cannot be confirmed.
+
+[Use a local model with a team](docs/tutorials/development.md) or [register a business plugin](docs/tutorials/runner.md). The [full-stack and game teams](examples/teams.md) generate proposals. Only the Unity cooldown regression requires Unity and PowerShell 7.
 
 ![Offline verification of an order](docs/media/offline-demo.png)
 
@@ -32,11 +40,12 @@ Open **Compare snapshots**, select v1 and v2, then inspect the effective configu
 
 ## Try independent scoring
 
-Install Python 3.14, then use a disposable environment. The first restore requires network access or a package cache.
+Install Python 3.14 and the .NET 10 SDK, then use a disposable environment. The first restore requires network access or a package cache.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements-lock.txt
+dotnet build ADEAP.slnx
 .\.venv\Scripts\python -B evaluation/window/regress.py
 ```
 
@@ -47,9 +56,9 @@ The 11 offline controls exercise pass, failure and missing evidence. To check th
 | Capability | Specification | Editor | Python runner | Offline checks |
 |---|---|---|---|---|
 | Agent, group and snapshot | Defined | Edit drafts, inspect snapshots | Bind drafts and snapshots | Structure, references, digests |
-| Draft to new snapshot | Defined | Registered team candidate and diff | Bind both sides | Draft and pin controls |
-| Local publication | Defined | Publish, switch and roll back team snapshots | Plan with the current manifest | Conflict and recovery controls |
-| Development comparison | Host workflow | Run, recheck, compare history | Order fulfillment and Unity | Independent Python and C# replay for tasks and coordination |
+| Draft to new snapshot | Defined | Decision or registered team candidate and diff | Bind both sides | Draft and pin controls |
+| Local publication | Defined | Publish, switch and roll back local snapshots | Plan with the current manifest | Conflict and recovery controls |
+| Development comparison | Host workflow | Run, recheck, compare history | Triage, orders, full stack and Unity | Independent Python and C# replay for tasks and coordination |
 | Delegation, tools and rework | Defined | Inspect plan and policy | Scoped parallel batches, multiple outputs, bounded retries | Evidence and limits |
 | Super-agent and recovery | Defined | View records | Bounded routing, separate task CLI resumes between batches | Scenario controls |
 | MemoryAgent | Defined | Edit definition | Unavailable | Selected rules |

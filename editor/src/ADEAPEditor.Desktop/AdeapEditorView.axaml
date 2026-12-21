@@ -1,9 +1,9 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<Panel xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AdeapEditor.Desktop"
              x:Class="AdeapEditor.Desktop.AdeapEditorView"
              x:DataType="vm:AdeapEditorViewModel">
-    <UserControl.Resources>
+    <Panel.Resources>
         <DataTemplate x:Key="ReferenceLinkRow" x:CompileBindings="False">
             <Button Classes="navigationRow" Click="OnReferenceClick" IsEnabled="{Binding CanFollow}"
                     AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Pointer}">
@@ -14,8 +14,8 @@
                 </StackPanel>
             </Button>
         </DataTemplate>
-    </UserControl.Resources>
-    <UserControl.Styles>
+    </Panel.Resources>
+    <Panel.Styles>
         <Style Selector="Button.navigationRow">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -40,15 +40,17 @@
             <Setter Property="Padding" Value="10,4" />
         </Style>
         <Style Selector="ListBox.protocolModules ListBoxItem">
-            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Padding" Value="5,3" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="AutomationProperties.Name" Value="{ReflectionBinding Title}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="TreeView.packageFiles TreeViewItem">
             <Setter Property="Padding" Value="3,1" />
             <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}" />
         </Style>
-    </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8" Margin="16">
+    </Panel.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="6" Margin="8,12">
         <WrapPanel Orientation="Horizontal">
             <Button Content="{DynamicResource Localization.Adeap.OpenAgent}" Click="OnOpenAgentClick" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
             <Button Content="{DynamicResource Localization.Adeap.Open}" Click="OnOpenClick" IsEnabled="{Binding CanOpen}" Margin="0,0,6,4" />
@@ -169,7 +171,7 @@
                 </Expander>
             </Grid>
         </StackPanel>
-        <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="5">
         <Border IsVisible="{Binding HasPackage}" Width="202" BorderThickness="0,0,1,0"
                 BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="0,0,8,0">
             <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
@@ -220,7 +222,7 @@
                 </TreeView>
             </Grid>
         </Border>
-        <Border Grid.Column="1" IsVisible="{Binding HasModuleNavigation}" Width="120" BorderThickness="0,0,1,0"
+        <Border Grid.Column="1" IsVisible="{Binding HasModuleNavigation}" Width="146" BorderThickness="0,0,1,0"
                 BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Padding="0,0,8,0">
             <Grid RowDefinitions="Auto,*" RowSpacing="6">
                 <TextBlock Text="{DynamicResource Localization.Adeap.ProtocolOutline}" FontWeight="SemiBold" />
@@ -233,7 +235,7 @@
                             <Grid ColumnDefinitions="4,*" ColumnSpacing="7" ToolTip.Tip="{Binding Pointer}"
                                   AutomationProperties.Name="{Binding Title}">
                                 <Border Background="{Binding Brush}" CornerRadius="2" Margin="0,2" />
-                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -416,6 +418,14 @@
                                                      IsReadOnly="{Binding IsReadOnly}" AcceptsReturn="{Binding IsMultiline}"
                                                      TextWrapping="Wrap" MaxHeight="180" AutomationProperties.Name="{Binding Name}"
                                                      FontFamily="{StaticResource EditorFontFamily}" />
+                                            <ContentControl Content="{Binding Choices}" IsVisible="{Binding HasChoices}"
+                                                            IsEnabled="{Binding CanEdit}" HorizontalContentAlignment="Stretch">
+                                                <ContentControl.ContentTemplate>
+                                                    <DataTemplate x:DataType="vm:DecisionChoices">
+                                                        <vm:ChoiceTable />
+                                                    </DataTemplate>
+                                                </ContentControl.ContentTemplate>
+                                            </ContentControl>
                                             <ItemsControl IsVisible="{Binding HasLinks}" ItemsSource="{Binding Links}"
                                                           ItemTemplate="{StaticResource ReferenceLinkRow}" />
                                         </StackPanel>
@@ -448,4 +458,4 @@
         </Grid>
         </Grid>
     </Grid>
-</UserControl>
+</Panel>

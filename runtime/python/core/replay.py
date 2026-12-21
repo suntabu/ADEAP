@@ -107,6 +107,13 @@ def score_case(frozen, root, lock, suite, i, case, seen):
     slots = {m["memberId"]: m for m in plan["members"]}
     require(len(slots) == len(plan["members"]) and lead in slots, "invalid roster")
     agents = {who: follow(frozen, slot["snapshot"], frozen)[1] for who, slot in slots.items()}
+    from datetime import datetime
+    import re
+    for snapshot in [target, *agents.values()]:
+        stamp = snapshot["createdAt"]
+        require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?Z", stamp),
+                "invalid snapshot time")
+        datetime.fromisoformat(stamp)
     settings = target["effectiveConfiguration"]["settings"]
     policy = settings.get("policy")
     if policy:

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.10</Version>
     <RootNamespace>AdeapEditor.Desktop</RootNamespace>
     <Nullable>enable</Nullable>
     <DefineConstants Condition="'$(AdeapPortable)' == 'true'">$(DefineConstants);ADEAP_PORTABLE</DefineConstants>

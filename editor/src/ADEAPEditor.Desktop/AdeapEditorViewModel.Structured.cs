@@ -130,7 +130,9 @@ public sealed partial class AdeapEditorViewModel
 
     internal void OnStructuredFieldEdited()
     {
-        _structuredDirty = StructuredFields.Any(field => field.HasChanges);
+        bool dirty = StructuredFields.Any(field => field.HasChanges);
+        if (dirty == _structuredDirty && _structuredError == null) return;
+        _structuredDirty = dirty;
         _structuredError = null;
         NotifyStructured();
     }
@@ -147,6 +149,7 @@ public sealed partial class AdeapEditorViewModel
             NotifyStructured();
             return false;
         }
+        if (StructuredFields.Any(field => field.Choices?.Validate() == false)) return false;
         string source = Source;
         long version = _structuredVersion;
         var edits = StructuredFields.Where(field => field.HasChanges).Select(field => field.Edit).ToArray();
@@ -215,6 +218,8 @@ public sealed partial class EditorStructuredField : ObservableObject
         _valueText = field.ValueText;
         _booleanValue = field.BooleanValue;
         Links = links;
+        if (field.Pointer == "/parameters/choices" && field.Kind == JsonValueKind.Array)
+            Choices = new(field.ValueText, _owner.OnStructuredFieldEdited, localize);
     }
 
     [ObservableProperty] private string _valueText;
@@ -222,7 +227,9 @@ public sealed partial class EditorStructuredField : ObservableObject
     public string Name => _field.Name;
     public string Pointer => _field.Pointer;
     public bool IsBoolean => _field.Kind is JsonValueKind.True or JsonValueKind.False;
-    public bool IsText => !IsBoolean;
+    public DecisionChoices? Choices { get; }
+    public bool HasChoices => Choices != null;
+    public bool IsText => !IsBoolean && !HasChoices;
     public bool IsMultiline => _field.Kind is JsonValueKind.Array or JsonValueKind.Object or JsonValueKind.String;
     public bool IsReadOnly => _owner.IsStructuredReadOnly;
     public bool CanEdit => !IsReadOnly;
@@ -230,8 +237,8 @@ public sealed partial class EditorStructuredField : ObservableObject
     public bool HasLinks => Links.Count > 0;
     public string KindLabel => _localize("Localization.Adeap.StructuredKind" + (IsBoolean ? "Boolean" : _field.Kind.ToString()));
 
-    internal bool HasChanges => IsBoolean ? BooleanValue != _field.BooleanValue : ValueText != _field.ValueText;
-    internal StructuredJsonEdit Edit => new(_field, ValueText, BooleanValue);
+    internal bool HasChanges => Choices?.Dirty ?? (IsBoolean ? BooleanValue != _field.BooleanValue : ValueText != _field.ValueText);
+    internal StructuredJsonEdit Edit => new(_field, Choices?.Materialize() ?? ValueText, BooleanValue);
     partial void OnValueTextChanged(string value) => _owner.OnStructuredFieldEdited();
     partial void OnBooleanValueChanged(bool value) => _owner.OnStructuredFieldEdited();
     internal void RefreshReadOnly()

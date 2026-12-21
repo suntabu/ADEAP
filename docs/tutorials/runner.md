@@ -122,3 +122,9 @@ python -B runtime/python/task_compare.py $out $lock $run.seal
 　　缺少必要材料、检查类型未知、插件观察与原始证据冲突或回执不一致时，受影响的一侧返回 `insufficient_evidence`。证据完整并确认未达要求才计业务失败。没有交付源码时，核实没有该轮测试材料后按未提供候选处理，不能声称执行过测试。
 
 　　新业务可复用现有规则。新的原始格式需要在两种语言中分别补充解析及反例测试。宿主仍须保证采集和封存可信。进程记录与 XML 的一致性无法证明外部系统未被篡改，单据核验也不能证明真实库存和物流状态。
+
+## 单 Agent 模板
+
+　　[新建需求分流](../getting-started/README.md)自动提供可执行的清单和开发集。使用原始 [decision](../spec/examples/core/operational-assurance/roles/decision.definition.json) 或 [research-report](../spec/examples/core/operational-assurance/roles/research.definition.json) 时，宿主需绑定定义中的模型 ID、渲染器、模板和工具。参考入口在套件的 `model.parameters` 指定实际参数（例如 `{"temperature":0,"maxOutputTokens":512}`），仅支持这两项和可选的 `seed`。没有覆盖时，源稿内不支持的推理参数会导致拒绝。调研还需要绑定只读工具、提供可引用材料。
+
+　　运行器只为对应类型展开协议 Schema 内的 DecisionOutput 和 ResearchReportOutput，拒绝其他外部引用。查看[模板测试](../../tests/test_first_use.py)可了解如何绑定这两个原始样例。固定回复用于核对模板和评分器，不能证明模型具备调研能力。

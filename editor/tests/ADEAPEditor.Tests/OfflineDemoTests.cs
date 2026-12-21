@@ -10,6 +10,149 @@ namespace AdeapEditor.Tests;
 [Collection("Editor UI")]
 public sealed class OfflineDemoTests(EditorUiFixture fixture)
 {
+    [Theory]
+    [InlineData("decision")]
+    [InlineData("group")]
+    public async Task Generated_manifest_opens_for_evaluation(string kind)
+    {
+        using var work = new OfflineDemo.DemoScratch();
+        var created = await new DevelopmentService(work.Path).InvokeAsync("create",
+            System.Text.Json.JsonSerializer.Serialize(new { kind, name = "First agent" }));
+        string path = created.GetProperty("entry").GetString()!;
+        await fixture.Session.Dispatch(async () =>
+        {
+            using var model = new AdeapEditorViewModel();
+            await model.OpenPathAsync(path);
+            await model.PreviewTask;
+            Assert.False(model.HasPackageIssues, string.Join("\n", model.PackageIssues));
+            Assert.False(model.IsReadOnly);
+            Assert.True(model.CanEvaluate);
+            Assert.Equal(path, model.DevelopmentManifest);
+            return true;
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task New_project_separates_runnable_templates_from_drafts()
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var dialog = new NewProjectWindow();
+            dialog.Show();
+            try
+            {
+                var chooser = dialog.FindControl<ComboBox>("ProjectType")!;
+                Assert.Equal(6, chooser.ItemCount);
+                Assert.Equal(0, chooser.SelectedIndex);
+                dialog.FindControl<TextBox>("ParentFolder")!.Text = "%LOCALAPPDATA%\\ADEAPEditor\\Projects";
+                await Capture(dialog, "new-project");
+                chooser.SelectedIndex = 5;
+                Assert.Equal(L10n.T("Localization.Adeap.NewDraftHint"), dialog.FindControl<TextBlock>("Hint")!.Text);
+                chooser.SelectedIndex = 1;
+                Assert.Equal(L10n.T("Localization.Adeap.NewGroupHint"), dialog.FindControl<TextBlock>("Hint")!.Text);
+            }
+            finally { dialog.Close(); }
+            return true;
+        }, CancellationToken.None);
+    }
+
+    private sealed class CaseService : IDevelopmentService
+    {
+        public string? Saved;
+        public Task<System.Text.Json.JsonElement> InvokeAsync(string action, string? value = null,
+            IReadOnlyDictionary<string, string>? resources = null)
+        {
+            Assert.Equal("save-cases", action);
+            Saved = value;
+            return Task.FromResult(System.Text.Json.JsonSerializer.SerializeToElement(new { count = 1 }));
+        }
+    }
+
+    [Theory]
+    [InlineData("zh-CN")]
+    [InlineData("en-US")]
+    public async Task Edit_cases_without_json_and_handle_invalid_or_stale_rows(string language)
+    {
+        await fixture.Session.Dispatch(async () =>
+        {
+            var previous = L10n.Language;
+            L10n.Apply(Application.Current!, language);
+            var service = new CaseService();
+            var data = System.Text.Json.JsonSerializer.SerializeToElement(new {
+                source = """[{"id":"Q1","text":"Borrow a book","expected":"obsolete"}]""",
+                revision = "test", choiceIds = new[] { "loan", "other" }
+            });
+            var dialog = new CaseEditorWindow(data, service);
+            try
+            {
+                dialog.Show();
+                var rows = dialog.FindControl<StackPanel>("Rows")!;
+                var json = dialog.FindControl<TextBox>("Source")!;
+                void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                void Act(string name) => Click(dialog.FindControl<Button>(name)!);
+                T Cell<T>(int row, int col) where T : Control => (T)((Grid)rows.Children[row]).Children[col];
+                Assert.True(dialog.FindControl<Grid>("Table")!.IsVisible);
+                Assert.Equal("obsolete", Cell<ComboBox>(0, 2).SelectedItem);
+                Act("Save");
+                Assert.Null(service.Saved);
+                Cell<ComboBox>(0, 2).SelectedItem = "loan";
+                Click((Button)Cell<StackPanel>(0, 3).Children[0]);
+                Assert.Equal(2, rows.Children.Count);
+                Assert.Equal("loan", Cell<ComboBox>(1, 2).SelectedItem);
+                Cell<TextBox>(1, 0).Text = "Q1";
+                Act("Save");
+                Assert.Null(service.Saved);
+                Cell<TextBox>(1, 0).Text = "Q2";
+                Cell<TextBox>(1, 1).Text = "校内资料";
+                Act("JsonMode");
+                string? saved = json.Text;
+                Assert.Contains("校内资料", saved);
+                async Task CheckJson(string value, string expectedCount, bool problem)
+                {
+                    json.Text = value;
+                    await Task.Delay(40);
+                    await dialog.JsonUpdate;
+                    Assert.True(json.IsVisible);
+                    var count = dialog.FindControl<TextBlock>("Count")!;
+                    Assert.True(count.IsVisible);
+                    Assert.Equal(expectedCount, count.Text);
+                    Assert.Equal(problem, !string.IsNullOrEmpty(dialog.FindControl<TextBlock>("Problem")!.Text));
+                }
+                await CheckJson("""[{"id":"A","text":"Test","expected":"other"}]""", "1 / 100", false);
+                await CheckJson("""[{"id":"A","text":"Test","expected":"obsolete"}]""", "1 / 100", true);
+                await CheckJson("[{}]", "— / 100", true);
+                Act("TableMode");
+                Assert.True(json.IsVisible);
+                await CheckJson(saved!, "2 / 100", false);
+                Act("TableMode");
+                Assert.Equal("校内资料", Cell<TextBox>(1, 1).Text);
+                Click((Button)Cell<StackPanel>(1, 3).Children[1]);
+                Assert.Single(rows.Children);
+                Act("Add");
+                Assert.Equal(2, rows.Children.Count);
+                Act("Reset");
+                Act("Reset");
+                Assert.Single(rows.Children);
+                Cell<TextBox>(0, 1).Text = "请问怎么续借？";
+                Cell<ComboBox>(0, 2).SelectedItem = "loan";
+                await Capture(dialog, language + "-cases");
+                Act("Save");
+                Assert.NotNull(service.Saved);
+                using var packet = System.Text.Json.JsonDocument.Parse(service.Saved);
+                Assert.Equal("test",packet.RootElement.GetProperty("revision").GetString());
+                using var source = System.Text.Json.JsonDocument.Parse(packet.RootElement.GetProperty("source").GetString()!);
+                Assert.Equal("loan", source.RootElement[0].GetProperty("expected").GetString());
+                Assert.Equal("请问怎么续借？", source.RootElement[0].GetProperty("text").GetString());
+            }
+            finally
+            {
+                if (dialog.IsVisible) dialog.Close();
+                L10n.Apply(Application.Current!, previous);
+            }
+            return true;
+        }, CancellationToken.None);
+    }
+
     [Fact]
     public void Four_records_and_disposable_edit_use_the_real_verifier()
     {

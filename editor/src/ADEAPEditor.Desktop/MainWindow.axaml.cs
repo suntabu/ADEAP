@@ -20,6 +20,10 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         this.FindControl<AdeapEditorView>("EditorView")!.DataContext = _model;
         Demo.Initialize(_model, ShowEditor);
+        _model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(_model.CanOpen)) NewProject.IsEnabled = _model.CanOpen;
+        };
         if (usePersistentRecentEntries) Opened += async (_, _) => await _model.LoadRecentEntriesAsync();
         Closing += ConfirmClose;
         Closed += (_, _) => _model.Dispose();
@@ -47,6 +51,16 @@ public sealed partial class MainWindow : Window
         HomeButton.Classes.Set("accent", Demo.IsVisible && !Demo.EnvironmentSelected);
         EditorButton.Classes.Set("accent", EditorView.IsVisible);
         HealthButton.Classes.Set("accent", Demo.IsVisible && Demo.EnvironmentSelected);
+    }
+
+    private void OnNew(object? sender, RoutedEventArgs args) => OpenNewProject();
+
+    internal async void OpenNewProject()
+    {
+        if (!_model.CanOpen) return;
+        if (await new NewProjectWindow().ShowDialog<string?>(this) is not { } path) return;
+        ShowEditor();
+        await _model.OpenPathAsync(path);
     }
 
     private void OnHome(object? sender, RoutedEventArgs args) => ShowHome(false);

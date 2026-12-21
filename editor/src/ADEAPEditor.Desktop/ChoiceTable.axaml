@@ -1,0 +1,49 @@
+<Panel xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AdeapEditor.Desktop"
+             x:Class="AdeapEditor.Desktop.ChoiceTable"
+             x:DataType="vm:DecisionChoices">
+    <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+            <Button Classes.accent="{Binding Table}" Command="{Binding ShowTableCommand}"
+                    Content="{DynamicResource Localization.Adeap.CaseTable}"/>
+            <Button Grid.Column="1" Classes.accent="{Binding !Table}" Command="{Binding ShowJsonCommand}"
+                    Content="JSON"/>
+            <Button Grid.Column="3" IsVisible="{Binding Table}" IsEnabled="{Binding CanAdd}" Command="{Binding AddCommand}"
+                    Content="{DynamicResource Localization.Adeap.ChoicesAdd}"/>
+        </Grid>
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <StackPanel IsVisible="{Binding Table}" Spacing="5">
+            <Grid ColumnDefinitions="1*,2*,112" ColumnSpacing="6">
+                <TextBlock Text="{DynamicResource Localization.Adeap.ChoiceId}"/>
+                <TextBlock Grid.Column="1" Text="{DynamicResource Localization.Adeap.ChoiceCriteria}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DecisionChoiceRow">
+                        <Grid ColumnDefinitions="1*,2*,112" ColumnSpacing="6" Margin="0,0,0,5">
+                            <TextBox Text="{Binding Id, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Localization.Adeap.ChoiceId}"/>
+                            <TextBox Grid.Column="1" Text="{Binding Criteria, Mode=TwoWay}" TextWrapping="Wrap" AcceptsReturn="True"
+                                     AutomationProperties.Name="{DynamicResource Localization.Adeap.ChoiceCriteria}"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                                <Button Content="↑" Padding="7,5" IsEnabled="{Binding CanMoveUp}" Command="{Binding UpCommand}"
+                                        AutomationProperties.Name="{DynamicResource Localization.Adeap.ChoiceUp}"
+                                        ToolTip.Tip="{DynamicResource Localization.Adeap.ChoiceUp}"/>
+                                <Button Content="↓" Padding="7,5" IsEnabled="{Binding CanMoveDown}" Command="{Binding DownCommand}"
+                                        AutomationProperties.Name="{DynamicResource Localization.Adeap.ChoiceDown}"
+                                        ToolTip.Tip="{DynamicResource Localization.Adeap.ChoiceDown}"/>
+                                <Button Content="{DynamicResource Localization.Adeap.CaseDelete}" Padding="5"
+                                        Command="{Binding DeleteCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="editorMuted" TextWrapping="Wrap" Text="{DynamicResource Localization.Adeap.ChoicesHint}"/>
+        </StackPanel>
+        <TextBox IsVisible="{Binding !Table}" Text="{Binding Raw, Mode=TwoWay}" TextWrapping="Wrap"
+                 FontFamily="{StaticResource EditorFontFamily}" AutomationProperties.Name="choices"
+                 AcceptsReturn="True" MaxHeight="340"/>
+    </StackPanel>
+</Panel>

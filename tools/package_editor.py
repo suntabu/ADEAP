@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,6 +15,32 @@ PROJECT = Path("editor/src/ADEAPEditor.Desktop")
 ARTIFACTS = ROOT / "artifacts"
 NAME = "ADEAP-Editor-win-x64"
 EXE = "ADEAPEditor.exe"
+
+
+def stage_help(output):
+    """Use one guide for source, standalone README and illustrated in-package help."""
+    guide = (ROOT / "docs/getting-started/README.md").read_text(encoding="utf8")
+    guide = guide.split('<a id="source">')[0] + "## English" + guide.split("## English", 1)[1]
+    guide = re.sub(r"本地打包后文件位于 .*?环境准备\]\(#source\)。", "", guide)
+    guide = re.sub(r" · \[支持范围\].*", "", guide)
+    guide = guide.replace(" [See support](../reference/support.md).", "")
+    overview = ("ADEAP Editor · Windows x64 · " + (ROOT / "runtime/python/VERSION").read_text().strip()
+                + "\n\n解压后打开 docs/getting-started/README.md 查看图文教程。"
+                  " The illustrated guide is inside the ZIP.\n\n")
+    plain = overview + re.sub(r"!\[.*?\]\(.*?\)\n", "", guide)
+    for target, text in (("README.md", plain), ("README.zh-CN.md", plain),
+                         ("docs/getting-started/README.md", guide)):
+        dest = output / target
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(text.encode("utf8"))
+        for link in re.findall(r"\]\(([^)]+)\)", text):
+            if link.startswith("#"):
+                continue
+            item = (dest.parent / link).resolve()
+            if not item.is_relative_to(output.resolve() / "docs/media") or item.suffix != ".png":
+                raise ValueError("Unavailable offline guide link: " + link)
+            item.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / item.relative_to(output.resolve()), item)
 
 
 def stage_engine(src, output):
@@ -51,7 +78,7 @@ def stage_engine(src, output):
         "examples/unity-cooldown/team-suite.json", "examples/unity-cooldown/guard.py",
         "examples/unity-cooldown/check.ps1",
     ]
-    for name in ("common.py", "runner.py", "candidates.py", "development.py", "development_runner.py",
+    for name in ("common.py", "starter.py", "runner.py", "candidates.py", "development.py", "development_runner.py",
                  "development-profiles.json", "publication.py", "task_compare.py", "compare.py", "independent.json",
                  "adapters/unity/tools.py", "adapters/unity/resources.py"):
         files.append("runtime/python/" + name)
@@ -135,8 +162,9 @@ def build(src, output):
     for path in output.rglob("*"):
         if path.is_file() and path != output / EXE and path.relative_to(output).parts[0] not in ("Examples", "Engine"):
             raise ValueError(f"Unexpected published file {path.name}")
-    for name in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
+    for name in ("LICENSE", "THIRD-PARTY-NOTICES.md", "requirements-lock.txt"):
         shutil.copyfile(ROOT / name, output / name)
+    stage_help(output)
     shutil.copyfile(ROOT / "editor/START-HERE.txt", output / "START-HERE.txt")
     (output / "tools").mkdir()
     shutil.copyfile(ROOT / "tools/portable-runtime.lock.json", output / "tools/portable-runtime.lock.json")
@@ -176,6 +204,10 @@ def build(src, output):
 
 
 def smoke(directory):
+    for file in ["README.md", "README.zh-CN.md", "docs/getting-started/README.md"]:
+        text = (directory / file).read_text(encoding="utf8")
+        if "清空重建" not in text or "Start over" not in text or "#source" in text:
+            raise ValueError("Incomplete offline guide: " + file)
     env = {
         k: os.environ[k]
         for k in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA")

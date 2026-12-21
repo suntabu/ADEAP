@@ -1,11 +1,12 @@
 # Roadmap
 
-The preview focuses on inspectable definitions and reproducible scoring. The next milestones are proposals, with no promised release dates.
+[Available today](docs/reference/support.md) · [Create a project](docs/getting-started/README.md)
 
-1. **Expand candidate evaluation.** The [Unity development comparison](docs/tutorials/development.md) now supports saved drafts, paired local runs and historical comparisons. Extend the workflow to other suites and add a preflight preview of the fully rendered prompt.
-2. **A second domain.** Run an example without Unity or provider credentials. Verify a second real application can add tools and tests without changing the scheduler.
-3. **One entry point.** Give the CLI and editor the same candidate, budget, run and report operations. Add trajectory inspection and extend local Unity snapshot rollback to other hosts.
-4. **Sustained coordination.** Test interruption, recovery, memory permissions and simultaneous work with real isolated hosts. Distinguish coordination compliance from evidence of a performance gain.
-5. **Distribution.** Add tested Linux and macOS configurations, reproducible desktop packaging and documented dependency updates before advertising support.
+The Windows preview supports candidate evaluation, history and local publication for decision projects and registered teams. Order fulfillment provides a second business domain alongside Unity.
 
-　　优先打通源稿到候选快照的评测，再增加第二个业务场景、统一使用入口和持续协作验证。跨平台支持以各平台实际验证为准。
+1. Add user-defined execution profiles and tool registration with explicit trust review. Preview the final rendered request before a real run.
+2. Expand independent checks for generated software beyond handoff consistency. Report quality, elapsed time and actual usage separately.
+3. Exercise interruption, recovery, memory permissions and concurrent work in isolated hosts. Measure coordination independently from business gains.
+4. Validate packaging on additional platforms and document dependency upgrades. No release dates are promised.
+
+　　下一阶段优先让开发者为其他模板绑定自己的工具和测试。持续协调和业务质量分别验收，平台支持按实际测试结果公布。

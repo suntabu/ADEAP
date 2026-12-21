@@ -75,5 +75,7 @@ The following versions correspond to the [CI environment](requirements-lock.txt)
 | [jsonschema](https://pypi.org/project/jsonschema/4.26.0/) | 4.26.0 | MIT | [text](third_party/notices/jsonschema.txt) |
 | [jsonschema-specifications](https://pypi.org/project/jsonschema-specifications/2025.9.1/) | 2025.9.1 | MIT | [text](third_party/notices/jsonschema-specifications.txt) |
 | [referencing](https://pypi.org/project/referencing/0.37.0/) | 0.37.0 | MIT | [text](third_party/notices/jsonschema-specifications.txt) |
+| [rfc3339-validator](https://pypi.org/project/rfc3339-validator/0.1.4/) | 0.1.4 | MIT | [text](third_party/notices/rfc3339-validator.txt) |
+| [six](https://pypi.org/project/six/1.17.0/) | 1.17.0 | MIT | [text](third_party/notices/six.txt) |
 | [rfc8785](https://pypi.org/project/rfc8785/0.1.4/) | 0.1.4 | Apache-2.0 | [text](third_party/notices/rfc8785.txt) |
 | [rpds-py](https://pypi.org/project/rpds-py/0.30.0/) | 0.30.0 | MIT | [text](third_party/notices/rpds-py.txt) |

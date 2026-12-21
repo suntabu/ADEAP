@@ -2,6 +2,8 @@
 
 We review reports against the current ADEAP 0.7 preview and the tools in this source tree. Archived examples and earlier revisions have no maintenance promise. Please report privately through **Security → Report a vulnerability** on the official repository when enabled. Before a public channel exists, contact the maintainer privately through the channel that provided the checkout. If neither is available, ask publicly for a private contact without disclosing details. Include the revision, OS and a minimal synthetic case. Never attach keys, original runs or private source.
 
+Before enabling public downloads, confirm a working private reporting channel and name it here. Do not submit private reports, diagnostic directories or tokens to public issues. The [distribution guide](docs/distribution.md) explains local package verification. The Windows preview is unsigned.
+
 ## Choose how much to trust
 
 | Operation | What runs | Trust required |

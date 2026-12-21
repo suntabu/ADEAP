@@ -6,13 +6,21 @@
 
 　　用 JSON 定义 Agent 和组，生成可核对的快照，并根据产物与回执独立判断任务有没有完成。本仓库包含 ADEAP 0.7 规范、Avalonia 编辑器、Python 参考运行器，以及 Python 和 C# 评测工具。
 
-　　[从源稿到开发集评测](docs/tutorials/development.md)介绍如何在编辑器内为[订单履约组](examples/fulfillment/agent.manifest.json)和 Unity 开发组生成候选，执行评测并对比历史结果。
+## 五分钟创建并评测自己的 Agent
 
-　　[用同一套运行器接入新业务](docs/tutorials/runner.md)用订单履约组演示如何绑定工具、执行任务和离线评分。无需安装 Unity。
+　　**[下载选择与校验](docs/distribution.md)**　首次体验请选择 Windows x64 独立编辑器。发布后在仓库首页进入 **Releases → v0.1.0-preview.10 → Assets**。尚未发布时可[从源码构建](docs/getting-started/README.md#source)。两个可选数据包都不含程序。
 
-## 离线体验
+　　只下载独立包时，解压后可直接打开 `START-HERE.txt` 或 `docs/getting-started/README.md` 查看离线教程。下文的仓库链接供源码用户查阅。
 
-　　将 Windows x64 独立版 ZIP 完整解压，双击 **ADEAPEditor.exe**。保留同目录下的 Engine 和 Examples。离线使用无需安装 Python、.NET SDK、Unity 或模型。查看[四份合成记录](examples/offline/README.md)，试着修改交付副本并重新核验。独立版支持双语言复算、候选发布、切换默认快照和回退。启动本机模型后，可运行订单履约、Unity 冷却回归，或为[全栈开发与 Unity 全流程组](examples/teams.md)填写自定义需求。
+1. 完整解压 Windows x64 独立包 **ADEAP-Editor-win-x64-0.1.0-preview.10.zip**，双击 **ADEAPEditor.exe**。无需安装 Python、SDK、模型或 Unity。
+2. 点 **创建我的第一个 Agent → 需求分流 → 创建并打开**。进入 **开发集评测**，点击 **评测当前源稿**。第一次均为 **8/10**。
+3. 给源稿补上「布局」「鉴权」两个关键词，保存后再次评测，对比 **8/10 → 10/10**，再用表格或 JSON 换成自己的业务和题目。该分数来自离线规则模拟，不代表模型能力。
+
+**[图文教程](docs/getting-started/README.md)** · [从源码启动](docs/getting-started/README.md#source) · [各类型支持范围](docs/reference/support.md)
+
+## 体验其他场景
+
+　　查看[订单履约的四份模拟记录](examples/offline/README.md)，对照正确、失败和缺证时的原始材料。连接本地模型后可[评测现有开发组](docs/tutorials/development.md)，也可[为新业务接入工具和用例](docs/tutorials/runner.md)。[全栈与游戏开发组](examples/teams.md)交付方案和片段，只有冷却回归需要 Unity 和 PowerShell 7。
 
 ![订单履约离线体验](docs/media/offline-demo.zh-CN.png)
 
@@ -71,9 +79,9 @@ python -m venv .venv
 |---|---|---|---|---|
 | Agent / 组定义 | 有 | JSON、表单、导航 | 单 Agent、组 | 结构与引用 |
 | 读取快照 | 有 | 预览、差异 | 已有快照绑定 | 摘要与身份 |
-| 源稿生成新快照 | 有 | 已登记组的候选和差异 | 绑定草稿与快照 | 源稿与引用 |
-| 发布、切换与回退 | 有 | 已登记组本地发布 | 按默认快照准备计划 | 并发、回退及历史复算 |
-| 开发集评测 | 宿主流程 | 执行、复算、历史对比 | 订单履约、Unity 和行程 | 通用任务和协调实验均支持 Python 与 C# 独立复算 |
+| 源稿生成新快照 | 有 | 分流 Agent 和已登记组的候选和差异 | 绑定草稿与快照 | 源稿与引用 |
+| 发布、切换与回退 | 有 | 分流 Agent 和已登记组本地发布 | 按默认快照准备计划 | 并发、回退及历史复算 |
+| 开发集评测 | 宿主流程 | 执行、复算、历史对比 | 需求分流、订单、全栈和 Unity | 通用任务和协调实验均支持 Python 与 C# 独立复算 |
 | 工具与模型绑定 | 有 | 查看 | 显式注册插件 | 示例规则 |
 | 委派与提交 | 有 | 计划与记录 | 依赖分批、并行、多产物 | 有 |
 | 复核与返工 | 有 | 查看策略 | 有限轮次 | 有 |

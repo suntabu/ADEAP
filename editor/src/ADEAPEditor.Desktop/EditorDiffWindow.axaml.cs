@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -30,6 +31,9 @@ public sealed partial class EditorDiffWindow : Window
     private EditorLineDiffResult? _result;
     private int _current;
     private bool _isOpen;
+    private bool _syncing;
+    private DeliveryComparison? _deliveries;
+    private readonly CheckBox _syncScroll;
 
     internal Task ComparisonTask { get; private set; } = Task.CompletedTask;
 
@@ -47,6 +51,10 @@ public sealed partial class EditorDiffWindow : Window
         _rightSnapshot = this.FindControl<ComboBox>("RightSnapshot")!;
         _snapshotContent = this.FindControl<ComboBox>("SnapshotDiffContent")!;
 
+        _syncScroll = this.FindControl<CheckBox>("SyncScroll")!;
+        _left.TextArea.TextView.ScrollOffsetChanged += (_, _) => Synchronize(_left, _right);
+        _right.TextArea.TextView.ScrollOffsetChanged += (_, _) => Synchronize(_right, _left);
+        _syncScroll.IsCheckedChanged += (_, _) => Synchronize(_left, _right);
         Opened += OnOpened;
         Closed += (_, _) =>
         {
@@ -76,7 +84,7 @@ public sealed partial class EditorDiffWindow : Window
         this.FindControl<TextBlock>("RightLabel")!.IsVisible = false;
 
         var template = new FuncDataTemplate<SnapshotComparisonItem>((item, _) =>
-            new TextBlock { Text = item.Label, TextTrimming = TextTrimming.CharacterEllipsis });
+            new TextBlock { Text = item?.Label ?? "", TextTrimming = TextTrimming.CharacterEllipsis });
         _leftSnapshot.ItemTemplate = template;
         _rightSnapshot.ItemTemplate = template;
         _leftSnapshot.ItemsSource = comparison.Items;
@@ -86,10 +94,103 @@ public sealed partial class EditorDiffWindow : Window
         _snapshotContent.SelectedIndex = 0;
     }
 
+    internal void SetDeliveries(DeliveryComparison view)
+    {
+        _deliveries = view;
+        var summary = this.FindControl<TextBlock>("CaseSummary")!;
+        summary.Text = view.Summary;
+        summary.IsVisible = true;
+        if (view.Cases.Count == 0) return;
+        this.FindControl<Grid>("CaseNavigation")!.IsVisible = true;
+        var picker = this.FindControl<ComboBox>("CasePicker")!;
+        var failed = this.FindControl<CheckBox>("FailedOnly")!;
+        var previous = this.FindControl<Button>("PreviousCase")!;
+        var next = this.FindControl<Button>("NextCase")!;
+        failed.IsEnabled = view.Cases.Any(row => row.Failed);
+        var all = new DeliveryCase("", L10n.T("Localization.Adeap.DiffAllCases"), false);
+        picker.ItemTemplate = new FuncDataTemplate<DeliveryCase>((item, _) =>
+            new TextBlock { Text = item?.Label ?? "", TextTrimming = TextTrimming.CharacterEllipsis });
+        void Filter()
+        {
+            string? id = (picker.SelectedItem as DeliveryCase)?.Id;
+            var rows = failed.IsChecked == true ? view.Cases.Where(x => x.Failed).ToArray()
+                : view.Cases.Prepend(all).ToArray();
+            picker.ItemsSource = rows;
+            picker.SelectedItem = rows.FirstOrDefault(x => x.Id == id) ?? rows[0];
+        }
+        picker.SelectionChanged += (_, _) =>
+        {
+            if (picker.SelectedItem is not DeliveryCase item) return;
+            previous.IsEnabled = picker.SelectedIndex > 0;
+            next.IsEnabled = picker.SelectedIndex < picker.ItemCount - 1;
+            if (_isOpen) ShowDelivery(view, item);
+        };
+        failed.IsCheckedChanged += (_, _) => Filter();
+        previous.Click += (_, _) => picker.SelectedIndex--;
+        next.Click += (_, _) => picker.SelectedIndex++;
+        Filter();
+    }
+
+    private void ShowDelivery(DeliveryComparison view, DeliveryCase? item)
+    {
+        _left.Text = _right.Text = "";
+        _left.ScrollToHome();
+        _right.ScrollToHome();
+        string? id = item?.Id;
+        StartComparison(() => view.Render(string.IsNullOrEmpty(id) ? null : id));
+    }
+
+    // Text is unwrapped. Map the top visible line across inserted or deleted blocks.
+    private double CorrespondingLine(double line, bool fromLeft)
+    {
+        if (_result is not { Hunks.Count: > 0, IsCoarse: false } diff) return line;
+        var hunks = diff.Hunks;
+        int lo = 0, hi = hunks.Count;
+        while (lo < hi)
+        {
+            int mid = (lo + hi) / 2;
+            var change = hunks[mid];
+            if ((fromLeft ? change.LeftStart : change.RightStart) <= line) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo == 0) return line;
+        var h = hunks[lo - 1];
+        int start = fromLeft ? h.LeftStart : h.RightStart;
+        int mapped = fromLeft ? h.RightStart : h.LeftStart;
+        int length = fromLeft ? h.LeftLength : h.RightLength;
+        int other = fromLeft ? h.RightLength : h.LeftLength;
+        return line >= start + length
+            ? mapped + other + (line - start - length)
+            : mapped + (line - start) * other / length;
+    }
+
+    private void Synchronize(ProtocolJsonEditor source, ProtocolJsonEditor target)
+    {
+        if (_syncing || !_isOpen || _result == null || _syncScroll.IsChecked != true) return;
+        double unit = source.TextArea.TextView.DefaultLineHeight;
+        if (!(unit > 0)) return;
+        _syncing = true;
+        try
+        {
+            // The outer ScrollViewer can lag one event behind the actual text viewport.
+            var offset = source.TextArea.TextView.ScrollOffset;
+            double line = 1 + offset.Y / unit;
+            double y = (CorrespondingLine(line, source == _left) - 1) * target.TextArea.TextView.DefaultLineHeight;
+            var viewport = (Avalonia.Controls.Primitives.IScrollable)target.TextArea.TextView;
+            viewport.Offset = new Avalonia.Vector(offset.X, Math.Max(0, y));
+        }
+        finally { _syncing = false; }
+    }
+
     private void OnOpened(object? sender, EventArgs args)
     {
         Opened -= OnOpened;
         _isOpen = true;
+        if (_deliveries != null)
+        {
+            ShowDelivery(_deliveries, this.FindControl<ComboBox>("CasePicker")!.SelectedItem as DeliveryCase);
+            return;
+        }
         if (_snapshotOptions.IsVisible)
         {
             CompareSelectedSnapshots();
@@ -168,7 +269,7 @@ public sealed partial class EditorDiffWindow : Window
         _result = result;
         _summary.Text = result.Hunks.Count == 0 ? L10n.T("Localization.Adeap.DiffNoChanges") :
             result.IsCoarse ? L10n.T("Localization.Adeap.DiffCoarse") :
-            string.Format(L10n.T("Localization.Adeap.DiffSummary"), result.Hunks.Count);
+            string.Format(L10n.T(_deliveries != null ? "Localization.Adeap.DiffBlocks" : "Localization.Adeap.DiffSummary"), result.Hunks.Count);
         if (result.Hunks.Count == 0) return;
 
         var left = new EditorLineMarker[result.Hunks.Count];
@@ -192,8 +293,13 @@ public sealed partial class EditorDiffWindow : Window
         if (_result is not { Hunks.Count: > 0 } result) return;
         _current = Math.Clamp(index, 0, result.Hunks.Count - 1);
         EditorDiffHunk hunk = result.Hunks[_current];
-        _left.ScrollTo(Math.Clamp(hunk.LeftStart - NavigationContextLines, 1, _left.Document.LineCount), 1);
-        _right.ScrollTo(Math.Clamp(hunk.RightStart - NavigationContextLines, 1, _right.Document.LineCount), 1);
+        _syncing = true;
+        try
+        {
+            _left.ScrollTo(Math.Clamp(hunk.LeftStart - NavigationContextLines, 1, _left.Document.LineCount), 1);
+            _right.ScrollTo(Math.Clamp(hunk.RightStart - NavigationContextLines, 1, _right.Document.LineCount), 1);
+        }
+        finally { _syncing = false; }
         _previous.IsEnabled = _current > 0;
         _next.IsEnabled = _current + 1 < result.Hunks.Count;
         _location.Text = string.Format(L10n.T("Localization.Adeap.DiffPosition"), _current + 1, result.Hunks.Count);

@@ -64,9 +64,11 @@ def follow(base, link, root):
 
 
 def validate(root, obj, kind=None):
+    checker = jsonschema.FormatChecker()
+    require("date-time" in checker.checkers, "missing_date_validator")
     schema = read(root / "protocol.schema.json")
     jsonschema.Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/" + (kind or obj["kind"])},
-                                       format_checker=jsonschema.FormatChecker()).validate(obj)
+                                       format_checker=checker).validate(obj)
 
 
 def pointer(obj, path):

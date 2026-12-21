@@ -126,6 +126,9 @@ def state(manifest, journal):
     info = dict(current=current, choices=list(choices), previous=stack[-1] if stack else None,
                 revision=jcs([original, hashes]), sequence=len(hashes),
                 published={name:item[2]["digest"] for name,item in choices.items()})
+    if profile_for(doc).get("single"):
+        info["baselineChoices"] = {name:[row["id"] for row in item[1]["effectiveConfiguration"]
+                                        ["settings"]["parameters"]["choices"]] for name,item in choices.items()}
     return info, doc, choices, original
 
 
@@ -149,9 +152,15 @@ def install(manifest, tag, doc):
             re.fullmatch(r"draft-[0-9a-f]{16}",arm["label"]), "wrong_group")
     require(path.relative_to(package) == manifest.parent.relative_to(root)/("snapshot."+arm["label"]+".json"),
             "publication_path")
-    trusted = trusted_group(profile_for(doc))
-    check_group(package,path,group,trusted)
-    members = group["effectiveConfiguration"]["settings"]["members"]
+    if profile_for(doc).get("single"):
+        from starter import check
+        check(package, group)
+        check(root, group)
+        members = []
+    else:
+        trusted = trusted_group(profile_for(doc))
+        check_group(package,path,group,trusted)
+        members = group["effectiveConfiguration"]["settings"]["members"]
     objects = [follow(path.parent, slot["snapshot"], package) for slot in members] + [(path,group)]
     files = []
     for source, obj in objects:
@@ -167,7 +176,8 @@ def install(manifest, tag, doc):
     for dest,obj in files:
         write_file(dest,obj)
     installed = root/path.relative_to(package)
-    check_group(root,installed,group,trusted)
+    if members:
+        check_group(root,installed,group,trusted)
     link = ref(manifest.parent,installed)
     require(link["digest"] == arm["snapshot"]["digest"], "stale_candidate")
     return link

@@ -44,7 +44,7 @@ internal static class AdeapProtocolOutline
     private static readonly SectionSpec[] AgentSettings =
     [
         new("/model", "SectionModel", ProtocolSectionCategory.Model),
-        new("/model/parameters", "SectionParameters", ProtocolSectionCategory.Model),
+        new("/model/parameters", "SectionModelParameters", ProtocolSectionCategory.Model),
         new("/prompt", "SectionPrompt", ProtocolSectionCategory.Prompt),
         new("/prompt/renderer", "SectionRenderer", ProtocolSectionCategory.Prompt),
         new("/prompt/templates", "SectionTemplates", ProtocolSectionCategory.Prompt),

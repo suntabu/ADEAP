@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+import starter
 
 from common import follow, jcs, local, now, read, ref, require, save, sha, validate
 HERE = Path(__file__).resolve().parent
@@ -20,7 +21,11 @@ STORE = (Path(os.environ["LOCALAPPDATA"]) / "ADEAPEditor" / "Runs"
 
 def profile_for(doc):
     # Only the trusted checkout maps a group identity to code and test data.
-    profile = read(PROFILES).get(doc["target"]["id"])
+    role = starter.family(doc)
+    if role == "decision":
+        return dict(title="Decision", root="examples/fulfillment", group=".", single=True,
+                    plugins=[], resources=[], versions=["v1"], exclude=[])
+    profile = read(PROFILES).get("urn:fulfillment:team" if role == "group" else doc["target"]["id"])
     require(profile and doc["target"]["kind"] == "group", "unsupported_package")
     return profile
 
@@ -38,6 +43,8 @@ def trusted_group(profile, version=None):
 
 
 def profile_digest(profile):
+    if profile.get("single"):
+        return jcs([profile, sha(Path(starter.__file__))])
     paths = [profile["suite"], *profile["plugins"]]
     return jcs([profile, {key:sha(REPO/key) for key in paths}])
 
@@ -101,12 +108,12 @@ def catalog(manifest, doc=None):
     root = package_root(manifest, profile)
     installed = REPO / profile["root"] / profile["group"]
     approved = read(installed / "agent.manifest.json")
-    require(doc["target"] == approved["target"] and doc["spec"] == approved["spec"], "wrong_group")
+    require((starter.family(doc) or doc["target"] == approved["target"]) and doc["spec"] == approved["spec"], "wrong_group")
     spec = follow(manifest.parent, doc["spec"], root)[1]
     require(spec["schemaDigest"] == jcs(read(SCHEMA/"protocol.schema.json")) and
             spec["normativeDocumentDigest"] == sha(DOCS/"protocol.md"), "wrong_spec")
     require("activationGate" not in doc and "activation" not in doc, "activation_required")
-    trusted = {label:trusted_group(profile, label) for label in profile["versions"]}
+    trusted = {} if profile.get("single") else {label:trusted_group(profile, label) for label in profile["versions"]}
     choices = {}
     labels = set()
     for link in doc["snapshots"]:
@@ -118,6 +125,10 @@ def catalog(manifest, doc=None):
         labels.add(label)
         require(link["uri"] == "snapshot."+label+".json" and path.parent == manifest.parent, "wrong_group")
         if label in profile["exclude"] and link in approved["snapshots"]:
+            continue
+        if profile.get("single"):
+            starter.check(root, group)
+            choices[label] = (path, group, link)
             continue
         require("execution" in group["effectiveConfiguration"]["settings"]["policy"], "unsupported_snapshot")
         check_group(root, path, group, trusted.get(label, trusted[profile["versions"][-1]]))
@@ -240,7 +251,31 @@ def package_arm(root, selection, dest, created, draft=None, sources=None):
                 limit=settings["policy"]["execution"]["maxReworkRounds"])
 
 
-def prepare(manifest, baseline=None):
+def draft_info(manifest):
+    # An invalid draft must not disable history or recovery of a previous publication.
+    path = manifest.parent / "agent.definition.json"
+    if path.is_symlink() or not path.is_file():
+        return {}
+    try:
+        doc, src = read(manifest), read(path)
+        ident = "agentId" if doc["target"]["kind"] == "agent" else "groupId"
+        if src[ident] != doc["target"]["id"] or not isinstance(src["name"], str):
+            return {}
+        info = dict(projectName=src["name"])
+        if src.get("agentType") == "decision":
+            ids = [choice["id"] for choice in src["parameters"]["choices"]]
+            if all(isinstance(item, str) and item.strip() for item in ids):
+                info["choiceIds"] = list(dict.fromkeys(ids))
+        return info
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        import sys
+        print(f"Draft display unavailable: {type(error).__name__}", file=sys.stderr)
+        return {}
+
+
+def prepare(manifest, baseline=None, *, name="", note=""):
+    require(isinstance(name, str) and isinstance(note, str) and len(name) <= 60 and len(note) <= 240
+            and name.isprintable() and note.isprintable(), "invalid_caption")
     root, doc, current, choices = catalog(manifest)
     baseline = baseline or current
     require(baseline in choices, "unsupported_snapshot")
@@ -249,22 +284,43 @@ def prepare(manifest, baseline=None):
     sources = {}
     draft_path = local(manifest.parent, doc["definition"]["uri"], root)
     require(draft_path == manifest.parent/"agent.definition.json", "wrong_group")
-    draft = checked_source(draft_path, "AgentGroupDefinition", sources, root)
-    require(draft["groupId"] == doc["target"]["id"], "wrong_group")
+    single = profile.get("single")
+    build = starter.arm if single else package_arm
+    draft = checked_source(draft_path, "AgentDefinition" if single else "AgentGroupDefinition", sources, root)
+    require(draft["agentId" if single else "groupId"] == doc["target"]["id"], "wrong_group")
     folder = storage(manifest)/"candidates"
     folder.mkdir(parents=True, exist_ok=True)
     created = now()
     with tempfile.TemporaryDirectory(dir=folder) as staging:
         path = Path(staging)/"pair"
-        arms = {"baseline":package_arm(root, choices[baseline], path/"baseline", created),
-                "candidate":package_arm(root, template, path/"candidate", created, draft, sources)}
+        arms = {"baseline":build(root, choices[baseline], path/"baseline", created),
+                "candidate":build(root, template, path/"candidate", created, draft, sources)}
         require(all(jcs(read(root/p)) == h for p,h in sources.items()) and doc == read(manifest), "source_changed")
         record = dict(createdAt=created, arms=arms, sources=sources, profile=profile_digest(profile),
                       files={p.relative_to(path).as_posix():sha(p) for p in path.rglob("*.json")})
+        # Keep display data out of the execution configuration and comparison context.
+        record["presentation"] = dict(projectName=draft["name"], snapshotName=name.strip(), note=note.strip())
         tag = jcs(record)[7:]
         save(path/"candidate.json", record)
         path.rename(folder/tag)
     return tag
+
+
+def changed_sources(root, record, cache=None):
+    """Compare the exact draft closure captured at preparation, ignoring JSON formatting."""
+    cache = {} if cache is None else cache
+    changed = []
+    for name, digest in record["sources"].items():
+        if name not in cache:
+            try:
+                cache[name] = jcs(read(local(root, name, root)))
+            except (ValueError, OSError, RecursionError, RuntimeError) as error:
+                import sys
+                print(f"Candidate source unavailable: {type(error).__name__}", file=sys.stderr)
+                cache[name] = None
+        if cache[name] != digest:
+            changed.append(name)
+    return changed
 
 
 def load_pair(manifest, tag):

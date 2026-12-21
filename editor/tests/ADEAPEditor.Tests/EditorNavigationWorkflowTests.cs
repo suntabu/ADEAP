@@ -97,13 +97,18 @@ public sealed class EditorNavigationWorkflowTests
         string manifest = Path.Combine(team, "agent.manifest.json");
         string original = await File.ReadAllTextAsync(manifest);
         await model.OpenPackageAsync(manifest);
+        await Task.WhenAll(model.PreviewTask, model.WorkflowLoadTask);
         model.SelectedPackageFile = Assert.Single(model.PackageFiles, item =>
             item.Document.Snapshot.FilePath == Path.Combine(copy, "agents", "lead", "agent.definition.json"));
         const string revision = "依据最新测试回执分配工作并审核交付。失败时向负责成员转达实际诊断，复核时只接受当前产物的独立检查结果。";
         model.Source = model.Source.Replace("分配工作并审核提交", revision);
         Assert.True(model.IsDirty);
         Assert.False(model.CanEvaluate);
+        // Saving queues a second preview and workflow scan. Wait for both generations
+        // to release their input files before deleting the temporary Windows workspace.
+        var previous = Task.WhenAll(model.PreviewTask, model.WorkflowLoadTask);
         await model.SaveCommand.ExecuteAsync(null);
+        await Task.WhenAll(previous, model.PreviewTask, model.WorkflowLoadTask);
         Assert.True(model.CanEvaluate);
         Assert.Equal(manifest, model.DevelopmentManifest);
         Assert.Contains(revision, await File.ReadAllTextAsync(model.DocumentPath));

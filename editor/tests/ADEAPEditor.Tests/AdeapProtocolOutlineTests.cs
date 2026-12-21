@@ -19,6 +19,9 @@ public sealed class AdeapProtocolOutlineTests
         Assert.Equal(ProtocolSectionCategory.Tools, tools.Category);
         Assert.Equal(2, model.Level);
         Assert.Equal(3, parameters.Level);
+        Assert.Equal("SectionModelParameters", parameters.Key);
+        Assert.Equal("SectionParameters", Assert.Single(sections,
+            section => section.Pointer == "/effectiveConfiguration/settings/parameters").Key);
         Assert.Equal("\"model\"", source.Substring(model.Offset, model.Length));
         Assert.InRange(parameters.EndOffset, model.Offset, model.EndOffset);
         Assert.DoesNotContain(sections, section => section.Pointer.StartsWith("/effectiveConfiguration/settings/tools/", StringComparison.Ordinal));

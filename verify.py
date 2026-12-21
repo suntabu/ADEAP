@@ -59,6 +59,7 @@ def main():
     run(*PY, "tests/test_release_safety.py")
     run(*PY, "tests/test_development.py")
     run(*PY, "tests/test_runner.py")
+    run(*PY, "tests/test_first_use.py")
     run(*PY, "tests/test_editor_runner.py")
     run(*PY, "tests/test_offline_examples.py")
     check_snapshots()

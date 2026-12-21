@@ -77,7 +77,10 @@ class EditorRunner(unittest.TestCase):
         tag = self.command("prepare", "v1")["id"]
         self.assertIn("EDITED", str(self.command("inspect", tag)["candidate"]))
         self.source.unlink()
-        first, second = self.command("run", tag), self.command("run", tag)
+        self.assertTrue(self.command("list")["candidates"][0]["changedSources"])
+        with self.assertRaisesRegex(ValueError, "draft_changed"):
+            self.command("run", tag)
+        first, second = self.command("run-snapshot", tag), self.command("run-snapshot", tag)
         self.assertNotEqual(first["id"], second["id"])
         self.assertEqual(first["context"], second["context"])
         self.assertEqual(first["results"]["candidate"]["actual"], second["results"]["candidate"]["actual"])

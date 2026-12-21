@@ -34,9 +34,14 @@ public sealed partial class DemoPanel : UserControl
         UpdateProjects();
     }
 
+    private void OnFirstAgent(object? sender, RoutedEventArgs args)
+    {
+        if (TopLevel.GetTopLevel(this) is MainWindow window) window.OpenNewProject();
+    }
+
     private void UpdateProjects()
     {
-        Projects.IsEnabled = OpenOrders.IsEnabled = Compare.IsEnabled = !_opening && _model.CanOpen;
+        FirstAgent.IsEnabled = Projects.IsEnabled = OpenOrders.IsEnabled = Compare.IsEnabled = !_opening && _model.CanOpen;
         ProjectStatus.IsVisible = !Projects.IsEnabled;
         ProjectStatus.Text = T(_opening ? "Opening" : "Finish");
     }

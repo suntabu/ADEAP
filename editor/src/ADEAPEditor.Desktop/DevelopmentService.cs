@@ -31,9 +31,14 @@ internal sealed partial class DevelopmentService(string manifest) : IDevelopment
     internal static bool Supports(JsonElement manifest) =>
         manifest.ValueKind == JsonValueKind.Object && manifest.TryGetProperty("target", out var target) &&
         target.ValueKind == JsonValueKind.Object && target.TryGetProperty("kind", out var kind) &&
-        kind.ValueKind == JsonValueKind.String && kind.GetString() == "group" &&
+        kind.ValueKind == JsonValueKind.String && kind.GetString() is "group" or "agent" &&
         target.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
-        RegisteredGroups.Contains(id.GetString()!);
+        (kind.GetString() == "group"
+            ? RegisteredGroups.Contains(id.GetString()!) || IsProject(id.GetString()!, "group")
+            : IsProject(id.GetString()!, "decision"));
+
+    private static bool IsProject(string id, string type) =>
+        System.Text.RegularExpressions.Regex.IsMatch(id, "^urn:adeap:local:" + type + ":[0-9a-f]{32}$");
 
     internal static string Checkout()
     {
@@ -67,6 +72,7 @@ internal sealed partial class DevelopmentService(string manifest) : IDevelopment
             WorkingDirectory = runtime,
             UseShellExecute = false,
             CreateNoWindow = true,
+            RedirectStandardInput = action == "save-cases",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8,
@@ -83,8 +89,8 @@ internal sealed partial class DevelopmentService(string manifest) : IDevelopment
                      "ADEAP_UNITY_EDITOR" })
             if (Environment.GetEnvironmentVariable(key) is { } env) start.Environment[key] = env;
         if (OfflineDemo.Portable) start.Environment["ADEAP_PORTABLE"] = "1";
-        if (action == "run" && resources != null)
-            foreach (var name in new[] { "ADEAP_UNITY_EDITOR", "ADEAP_MODEL_ENDPOINT", "ADEAP_MODEL_ALIAS", "ADEAP_MODEL_VERSION", "ADEAP_TASK_BRIEF" })
+        if ((action is "run" or "run-snapshot") && resources != null)
+            foreach (var name in new[] { "ADEAP_DECISION_MODE", "ADEAP_UNITY_EDITOR", "ADEAP_MODEL_ENDPOINT", "ADEAP_MODEL_ALIAS", "ADEAP_MODEL_VERSION", "ADEAP_TASK_BRIEF" })
                 if (resources.TryGetValue(name, out string? path) && !string.IsNullOrWhiteSpace(path))
                     start.Environment[name] = path;
         // Isolated Python omits the caller's directory and PYTHONPATH. Add only our own modules.
@@ -92,10 +98,15 @@ internal sealed partial class DevelopmentService(string manifest) : IDevelopment
                      "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('development',run_name='__main__')",
                      runtime, action, manifest })
             start.ArgumentList.Add(part);
-        if (!string.IsNullOrEmpty(value)) start.ArgumentList.Add(value);
+        if (!start.RedirectStandardInput && !string.IsNullOrEmpty(value)) start.ArgumentList.Add(value);
         using var child = Process.Start(start) ?? throw new InvalidOperationException("python");
         Task<string> output = child.StandardOutput.ReadToEndAsync();
         Task<string> errors = child.StandardError.ReadToEndAsync();
+        if (start.RedirectStandardInput)
+        {
+            await child.StandardInput.BaseStream.WriteAsync(Encoding.UTF8.GetBytes(value!)).ConfigureAwait(false);
+            child.StandardInput.Close();
+        }
         await child.WaitForExitAsync().ConfigureAwait(false);
         string details = await errors;
         if (child.ExitCode != 0 && string.IsNullOrWhiteSpace(await output))

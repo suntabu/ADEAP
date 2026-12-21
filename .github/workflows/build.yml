@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.14'
+      - run: python -m pip install -r requirements-lock.txt
       - run: dotnet restore ADEAP.slnx --locked-mode "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904"
       - run: dotnet build ADEAP.slnx --no-restore -c Release
       - run: dotnet test editor/ADEAPEditor.slnx --no-build -c Release
