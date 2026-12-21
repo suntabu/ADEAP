@@ -22,7 +22,8 @@ class Runtime(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.base = Path(temp.name)
+        # Windows TEMP can use a short alias. Pass canonical roots just like the CLI.
+        self.base = Path(temp.name).resolve(strict=True)
         self.out = self.base / "trial"
         self.host = Registry()
         self.host.provider("offline", lambda _: self.reply)
@@ -397,7 +398,7 @@ class Runtime(unittest.TestCase):
 class IsolatedDistribution(unittest.TestCase):
     def test_tool_package_needs_only_runtime_core_and_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve(strict=True)
             runtime = root / "runtime/python"
             runtime.mkdir(parents=True)
             for file in ("common.py", "runner.py"):
@@ -453,7 +454,7 @@ class IsolatedDistribution(unittest.TestCase):
                     package,
                     package / "agent.definition.json",
                     package / "cases.json",
-                    Path(tmp) / "trial",
+                    Path(tmp).resolve(strict=True) / "trial",
                     registry,
                 )
 

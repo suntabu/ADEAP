@@ -28,7 +28,7 @@ class FirstUse(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve(strict=True)
         self.enterContext(patch.object(candidates, "STORE", self.root / "runs"))
         self.enterContext(patch.dict(os.environ, {"ADEAP_DECISION_MODE": "offline"}))
         self.manifest = self.create("decision")
