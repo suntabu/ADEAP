@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.0">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Avalonia.Headless" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <ProjectReference Include="../../src/ADEAPEditor.Core/ADEAPEditor.Core.csproj" />
     <ProjectReference Include="../../src/ADEAPEditor.Desktop/ADEAPEditor.Desktop.csproj" />
   </ItemGroup>
