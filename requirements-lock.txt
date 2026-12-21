@@ -1,5 +1,5 @@
 # CPython 3.14 / Windows CI. Direct requirements are in requirements.txt.
-attrs==25.4.0
+attrs==26.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 referencing==0.37.0
