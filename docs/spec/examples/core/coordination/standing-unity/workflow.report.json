@@ -4,18 +4,18 @@
   "reportId": "standing-unity-behavior-demo",
   "plan": {
     "uri": "workflow.plan.json",
-    "digest": "sha256:70a79a0c48030101bae6792ba1a9acb3b468e37f86f071b51740e2829c5d2d14"
+    "digest": "sha256:02e3b8360fecadff51ccd558bcfe06c4bfc35e4c62ad1c7b0fa3ca7ed9929a27"
   },
   "workflow": {
     "uri": "workflow.json",
-    "digest": "sha256:4f5b86cd77e013cff1f434b471307add88a13840644f3b6ea97f4b3f9ef3c89a"
+    "digest": "sha256:64bf4460703131aac53e3e0a8bd4b9b020ef0f94b6e2c19f0a134c82988b4dd8"
   },
   "registration": {
-    "planDigest": "sha256:70a79a0c48030101bae6792ba1a9acb3b468e37f86f071b51740e2829c5d2d14",
+    "planDigest": "sha256:02e3b8360fecadff51ccd558bcfe06c4bfc35e4c62ad1c7b0fa3ca7ed9929a27",
     "lockedAt": "2026-11-27T06:50:00Z",
     "observation": {
       "uri": "workflow.registration.evidence.json",
-      "digest": "sha256:d6e25dcc8c23203aedf4a030e3682dbf1b4f2af8af89cf867403d14c4c77ef7b"
+      "digest": "sha256:32e4720dbb86eb8fabbe317d2cd4d3037131cb02dc4fa280d491a246722c17cd"
     }
   },
   "assertions": [

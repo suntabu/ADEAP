@@ -519,7 +519,7 @@ public sealed class AdeapEditorVisualTests(EditorUiFixture fixture)
                 Assert.Empty(currentSnapshot.Children);
                 Assert.Empty(historicalSnapshot.Children);
                 Assert.Equal(new[] { "agents/shared/renderer.json", "agents/shared/templates.json", "agents/unity-coordinator/templates.json",
-                        "evaluation/review.rule.json", "spec-revision.2026-12-23.6.json" },
+                        "evaluation/review.rule.json", "spec-revision.2026-12-24.2.json" },
                     FilePaths(roots[2].Children).Order(StringComparer.Ordinal));
 
                 var visiblePaths = FilePaths(PackageTreeNodes(roots, visibleOnly: true)).ToArray();

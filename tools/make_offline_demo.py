@@ -18,7 +18,7 @@ STAMP = "2026-12-21T00:00:00Z"
 
 
 def project(path):
-    for name in ["review.json", "renderer.json", "templates.json", "spec-revision.2026-12-23.6.json"]:
+    for name in ["review.json", "renderer.json", "templates.json", "spec-revision.2026-12-24.2.json"]:
         save(path / name, read(ORDERS / name))
     definition = read(ORDERS / "agent.definition.json")
     group = read(ORDERS / "snapshot.v1.json")

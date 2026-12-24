@@ -1,0 +1,146 @@
+{
+  "taskId": "candidate-v3-cooldown-bug",
+  "planDigest": "sha256:e15094a6838f9466a280aaee9feb0eee7ceb3ebc9de6aee4653bac23d68e0c8e",
+  "resume": {
+    "priorIdentityEpoch": 7,
+    "priorLease": 41,
+    "priorCredentialEpoch": 2,
+    "revision": 1,
+    "priorGeneration": 10,
+    "leaseScope": "copy-a",
+    "priorHost": "desktop-one"
+  },
+  "approval": {
+    "requested": {
+      "tool": "inspect",
+      "path": "Assets",
+      "units": 1
+    },
+    "maxUnits": 2,
+    "workspaceId": "copy-a"
+  },
+  "context": {
+    "modelRequestId": "context-1",
+    "instanceId": "assistant",
+    "editKey": "main",
+    "titleGrants": [
+      "main@1"
+    ],
+    "permittedDigest": "sha256:41aec37f97581c6c75805b5a7bdb607e5bf9079ad6111c3197f4a17747ca23f6"
+  },
+  "fork": {
+    "threadId": "review-a",
+    "sourceThread": "thread-a",
+    "boundary": "effect-build-ready",
+    "parentPolicy": "linked",
+    "allowedModes": [
+      "worktree",
+      "shared"
+    ]
+  },
+  "resources": {
+    "pools": [
+      {
+        "id": "local",
+        "capacity": 1,
+        "kind": "model"
+      },
+      {
+        "id": "gpu",
+        "capacity": 1,
+        "kind": "model"
+      },
+      {
+        "id": "cloud",
+        "capacity": 1,
+        "kind": "model"
+      },
+      {
+        "id": "tools",
+        "capacity": 1,
+        "kind": "tool"
+      }
+    ],
+    "bindings": [
+      {
+        "id": "context-0",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "context-1",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "old",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "chat",
+        "pools": [
+          "cloud"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "new",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "fast",
+        "pools": [
+          "cloud"
+        ],
+        "kind": "model"
+      },
+      {
+        "id": "inspect-2",
+        "pools": [
+          "tools"
+        ],
+        "kind": "tool"
+      }
+    ],
+    "frontId": "chat",
+    "maxWaitMs": 2
+  },
+  "creation": {
+    "maxAttempts": 2,
+    "maxInstances": 1,
+    "limit": 5,
+    "capability": "release-note",
+    "risk": "temporaryRead"
+  },
+  "progress": {
+    "target": 30,
+    "checkId": "secondExpiry",
+    "maxStalls": 2,
+    "source": {
+      "uri": "workflow/unity/business-b.evidence.json",
+      "digest": "sha256:a7e871f7ad6372c4f3cc0552b45cda672f28251233c3be2623d9d437b9be33bc"
+    }
+  },
+  "impact": {
+    "maxDuplicates": 0,
+    "maxWastedCalls": 0,
+    "maxInterventionDelayMs": 8,
+    "minSatisfied": 5,
+    "feedbackRef": "receipt-note",
+    "reviewerId": "qa"
+  }
+}

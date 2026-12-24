@@ -1,0 +1,278 @@
+{
+  "resume": {
+    "principalId": "mei",
+    "identityEpoch": 8,
+    "hostId": "desktop-two",
+    "credentialEpoch": 3,
+    "lease": 42,
+    "revokedMs": 169,
+    "loginMs": 175,
+    "manualMs": 181,
+    "manualAction": "edit",
+    "generation": 11,
+    "revision": 1,
+    "grantId": "resume-42",
+    "grantMs": 185,
+    "expiresMs": 300,
+    "grantee": "assistant",
+    "epoch": 2,
+    "scope": "process",
+    "activeLeases": 1,
+    "staleWrites": 0,
+    "foreignReads": 0,
+    "blindRetries": 0,
+    "taskId": "candidate-v3-cooldown-bug",
+    "workspaceId": "copy-a",
+    "checkedPlanDigest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de",
+    "confirmedSnapshot": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+    "credentialVerifiedMs": 178,
+    "priorHost": "desktop-one",
+    "releasedLease": 41
+  },
+  "approval": {
+    "id": "inspect-2",
+    "priorId": "inspect-1",
+    "revokedPriorMs": 194,
+    "actor": "mei",
+    "identityEpoch": 8,
+    "workspaceId": "copy-a",
+    "scope": "call",
+    "approved": {
+      "tool": "inspect",
+      "path": "Assets/Cooldown.json",
+      "units": 2
+    },
+    "approvedMs": 195,
+    "expiresMs": 210,
+    "startedMs": 201,
+    "endMs": 205,
+    "executed": {
+      "tool": "inspect",
+      "path": "Assets/Cooldown.json",
+      "units": 2
+    },
+    "priorUses": 0,
+    "uses": 1,
+    "approvedThread": "thread-a",
+    "approvedTask": "candidate-v3-cooldown-bug",
+    "approvedGeneration": 11
+  },
+  "context": {
+    "instanceId": "assistant",
+    "identityEpoch": 8,
+    "threadId": "thread-a",
+    "modelRequestId": "context-1",
+    "messages": [
+      {
+        "channel": "system",
+        "source": "role",
+        "text": "按授权检查第二次冷却。"
+      },
+      {
+        "channel": "user",
+        "source": "goal",
+        "text": "修复第二次冷却"
+      },
+      {
+        "channel": "event",
+        "source": "event:takeover",
+        "text": "主项目已接手。"
+      },
+      {
+        "channel": "index",
+        "source": "main@1",
+        "text": "Unity 版本"
+      },
+      {
+        "channel": "body",
+        "source": "main@1",
+        "text": "6"
+      },
+      {
+        "channel": "summary",
+        "source": "released@1",
+        "text": "已发布的简报"
+      },
+      {
+        "channel": "tool",
+        "source": "tool:compile",
+        "text": "等待复检"
+      },
+      {
+        "channel": "history",
+        "source": "history:prior",
+        "text": "已接手主项目。"
+      }
+    ],
+    "editedId": "main",
+    "userVersion": 2,
+    "editMs": 215,
+    "proposalBase": 1,
+    "proposalMs": 219,
+    "committedVersion": 2
+  },
+  "fork": {
+    "authorizedThread": "review-a",
+    "authorizedTask": "check-a",
+    "authorizedWorkspace": "review-copy",
+    "baseGeneration": 11,
+    "grantMs": 237,
+    "splitMs": 240,
+    "startMs": 241,
+    "endMs": 267,
+    "sourceDeletedMs": 268,
+    "sourceMaterialReadsAfterDelete": 0,
+    "parentCancelledMs": null,
+    "parentWriteConflict": false,
+    "mergeApprovedMs": 270,
+    "mergedMs": 275,
+    "mergeReviewer": "mei",
+    "outputDigest": "sha256:0e2cefb0873a13c46dea90fde17707f8e441a647162a38034d7f3cc2a3e9f7cd",
+    "mergedDigest": "sha256:0e2cefb0873a13c46dea90fde17707f8e441a647162a38034d7f3cc2a3e9f7cd",
+    "artifact": {
+      "taskId": "check-a",
+      "baseGeneration": 11,
+      "diagnostic": "冷却复检边界已确认"
+    },
+    "identityEpoch": 8,
+    "parentTask": "candidate-v3-cooldown-bug",
+    "sourceThread": "thread-a",
+    "boundary": "effect-build-ready"
+  },
+  "resources": {
+    "leases": [
+      {
+        "id": "context-0",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "startMs": 105,
+        "endMs": 107
+      },
+      {
+        "id": "context-1",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "startMs": 192,
+        "endMs": 194
+      },
+      {
+        "id": "old",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "startMs": 196,
+        "endMs": 202
+      },
+      {
+        "id": "chat",
+        "pools": [
+          "cloud"
+        ],
+        "startMs": 200,
+        "endMs": 209
+      },
+      {
+        "id": "new",
+        "pools": [
+          "local",
+          "gpu"
+        ],
+        "startMs": 202,
+        "endMs": 211
+      },
+      {
+        "id": "fast",
+        "pools": [
+          "cloud"
+        ],
+        "startMs": 211,
+        "endMs": 214
+      },
+      {
+        "id": "inspect-2",
+        "pools": [
+          "tools"
+        ],
+        "startMs": 201,
+        "endMs": 205
+      }
+    ]
+  },
+  "creation": {
+    "simple": false,
+    "compatibleIds": [],
+    "activeBefore": 0,
+    "attempts": [
+      {
+        "id": "try-1",
+        "status": "created",
+        "atMs": 220,
+        "build": 1,
+        "test": 2,
+        "run": 1,
+        "approvalId": "grant-note"
+      }
+    ],
+    "instanceId": "writer-1",
+    "capability": "release-note",
+    "writes": 0,
+    "duplicateInstances": 0
+  },
+  "progress": {
+    "taskId": "candidate-v3-cooldown-bug",
+    "baseline": 20,
+    "baselineMs": 10,
+    "currentMs": 279,
+    "sandbox": [
+      {
+        "atMs": 158,
+        "unresolved": 2,
+        "reads": 100
+      },
+      {
+        "atMs": 159,
+        "unresolved": 2,
+        "reads": 20
+      },
+      {
+        "atMs": 160,
+        "unresolved": 2,
+        "reads": 1
+      }
+    ],
+    "sandboxTask": "candidate-cooldown-feature"
+  },
+  "impact": {
+    "reviewerId": "qa",
+    "reviewMs": 309,
+    "acceptedDeliveries": [
+      {
+        "id": "receipt-unity",
+        "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf",
+        "acceptedMs": 305,
+        "actor": "mei"
+      },
+      {
+        "id": "receipt-trip",
+        "digest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f",
+        "acceptedMs": 305,
+        "actor": "mei"
+      }
+    ],
+    "riskDetectedMs": 190,
+    "notifiedMs": 192,
+    "relatedTask": "candidate-v3-cooldown-bug",
+    "confirmedChange": true,
+    "feedback": "correction",
+    "suggestionAccepted": false,
+    "changeDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc",
+    "requestId": "req-trip",
+    "uselessIds": [],
+    "duplicateIds": []
+  }
+}

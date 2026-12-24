@@ -1,0 +1,93 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "StandingTriggerRule",
+  "triggerId": "daily-brief",
+  "revision": 1,
+  "principalId": "mei",
+  "threadId": "personal-inbox",
+  "coordinatorSnapshot": {
+    "uri": "workflow/day-assistant/snapshot.v3.json",
+    "digest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3"
+  },
+  "issuedAt": "2026-11-26T00:00:00Z",
+  "expiresAt": "2026-12-03T00:00:00Z",
+  "schedule": {
+    "calendar": {
+      "triggerId": "daily-brief",
+      "zone": "Asia/Shanghai",
+      "calendarId": "studio-demo",
+      "rulesVersion": "host-2026-12-24",
+      "firstDate": "2026-11-27",
+      "lastDate": "2026-12-01",
+      "localTime": "09:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "holidays": [
+        "2026-11-30"
+      ],
+      "workdays": [
+        "2026-11-28"
+      ],
+      "fold": "earlier",
+      "gap": "skip",
+      "offsets": [
+        {
+          "start": "2026-11-25T00:00:00Z",
+          "end": "2026-12-03T00:00:00Z",
+          "minutes": 480
+        }
+      ]
+    },
+    "startGraceMs": 90000
+  },
+  "missedPolicy": "skip",
+  "overlapPolicy": "skip_while_active",
+  "terms": {
+    "goal": "每日汇报 Unity 冷却验证状态。",
+    "constraints": [
+      "只读，不改工程。"
+    ],
+    "expectedDelivery": "给梅一份当前项目复核摘要。",
+    "acceptance": "只报告已有提交及检查回执支持的结果。",
+    "completionPolicy": "delivered",
+    "requirements": [
+      {
+        "id": "submission",
+        "description": "提交经独立测试的产物",
+        "assertions": [
+          "committed",
+          "test-pass",
+          "independent"
+        ]
+      },
+      {
+        "id": "cooldown",
+        "description": "第二次到期时刻为 30",
+        "assertions": [
+          "test-expiry",
+          "artifact-expiry"
+        ]
+      }
+    ],
+    "acceptanceRule": {
+      "uri": "workflow/unity.rule.json",
+      "digest": "sha256:8bb01c7e6891857f4348731b44e463b7fabac9c1137f86a327baefadeaf745fe"
+    }
+  },
+  "budget": {
+    "modelRequests": 8,
+    "toolCalls": 0,
+    "inputTokens": 12000,
+    "outputTokens": 2400,
+    "elapsedMs": 10000
+  },
+  "authorization": {
+    "uri": "day.trigger-approval.json",
+    "digest": "sha256:1bbe928ed89a153425917a277960358804d382002602343e5ce2ab16dd325274"
+  }
+}

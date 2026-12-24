@@ -4,7 +4,7 @@
 
 **Reading `rawVerified`** Each side has its own flag. `true` means Python and C# agree and every case has at least one check derived from raw test records or business artifacts. It does not imply that every check used raw evidence or that every answer passed. `false` means this coverage was not established. Offline keyword routing compares choices with expected answers, so even a perfect score normally has `false`. Check `state` and `agreed` for replay status and `cases` for verdicts. A missing flag provides no assurance.
 
-The [protocol](../spec/protocol.md) and the programs implementing it have separate identities. The authoritative specification revision is [2026-12-23.6](../spec/examples/core/spec-revision.2026-12-23.6.json).
+The [protocol](../spec/protocol.md) and the programs implementing it have separate identities. The authoritative specification revision is [2026-12-24.2](../spec/examples/core/spec-revision.2026-12-24.2.json).
 
 　　本工作区的协议修订与已发布的 `v0.1.0-preview.10` 有别。复核该预览版时使用[原修订](../spec/archive/reference-artifacts-v0.7-2026-12-20.1/spec-revision.json)及对应标签的程序。新增的协调控制使用源码中的离线复算器。
 
@@ -12,10 +12,14 @@ The published `v0.1.0-preview.10` uses revision `2026-12-20.1`. Use that tag to 
 
 | Component | Identifier in this source tree | Scope |
 |---|---|---|
-| ADEAP Protocol | 0.7, revision 2026-12-23.6 | Document and Schema |
+| ADEAP Protocol | 0.7, revision 2026-12-24.2 | Document and Schema |
 | ADEAP Editor | 0.1.0-preview.10 | Project creation, local evaluation and publication |
 | ADEAP Runtime | [0.1.0-preview.10](../../runtime/python/VERSION) | [Portable task CLI](../tutorials/runner.md) and local coordination experiment |
 | ADEAP Evaluator | 0.7.3 reference verifier | [Declared capabilities](../spec/examples/core/support.json) and selected independent controls |
+
+　　[复算模块清单](../spec/examples/core/support.json)的 `replayModules` 分别列出审批、记忆、触发、桌面接管等核验能力。遇到 `unsupported_module` 时，查看结果的 `modules` 数组。已支持日历展开的工具不一定能核对授权与实际启动。参见[隔天复核](../spec/examples/core/coordination/day.md#311-隔天复核哪些结论还成立)。
+
+The [replay manifest](../spec/examples/core/support.json) lists individual verification modules. An `unsupported_module` result names the missing modules. Checking calendar slots and verifying authorized starts are separate capabilities.
 
 ## What can I run? · 新建模板与执行入口
 

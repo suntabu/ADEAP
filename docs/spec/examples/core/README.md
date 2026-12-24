@@ -1,6 +1,6 @@
 # ADEAP 本地核心示例
 
-　　[本次修订](spec-revision.2026-12-23.6.json)为 `2026-12-23.6`。打开 Agent 时，沿入口的 `spec` 核对正文与 Schema。验收时，从登记或计划找到同一修订，沿 `requirements` 找到每项硬要求的检查依据。
+　　[本次修订](spec-revision.2026-12-24.2.json)为 `2026-12-24.2`。打开 Agent 时，沿入口的 `spec` 核对正文与 Schema。验收时，从登记或计划找到同一修订，沿 `requirements` 找到每项硬要求的检查依据。
 
 　　先看[个人工作助理的一天](coordination/day.md)，从已有会话接手、澄清意图到并发执行、重启和交付。
 

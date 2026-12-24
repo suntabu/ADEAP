@@ -335,12 +335,60 @@ def check_missing_facts():
     print("Window without independent observations: 4 Python = C#")
 
 
+def check_desktop_attachments():
+    # Removing a complete sidecar must not tear down unrelated assessment or hide a known breach.
+    verifier = Path(__file__).with_name("verify_adeap_coordination.py")
+    for part, counterexample in (("policy", None), ("actions", "execute-original"), ("facts", "creator-promoted")):
+        with TemporaryDirectory() as folder:
+            core = Path(folder).resolve() / "core"
+            shutil.copytree(VECTORS.parent.parent, core, ignore=shutil.ignore_patterns(f"day.desktop.{part}.json"))
+            path = core / "coordination/day-desktop-vectors.json"
+            data = read(path)
+            expected = {"desktop-day": "insufficient_evidence"}
+            if counterexample:
+                expected[counterexample] = "fail"
+            data["vectors"] = [v for v in data["vectors"] if v["id"] in expected]
+            for v in data["vectors"]:
+                v["expected"] = expected[v["id"]]
+            save(path, data)
+            py = json.loads(subprocess.check_output([sys.executable, "-B", str(verifier), str(path)]))
+            cs = json.loads(subprocess.check_output(["dotnet", "run", "--file", str(verifier.with_suffix(".cs")), "--", str(path)]))
+            if py != cs or {r["id"]: r["outcome"] for r in py} != expected or py[0]["delivered"] != 2:
+                raise AssertionError((py, cs))
+    print("Missing desktop attachments: 5 Python = C#")
+
+
+def check_window_sources():
+    verifier = Path(__file__).with_name("verify_adeap_coordination.py")
+    for name in ("day.plan.json", "day.record.json", "support.json", "day.trigger-approval.json", "day.zones.json"):
+        with TemporaryDirectory() as folder:
+            core = Path(folder).resolve() / "core"
+            shutil.copytree(VECTORS.parent.parent, core, ignore=shutil.ignore_patterns(name))
+            path = core / "coordination/day-assurance-vectors.json"
+            data = read(path)
+            sample = next(v for v in data["vectors"] if v["id"] == "independent-day")
+            data["vectors"] = [dict(sample, expected="insufficient_evidence")]
+            save(path, data)
+            py = json.loads(subprocess.check_output([sys.executable, "-B", str(verifier), str(path)]))
+            cs = json.loads(subprocess.check_output(["dotnet", "run", "--file", str(verifier.with_suffix(".cs")), "--", str(path)]))
+            if py != cs or py[0]["outcome"] != "insufficient_evidence":
+                raise AssertionError((name, py, cs))
+            if name in ("day.trigger-approval.json", "day.zones.json"):
+                if py[0]["delivered"] != 2 or not py[0]["assurance"]["missing"]:
+                    raise AssertionError(py)
+            elif py[0].get("reason") != "required_evidence_missing" or "delivered" in py[0]:
+                raise AssertionError(py)
+    print("Missing window sources: 5 Python = C#")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, help="Save inputs and both reports in a new directory")
     options = parser.parse_args()
     check_delivery_evidence()
     check_missing_facts()
+    check_desktop_attachments()
+    check_window_sources()
     with TemporaryDirectory() as folder:
         core = Path(folder).resolve() / "core"
         shutil.copytree(VECTORS.parent.parent, core)

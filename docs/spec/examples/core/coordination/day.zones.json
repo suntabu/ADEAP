@@ -1,0 +1,36 @@
+{
+  "rulesVersion": "host-2026-12-24",
+  "source": "System.TimeZoneInfo",
+  "zones": [
+    {
+      "zone": "Asia/Shanghai",
+      "offsets": [
+        {
+          "start": "2026-03-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z",
+          "minutes": 480
+        }
+      ]
+    },
+    {
+      "zone": "America/New_York",
+      "offsets": [
+        {
+          "start": "2026-03-01T00:00:00Z",
+          "end": "2026-03-08T07:00:00Z",
+          "minutes": -300
+        },
+        {
+          "start": "2026-03-08T07:00:00Z",
+          "end": "2026-11-01T06:00:00Z",
+          "minutes": -240
+        },
+        {
+          "start": "2026-11-01T06:00:00Z",
+          "end": "2027-01-01T00:00:00Z",
+          "minutes": -300
+        }
+      ]
+    }
+  ]
+}

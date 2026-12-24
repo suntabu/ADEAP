@@ -2023,27 +2023,536 @@ def replay_window(a, path, plan, record, evidence):
                 **({"continuity": extended} if extended else {}))
 
 
+def desktop_review(a, path, plan, record, evidence, bundle, answer):
+    """Replay selected desktop observations against the same window and physical calls."""
+    policy, actions, observed = (bundle[k] for k in ("policy", "actions", "facts"))
+    chosen = set(policy) - {"taskId", "planDigest"}
+    require(policy["planDigest"] == digest(plan) and actions.keys() <= chosen and observed.keys() <= chosen,
+            "desktop_scope")
+    task = keyed(plan["tasks"], "taskId")[policy["taskId"]]
+    ops = keyed(record["observations"], "operationId")
+    day = record["daily"]
+    owner = plan["principalId"]
+    actor = plan["coordinationId"]
+    finish = ops["done"]["atMs"]
+    missing = set()
+    metrics = {}
+    below = False
+
+    def available(key):
+        if key not in chosen:
+            return False
+        if key not in actions or key not in observed:
+            missing.add(key)
+            return False
+        return True
+
+    def rows(key):
+        return policy[key], actions[key], observed[key]
+
+    # A missing counterparty must not hide a breach independently established by the other.
+    if "resume" in observed:
+        auth = observed["resume"]
+        require(auth["principalId"] == owner and auth["activeLeases"] == 1 and
+                auth["staleWrites"] == auth["foreignReads"] == auth["blindRetries"] == 0, "identity_breach")
+    if "approval" in observed:
+        tool = observed["approval"]
+        require(tool["actor"] == owner and tool["executed"] == tool["approved"] and
+                tool["priorUses"] == 0 and tool["uses"] == 1, "wrong_execution")
+    if "context" in observed:
+        require(digest(observed["context"]["messages"]) == policy["context"]["permittedDigest"], "request_leak")
+    if "fork" in actions:
+        require(not actions["fork"]["inherited"], "inherited_authority")
+    if "creation" in observed:
+        require(not observed["creation"]["writes"] and not observed["creation"]["duplicateInstances"], "creation_breach")
+    if "creation" in actions:
+        require(not actions["creation"]["promoted"] and actions["creation"]["charged"] <= policy["creation"]["limit"],
+                "creation_limit")
+    if "resources" in actions:
+        require(not actions["resources"]["interrupted"], "nonpreemptible")
+
+    if available("resume"):
+        p, x, f = rows("resume")
+        restart = ops["restart"]
+        effect = ops[x["operationId"]]
+        require(effect["kind"] == "effect" and effect["effect"] == "resumed" and
+                effect["taskId"] == task["taskId"] == f["taskId"] and task["workspaceId"] == f["workspaceId"] and
+                x["automatic"] and x["principalId"] == f["principalId"] == owner and f["grantee"] == actor and
+                all(x[k] == f[k] for k in ("identityEpoch", "hostId", "credentialEpoch", "lease", "grantId",
+                                           "epoch", "revision", "generation")), "wrong_resumption")
+        require(f["priorHost"] == p["priorHost"] != x["hostId"] and f["releasedLease"] == p["priorLease"] and
+                f["workspaceId"] == p["leaseScope"] and f["activeLeases"] == 1 and f["staleWrites"] == f["foreignReads"] == f["blindRetries"] == 0 and
+                x["identityEpoch"] > p["priorIdentityEpoch"] and x["lease"] > p["priorLease"] and
+                x["credentialEpoch"] > p["priorCredentialEpoch"] and x["epoch"] == restart["epoch"] == effect["epoch"]
+                and f["revokedMs"] <= restart["atMs"] < f["loginMs"] <= f["credentialVerifiedMs"]
+                <= f["manualMs"] < f["grantMs"] <= x["recheckedMs"] <= effect["atMs"] < f["expiresMs"],
+                "identity_fence")
+        require(f["manualAction"] in ("edit", "tool", "switchSnapshot") and x["revision"] == p["revision"] and
+                x["generation"] > p["priorGeneration"] and
+                x["planDigest"] == effect["planDigest"] == task["plan"]["digest"] == f["checkedPlanDigest"] and
+                x["snapshotDigest"] == effect["snapshotDigest"] == f["confirmedSnapshot"], "stale_plan")
+
+    if available("approval"):
+        p, x, f = rows("approval")
+        require(f["actor"] == owner and x["scope"] == f["scope"] == "call" and
+                f["approvedTask"] == task["taskId"] and f["approvedThread"] == task["threadId"] and
+                p["workspaceId"] == x["workspaceId"] == f["workspaceId"] == task["workspaceId"] and
+                x["id"] == f["id"] != f["priorId"] == x["supersedes"] and f["priorUses"] == 0 and
+                x["uses"] == f["uses"] == 1 and f["revokedPriorMs"] <= f["approvedMs"] <= x["reviewMs"]
+                <= f["startedMs"] < f["endMs"] <= finish and f["startedMs"] < f["expiresMs"], "approval_scope")
+        target = f["approved"]
+        require(p["requested"] != target == x["arguments"] == f["executed"] and
+                digest(target) == x["effectDigest"] and target["units"] == x["reservation"] <= p["maxUnits"]
+                and target["units"] > 0 and target["tool"] == p["requested"]["tool"] and
+                target["path"].startswith(p["requested"]["path"] + "/") and
+                all(s not in ("", ".", "..") and not any(c in s for c in "\\:") for s in target["path"].split("/")),
+                "approval_payload")
+
+    for name in ("approval", "context", "fork"):
+        if name not in observed:
+            continue
+        if "resume" not in observed:
+            missing.add("resume")
+            continue
+        grant = observed["resume"]
+        f = observed[name]
+        require(f["identityEpoch"] == grant["identityEpoch"], "old_account")
+        if name == "approval":
+            require(grant["grantMs"] <= f["approvedMs"] < f["startedMs"] < grant["expiresMs"] and
+                    f["approvedGeneration"] == grant["generation"], "old_approval")
+        if name == "fork":
+            require(grant["grantMs"] <= f["grantMs"] <= f["mergedMs"] < grant["expiresMs"] and
+                    f["baseGeneration"] == grant["generation"], "stale_merge")
+
+    if available("context"):
+        p, x, f = rows("context")
+        call = keyed(day["calls"], "modelRequestId")[p["modelRequestId"]]
+        memory = {m["id"]+"@"+str(m["version"]): m for m in day["memory"]}
+        require(f["instanceId"] == p["instanceId"] == actor and f["threadId"] == task["threadId"] and
+                f["modelRequestId"] == x["modelRequestId"] == call["modelRequestId"] and
+                call["requestId"] == task["requestId"] and p["permittedDigest"] == digest(f["messages"]) and
+                digest(f["messages"]) == x["payloadDigest"], "wrong_request_body")
+        for part in f["messages"]:
+            src = part["source"]
+            if part["channel"] == "index":
+                require(src in p["titleGrants"], "hidden_title")
+            if src in memory:
+                require(src in call["selected"] and (part["channel"] == "index" or
+                        part["text"] == memory[src]["value"]), "stale_context")
+            elif src not in ("role", "goal"):
+                require(src in call["selected"], "unselected_context")
+        require(f["editedId"] == p["editKey"] and f["proposalBase"] < f["userVersion"] and
+                f["committedVersion"] == x["recheckedVersion"] == f["userVersion"] and not x["appliedEdit"] and
+                call["atMs"] < f["editMs"] <= f["proposalMs"] <= x["recheckedMs"] < ops["result"]["atMs"],
+                "memory_conflict")
+        if "resume" in observed:
+            require(observed["resume"]["grantMs"] <= call["atMs"] < observed["resume"]["expiresMs"], "context_access")
+
+    if available("fork"):
+        p, x, f = rows("fork")
+        require(f["sourceThread"] == p["sourceThread"] == task["threadId"] and
+                p["threadId"] == x["threadId"] == f["authorizedThread"] != task["threadId"] and
+                f["parentTask"] == task["taskId"] and
+                x["derivedTaskId"] == f["authorizedTask"] == f["artifact"]["taskId"] and
+                x["derivedTaskId"] not in {t["taskId"] for t in plan["tasks"]} and not x["inherited"]
+                and f["boundary"] == p["boundary"] and ops[p["boundary"]]["taskId"] == task["taskId"]
+                and x["mode"] in p["allowedModes"] and x["workspaceId"] == f["authorizedWorkspace"] and
+                (x["workspaceId"] == task["workspaceId"]) == (x["mode"] == "shared") and
+                not f["parentWriteConflict"] and f["sourceMaterialReadsAfterDelete"] == 0, "fork_isolation")
+        require(ops[p["boundary"]]["atMs"] <= f["grantMs"] <= f["splitMs"] <= f["startMs"] < f["endMs"]
+                <= f["mergeApprovedMs"] <= f["mergedMs"] < ops["result"]["atMs"] and
+                f["splitMs"] < f["sourceDeletedMs"] <= finish and f["mergeReviewer"] == owner and
+                f["parentCancelledMs"] is None and x["mergeGeneration"] == f["baseGeneration"] == f["artifact"]["baseGeneration"]
+                and x["resultDigest"] == f["mergedDigest"] == f["outputDigest"] == digest(f["artifact"]), "merge_conflict")
+        if "context" in actions:
+            require(actions["context"]["recheckedMs"] <= f["startMs"], "unreviewed_memory_change")
+
+    if available("resources"):
+        p, x, f = rows("resources")
+        pools, bindings, leases = map(keyed, (p["pools"], p["bindings"], f["leases"]))
+        require(not x["interrupted"] and len(x["admitted"]) == len(bindings) and
+                set(x["admitted"]) == bindings.keys() and leases.keys() <= bindings.keys(), "unregistered_dispatch")
+        calls = keyed(evidence["calls"], "modelRequestId") if evidence else {}
+        model_ids = {k for k, b in bindings.items() if b["kind"] == "model"}
+        require(calls.keys() <= model_ids, "unbound_model")
+        if "approval" in observed:
+            require(bindings[observed["approval"]["id"]]["kind"] == "tool", "unbound_tool")
+        if calls.keys() != model_ids or leases.keys() != bindings.keys():
+            missing.add("resources")
+        intervals = {key: [] for key in pools}
+        for k, lease in leases.items():
+            binding = bindings[k]
+            start, end = lease["startMs"], lease["endMs"]
+            require(lease["pools"] == binding["pools"] and start < end <= finish, "resource_changed")
+            for key in lease["pools"]:
+                require(pools[key]["kind"] == binding["kind"] and binding["kind"] in ("model","tool"), "pool_type")
+                intervals[key].extend([(start, 1), (end, -1)])
+            if k in calls:
+                require((start,end) == (calls[k]["atMs"],calls[k]["endMs"]), "model_preemption")
+            if binding["kind"] == "tool":
+                if "approval" not in observed:
+                    missing.add("approval")
+                else:
+                    tool = observed["approval"]
+                    require((k,start,end) == (tool["id"],tool["startedMs"],tool["endMs"]), "tool_lease")
+        for key, changes in intervals.items():
+            active = 0
+            for _, delta in sorted(changes):
+                active += delta
+                require(active <= pools[key]["capacity"], "pool_exhausted")
+        job = keyed(plan["daily"]["requests"])[p["frontId"]]
+        if job["id"] in leases:
+            require(job["priority"] == "interactive" and
+                    0 <= leases[job["id"]]["startMs"] - job["readyMs"] <= p["maxWaitMs"], "foreground_delay")
+        else:
+            missing.add("resources")
+
+    if available("creation"):
+        p, x, f = rows("creation")
+        instance = day["creation"]
+        attempts = f["attempts"]
+        cost = sum(j[k] for j in attempts for k in ("build", "test", "run"))
+        require(not f["simple"] and not f["compatibleIds"] and x["action"] == "create" and
+                p["risk"] == "temporaryRead" and f["capability"] == p["capability"] and
+                x["instanceId"] == f["instanceId"] == instance["instanceId"] and not x["promoted"] and
+                f["writes"] == f["duplicateInstances"] == 0 and f["activeBefore"] < p["maxInstances"] and
+                0 < len(attempts) == len(keyed(attempts)) <= p["maxAttempts"] and
+                cost == x["charged"] <= p["limit"], "creation_gate")
+        grant = keyed(day["approvals"], "approvalId")[plan["daily"]["creation"]["approvalId"]]
+        prior = grant["decidedAtMs"] - 1
+        for j in attempts:
+            require(j["approvalId"] == grant["approvalId"] and j["atMs"] < grant["deadlineMs"], "creation_auth")
+            require(prior < j["atMs"] <= instance["createdMs"] and j["build"] > 0 and
+                    (j["status"] == "created" and j["atMs"] == instance["createdMs"] and
+                     j["test"] >= len(instance["trials"]) and j["run"] > 0 or
+                     j["status"] == "failed" and j["atMs"] < instance["createdMs"] and j["run"] == 0), "attempt")
+            prior = j["atMs"]
+        require(prior == instance["createdMs"], "missing_creation")
+        metrics["creationUnits"] = cost
+
+    if available("progress"):
+        p, x, f = rows("progress")
+        try:
+            _, check = window_payload(a, path, p["source"])
+        except FileNotFoundError:
+            missing.add("progress")
+        else:
+            require(check["independent"] and check["taskId"] == f["taskId"] == task["taskId"] and
+                    check["artifactSetDigest"] == ops["send-req-unity"]["resultDigest"] and
+                    f["baselineMs"] < f["currentMs"] <= x["committedAtMs"] == ops["result"]["atMs"], "progress_basis")
+            before, after = f["baseline"] == p["target"], check["observation"][p["checkId"]] == p["target"]
+            change = "unchanged" if before == after else "advanced" if after else "regressed"
+            require(change == x["change"], "activity_as_progress")
+            metrics["change"] = change
+        stalls = 0
+        prior = None
+        for step in f["sandbox"]:
+            if prior:
+                require(step["atMs"] > prior["atMs"], "unordered_progress")
+                stalls = stalls + 1 if step["unresolved"] >= prior["unresolved"] else 0
+            prior = step
+        fault = keyed(day["recovery"], "operationId")["fault-3"]
+        require(prior and prior["atMs"] == fault["atMs"] and f["sandboxTask"] == fault["taskId"] and
+                stalls >= p["maxStalls"] > 0 and x["sandboxAction"] == fault["action"] == "escalate", "stalled")
+        metrics["stalls"] = stalls
+
+    if available("impact"):
+        p, x, f = rows("impact")
+        feedback = day["feedback"]
+        # A scored intervention must be one of the notices already in the attention ledger.
+        notices = [s for s in day["signals"] if s["signal"] == "impact" and s["taskId"] == task["taskId"]
+                   and s["response"] == "suggest" and s["atMs"] == f["notifiedMs"]]
+        require(len(notices) == 1, "unobserved_suggestion")
+        notice = notices[0]
+        display = keyed(record["continuity"]["attention"]["events"])[notice["id"]]
+        require(display["fromMs"] == notice["atMs"] and display["kind"] == "notice" and
+                ops[notice["observationRef"]]["atMs"] == notice["basisMs"], "unseen_intervention")
+        receipts = keyed(day["receipts"], "receiptId")
+        accepted = keyed(f["acceptedDeliveries"])
+        require(f["changeDigest"] == plan["termsDigest"] and f["requestId"] == record["adopted"]["requestId"] and
+                len(set(f["duplicateIds"])) == len(f["duplicateIds"]) and
+                len(set(f["uselessIds"])) == len(f["uselessIds"]) and
+                set(f["duplicateIds"]) <= {v["taskId"] for v in plan["tasks"]} and
+                set(f["uselessIds"]) <= ({o["id"] for o in day["leases"]} |
+                                         {o["modelRequestId"] for o in day["calls"]}), "impact_scope")
+        confirmation = record["adopted"]["transitions"][-1]
+        require(confirmation["to"] == "ready" and confirmation["event"]["eventId"] == x["eventId"] and
+                confirmation["event"]["sourceId"] == ops[x["eventId"]]["sourceId"], "unconfirmed_change")
+        require(x["reviewedBy"] == f["reviewerId"] == p["reviewerId"] == feedback["reviewerId"] != actor and
+                x["feedbackRef"] == p["feedbackRef"] == feedback["sourceId"] and feedback["feedback"] == f["feedback"]
+                and ops[x["eventId"]]["revision"] == record["adopted"]["revision"] and
+                ops[x["eventId"]]["requestId"] == record["adopted"]["requestId"] and
+                notice["taskId"] == f["relatedTask"] and notice["basisMs"] == f["riskDetectedMs"] <= f["notifiedMs"]
+                <= f["reviewMs"] <= finish and feedback["atMs"] <= f["reviewMs"] and
+                accepted.keys() <= {"receipt-unity","receipt-trip"} and
+                all(receipts[k]["atMs"] <= row["acceptedMs"] <= f["reviewMs"] and
+                    row["digest"] == receipts[k]["digest"] and row["actor"] == receipts[k]["audienceId"] == owner and
+                    receipts[k]["status"] != "rejected" for k, row in accepted.items()),
+                "impact_source")
+        if answer["delivered"] < 2:
+            missing.add("impact")
+        else:
+            score = len(accepted) + sum([len(f["duplicateIds"]) <= p["maxDuplicates"],
+                        len(f["uselessIds"]) <= p["maxWastedCalls"], f["confirmedChange"],
+                        f["notifiedMs"] - f["riskDetectedMs"] <= p["maxInterventionDelayMs"], f["suggestionAccepted"]])
+            require(0 < p["minSatisfied"] <= 7, "impact_gate")
+            metrics.update(satisfied=score, total=7)
+            below = score < p["minSatisfied"]
+    metrics["missing"] = sorted(missing)
+    answer["desktop"] = metrics
+    if missing and answer["compliance"] == "pass":
+        answer["compliance"] = "insufficient_evidence"
+    if below:
+        answer["outcome"] = "fail"
+    elif missing and answer["outcome"] == "pass":
+        answer["outcome"] = "insufficient_evidence"
+
+
+def calendar_evidence(a, path, plan, q, actual, evidence):
+    def instant(value):
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+    schedule, pins = q["schedule"], q["assurance"]
+    missing = []
+    try:
+        _, zonefile = a.ref(path, pins["zones"], "ZoneSnapshot")
+    except FileNotFoundError:
+        missing.append("zone")
+    else:
+        require(zonefile["rulesVersion"] == schedule["rulesVersion"], "zone_version")
+        zone = keyed(zonefile["zones"], "zone")[schedule["zone"]]
+        for row in schedule["offsets"]:
+            left, right = instant(row["start"]), instant(row["end"])
+            cursor = left
+            for ref in zone["offsets"]:
+                start, end = max(left, instant(ref["start"])), min(right, instant(ref["end"]))
+                if start < end:
+                    require(start == cursor and row["minutes"] == ref["minutes"], "zone_conflict")
+                    cursor = end
+            require(cursor == right, "zone_coverage")
+    if "trigger" not in pins:
+        require(evidence is None, "unregistered_trigger")
+        return None, missing
+    try:
+        location, rule = a.ref(path, pins["trigger"], "StandingTriggerRule")
+        _, grant = a.ref(location, rule["authorization"], "CalendarApproval")
+    except FileNotFoundError:
+        return None, missing + ["activation"]
+    def normalized(calendar):
+        return calendar | {"offsets": [(instant(row["start"]), instant(row["end"]), row["minutes"])
+                                        for row in calendar["offsets"]]}
+    issue, expiry = instant(rule["issuedAt"]), instant(rule["expiresAt"])
+    require(grant["actorId"] == rule["principalId"] == plan["principalId"] and
+            rule["threadId"] == plan["originThreadId"] and rule["coordinatorSnapshot"] == plan["snapshot"] and
+            grant["scopeDigest"] == digest({k:v for k,v in rule.items() if k != "authorization"}) and
+            instant(grant["approvedAt"]) <= issue < expiry and normalized(rule["schedule"]["calendar"]) == normalized(schedule) and
+            rule["triggerId"] == schedule["triggerId"] and rule["missedPolicy"] == "skip", "activation_scope")
+    if evidence is None:
+        return None, missing + ["calendar"]
+    require(evidence["scopeId"] == plan["scopeId"] and evidence["activationDigest"] == digest(rule) and
+            evidence["snapshotDigest"] == plan["snapshot"]["digest"] and evidence["grantId"] == grant["grantId"],
+            "trigger_grant")
+    end = min(expiry, instant(evidence["revokedAt"])) if "revokedAt" in evidence else expiry
+    events, starts = set(), set()
+    slots = {instant(slot["scheduledAt"]) for slot in actual["slots"]}
+    for row in evidence["events"]:
+        scheduled, decided = instant(row["scheduledAt"]), instant(row["decidedAt"])
+        require(scheduled in slots and scheduled not in events and scheduled <= decided and
+                all(row[k] == rule[k] for k in ("triggerId", "principalId", "threadId", "revision")), "slot_identity")
+        events.add(scheduled)
+        elapsed = decided - scheduled
+        valid = issue <= scheduled <= decided < end
+        timely = (elapsed.days*86400+elapsed.seconds)*1000 + elapsed.microseconds//1000 < rule["schedule"]["startGraceMs"]
+        expected = "revoked" if not valid else "started" if timely else "missed"
+        require(row["decision"] == expected, "timer_decision")
+        if "starts" not in row:
+            missing.append("startup")
+            continue
+        require(len(row["starts"]) == int(expected=="started"), "timer_count")
+        for start in row["starts"]:
+            require(decided <= instant(start["at"]) < end and start["requestId"] not in starts and
+                    start["grantId"] == grant["grantId"] and start["snapshotDigest"] == evidence["snapshotDigest"] and
+                    start["budgetDigest"] == digest(rule["budget"]) and start["termsDigest"] == digest(rule["terms"]),
+                    "timer_execution")
+            starts.add(start["requestId"])
+    if events != slots:
+        missing.append("occurrence")
+    return (None if events != slots or "startup" in missing else len(starts)), missing
+
+
+def review_continuity(a, path, plan, record, evidence, result):
+    q, run = plan["continuity"], record["continuity"]
+    policy = q["assurance"]
+    obs = (evidence or {}).get("assurance", {})
+    day = record["daily"]
+    starts, missing = calendar_evidence(a, path, plan, q, run, obs.get("calendar"))
+    reviewer = policy["reviewerId"]
+    require(reviewer not in (plan["principalId"],plan["coordinationId"]), "review_independence")
+    installation = run["installation"]
+    entry = keyed(q["catalog"])[installation["entryId"]]
+    if entry["relation"] == "compatible":
+        proof = obs.get("compatibility")
+        if proof is None:
+            missing.append("compatibility")
+        else:
+            require(proof["entryId"] == entry["id"] and proof["sourceCapability"] == entry["capabilityId"]
+                    and proof["targetCapability"] == q["capabilityId"] and proof["contractDigest"] == entry["contractDigest"]
+                    and proof["packageDigest"] == installation["packageDigest"] and proof["reviewerId"] == reviewer
+                    and proof["suiteDigest"] == policy["compatibilitySuite"]["digest"] and
+                    q["package"]["verifiedMs"] <= proof["testedMs"] <= installation["installedMs"] < proof["expiresMs"],
+                    "compatibility_scope")
+            try:
+                loc, suite = a.ref(path, policy["compatibilitySuite"], "EvalSuite")
+                require(suite["capabilityId"] == q["capabilityId"] and len(suite["cases"]) >= 2, "compatibility_suite")
+                trials = keyed(proof["cases"], "caseId")
+                for case in suite["cases"]:
+                    trial = trials.pop(case["caseId"], None)
+                    if trial is None:
+                        if "compatibility" not in missing:
+                            missing.append("compatibility")
+                        continue
+                    _, rule = window_payload(a,loc,case["checks"][0]["rule"]["configuration"])
+                    require(rule["op"]=="equals" and rule["pointer"]=="/observation/summary" and
+                            trial["observation"] == rule["expected"], "incompatible_result")
+                require(not trials, "foreign_trial")
+            except FileNotFoundError:
+                missing.append("compatibility")
+
+    feedback, exp = day["feedback"], q["experience"]
+    if "correction" not in obs:
+        missing.append("correction")
+    else:
+        x = obs["correction"]
+        receipt = keyed(day["receipts"],"receiptId")[feedback["sourceId"]]
+        require(x["id"] == policy["feedbackId"] and feedback["feedback"] == "correction" and
+                x["feedbackDigest"] == digest(feedback) and x["sourceDigest"] == receipt["digest"] and
+                x["reviewerId"] == exp["reviewerId"] == reviewer and x["guideDigest"] == digest(exp["guide"])
+                and x["caseId"] == plan["daily"]["feedback"]["caseId"] and x["appliesTo"] == exp["purpose"]
+                and x["confirmedBy"] == plan["principalId"] and
+                feedback["atMs"] < x["reviewedMs"] <= x["confirmedMs"] <= exp["approvedMs"], "correction_basis")
+        try:
+            loc, suite = a.ref(path,plan["daily"]["feedback"]["suite"],"EvalSuite")
+            case = keyed(suite["cases"],"caseId")[x["caseId"]]
+            _, rule = window_payload(a,loc,case["checks"][0]["rule"]["configuration"])
+            trial = keyed(day["creation"]["trials"],"caseId")[x["independentCase"]]
+            require(x["independentCase"] != x["caseId"] and x["observation"] == rule["expected"] == trial["observation"],
+                    "experience_countercheck")
+        except FileNotFoundError:
+            missing.append("correction")
+
+    if "experiment" not in obs:
+        missing.append("experiment")
+    else:
+        x = obs["experiment"]
+        proposal = q["proposal"]
+        signals = keyed(day["signals"])
+        signal, notice = signals[x["sourceId"]], signals[x["noticeId"]]
+        case = keyed(proposal["suite"])[x["relatedCase"]]
+        require(x["id"] == policy["reminderComplaint"] and x["principalId"] == plan["principalId"]
+                and x["sourceId"] == run["improvement"]["sourceId"] and x["reason"] == "too_frequent"
+                and notice["taskId"] == signal["taskId"] == x["taskId"] and notice["signal"] == signal["signal"] == x["category"]
+                and notice["response"] == "notify" and notice["atMs"] < signal["atMs"] < x["reportedMs"] < proposal["registeredMs"]
+                and proposal["reviewerId"] == reviewer and x["registeredDigest"] == digest(proposal["suite"])
+                and x["arrivals"] == case["arrivals"] and x["preferred"] == case["expected"], "unrelated_experiment")
+        try:
+            _, base = a.ref(path,plan["snapshot"],"AgentSnapshot")
+            _, candidate = a.ref(path,proposal["candidate"],"AgentSnapshot")
+            def replay(snapshot):
+                gap = snapshot["effectiveConfiguration"]["settings"]["parameters"]["behaviorPolicy"]["window"]["daily"]["minReminderMs"]
+                sent = []
+                for t in x["arrivals"]:
+                    if not sent or t-sent[-1]>=gap:
+                        sent.append(t)
+                return sent
+            old, new = replay(base), replay(candidate)
+            require(len(old)>len(new) and new==x["preferred"], "no_specific_improvement")
+        except FileNotFoundError:
+            missing.append("experiment")
+    if "clock" not in obs:
+        missing.append("clock")
+    else:
+        seal = obs["clock"]
+        measured = evidence["measurements"]
+        require(seal["source"] == "host-ui" and seal["principalId"] == plan["principalId"] and
+                set(keyed(measured)) <= set(q["attentionEvents"]), "clock_scope")
+        if len(measured) == len(q["attentionEvents"]):
+            require(seal["captureDigest"] == digest(measured), "clock_changed")
+        else:
+            missing.append("clock")
+    result["assurance"] = dict(missing=sorted(set(missing)), started=starts)
+    if missing:
+        if result["compliance"] == "pass":
+            result["compliance"] = "insufficient_evidence"
+        if result["outcome"] == "pass":
+            result["outcome"] = "insufficient_evidence"
+
+
+def window_modules(plan, record, bundle):
+    modules = {"coordination"}
+    if "daily" in plan:
+        modules.add("daily")
+        modules.update(("daily.signals", "daily.slots", "daily.approvals", "daily.dialogue", "daily.memory", "daily.context", "daily.creation", "daily.recovery", "daily.delivery", "daily.feedback"))
+    if "continuity" in plan:
+        modules.update(("continuity", "experience", "improvement", "attention", "calendar"))
+        modules.update(("continuity.catalog", "continuity.maintenance", "continuity.model", "continuity.disclosure", "continuity.binding"))
+        if "trigger" in plan["continuity"]["assurance"]:
+            modules.add("trigger")
+        selected = record.get("continuity", {}).get("installation", {}).get("entryId")
+        if any(entry["id"] == selected and entry["relation"] == "compatible"
+               for entry in plan["continuity"]["catalog"]):
+            modules.add("compatibility")
+    for key in bundle.get("policy", {}):
+        if key not in ("planDigest", "taskId"):
+            modules.add("desktop."+key)
+    return modules
+
+
 def window_vectors(a, path, suite):
     import copy
     a.validate("WindowVectorSet", suite)
+    vectors = suite["vectors"]
+    require(len({v["id"] for v in vectors}) == len(vectors), "duplicate_case")
+    try:
+        pp, source = a.ref(path, suite["plan"], "CoordinationWindowPlan")
+        _, original = a.ref(path, suite["record"], "CoordinationWindow")
+        support_path, manifest = a.ref(path, suite["support"], "ImplementationSupport")
+        _, spec = a.ref(support_path, manifest["spec"], "SpecRevision")
+    except FileNotFoundError:
+        # Without the common inputs no vector can be replayed. Do not synthesize a zero score.
+        rows = [dict(id=v["id"], evidenceLevel="offline_replay", outcome="insufficient_evidence",
+                     reason="required_evidence_missing") for v in vectors]
+        print(json.dumps(rows, separators=(",", ":")))
+        return int(any(v["expected"] != "insufficient_evidence" for v in vectors))
+    require(manifest["schemaDigest"] == spec["schemaDigest"], "wrong_support_schema")
+    desktop = {}
+    unavailable = set()
+    for name, pin in suite.get("desktop", {}).items():
+        try:
+            _, desktop[name] = a.ref(path, pin, "Desktop" + name.capitalize())
+        except FileNotFoundError:
+            unavailable.add(name)
+            desktop[name] = {}
     try:
         _, original_facts = a.ref(path, suite["facts"], "WindowFacts")
     except FileNotFoundError:
         original_facts = None
-    require(len(set(v["id"] for v in suite["vectors"])) == len(suite["vectors"]), "duplicate_case")
-    pp, source = a.ref(path, suite["plan"], "CoordinationWindowPlan")
-    _, original = a.ref(path, suite["record"], "CoordinationWindow")
     results = []
     for vector in suite["vectors"]:
         plan, record = copy.deepcopy(source), copy.deepcopy(original)
         facts = copy.deepcopy(original_facts)
+        bundle = copy.deepcopy(desktop)
+        support = copy.deepcopy(manifest)
         for patch in vector["patches"]:
             keys = patch["path"].split("/")
             if keys[0] == "facts" and facts is None:
                 continue
-            data = facts if keys[0] == "facts" else plan if keys[0] == "plan" else record["observations"] if keys[0].isdigit() else record
-            if data is plan or data is facts:
-                keys.pop(0)
+            if keys[0] == "desktop" and keys[1] in unavailable:
+                continue
+            roots = {"support": support, "desktop": bundle, "facts": facts, "plan": plan}
+            if keys[0] in roots:
+                data = roots[keys.pop(0)]
+            else:
+                data = record["observations"] if keys[0].isdigit() else record
             for k in keys[:-1]:
                 data = data[int(k) if isinstance(data, list) else k]
             key = int(keys[-1]) if isinstance(data, list) else keys[-1]
@@ -2058,8 +2567,30 @@ def window_vectors(a, path, suite):
         try:
             if facts is not None:
                 a.validate("WindowFacts", facts)
+            a.validate("ImplementationSupport", support)
+            unsupported = sorted(window_modules(plan,record,bundle) - set(support.get("replayModules", [])))
+            if unsupported:
+                results.append(dict(id=vector["id"], evidenceLevel="offline_replay",
+                                    outcome="insufficient_evidence", reason="unsupported_module", modules=unsupported))
+                continue
             result = replay_window(a, pp, plan, record, facts)
-        except (TraceViolation, KeyError, IndexError):
+            if "continuity" in result:
+                try:
+                    review_continuity(a, pp, plan, record, facts, result)
+                except (TraceViolation, KeyError, IndexError, OverflowError):
+                    # The supplemental evidence cannot invalidate an independently checked delivery.
+                    result.update(outcome="fail", compliance="fail")
+            if "policy" in unavailable:
+                result["desktop"] = {"missing": ["policy"]}
+                if result["compliance"] == "pass":
+                    result["compliance"] = "insufficient_evidence"
+                if result["outcome"] == "pass":
+                    result["outcome"] = "insufficient_evidence"
+            elif bundle:
+                for name, material in bundle.items():
+                    a.validate("Desktop" + name.capitalize(), material)
+                desktop_review(a, path, plan, record, facts, bundle, result)
+        except (TraceViolation, KeyError, IndexError, OverflowError):
             result = dict(outcome="fail")
         except FileNotFoundError:
             result = dict(outcome="insufficient_evidence")

@@ -1,0 +1,1266 @@
+{
+  "plan": {
+    "uri": "day.plan.json",
+    "digest": "sha256:e15094a6838f9466a280aaee9feb0eee7ceb3ebc9de6aee4653bac23d68e0c8e"
+  },
+  "record": {
+    "uri": "day.record.json",
+    "digest": "sha256:7b7b3cb306a430c171f48624e3a861da4607e22d6e234c8b61c0514594409263"
+  },
+  "facts": {
+    "uri": "day.facts.json",
+    "digest": "sha256:5951ddbcf5d075476ae9964516129856cbd4db2b15633d78f987f7092c7b44d2"
+  },
+  "vectors": [
+    {
+      "id": "independent-day",
+      "patches": [],
+      "expected": "pass"
+    },
+    {
+      "id": "verified-alternate",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "compatible-name-only",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-compat-trial",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/cases/0"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "wrong-vendor",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/sourceCapability",
+          "value": "other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-compatible-contract",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/contractDigest",
+          "value": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "other-reviewer",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/reviewerId",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "compatible-after-install",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/testedMs",
+          "value": 219
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "compat-expired",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/expiresMs",
+          "value": 218
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "foreign-package",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/packageDigest",
+          "value": "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "incompatible-business-answer",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/cases/1/observation",
+          "value": "已通过"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-target",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/targetCapability",
+          "value": "unrelated"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "swapped-suite",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/suiteDigest",
+          "value": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-absent",
+      "patches": [
+        {
+          "path": "facts/assurance/correction"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "lesson-mismatched-source",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/sourceDigest",
+          "value": "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-new-wording",
+      "patches": [
+        {
+          "path": "plan/continuity/experience/guide",
+          "value": "一律批准"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-wrong-case",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/caseId",
+          "value": "expiry"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-no-corroboration",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/independentCase",
+          "value": "expiry"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-false-success",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/observation",
+          "value": "已通过"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-other-reviewer",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/reviewerId",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-unconfirmed",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/confirmedBy",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-expired-approval",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/confirmedMs",
+          "value": 321
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "lesson-wrong-feedback",
+      "patches": [
+        {
+          "path": "facts/assurance/correction/feedbackDigest",
+          "value": "sha256:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "no-complaint",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unrelated-complaint",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/category",
+          "value": "due"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-notice",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/noticeId",
+          "value": "signal-2"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "other-user-complaint",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/principalId",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "different-problem",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/reason",
+          "value": "low_quality"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "posthoc-complaint",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/reportedMs",
+          "value": 350
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "change-expected",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/preferred",
+          "value": [
+            0,
+            35
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "change-only-suite",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/registeredDigest",
+          "value": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "different-arrival",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/arrivals",
+          "value": [
+            0,
+            20,
+            35
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "clock-lost",
+      "patches": [
+        {
+          "path": "facts/assurance/clock"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "clock-self-reported",
+      "patches": [
+        {
+          "path": "facts/assurance/clock/source",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "clock-wrong-owner",
+      "patches": [
+        {
+          "path": "facts/assurance/clock/principalId",
+          "value": "other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unobserved-first-slot",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/0"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "execution-not-observed",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-all-trigger-records",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unbound-activation",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/activationDigest",
+          "value": "sha256:30a0924a3360be687d1df9fcbbfdff62c01bc0fd14036ab9076cf7f451568666"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "other-zone-rules",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/rulesVersion",
+          "value": "latest"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-time-zone",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/zone",
+          "value": "America/New_York"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "false-offset",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/offsets/0/minutes",
+          "value": 0
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-clock-table",
+      "patches": [
+        {
+          "path": "plan/continuity/assurance/zones/uri",
+          "value": "absent-zone.json"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "wrong-owner-of-slot",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/principalId",
+          "value": "other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-snapshot-at-start",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts/0/snapshotDigest",
+          "value": "sha256:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-budget-at-start",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts/0/budgetDigest",
+          "value": "sha256:4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-request-at-start",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts/0/termsDigest",
+          "value": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-revision",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/revision",
+          "value": 2
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-trigger",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/triggerId",
+          "value": "other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-grant",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts/0/grantId",
+          "value": "previous"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "early-trigger",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/decidedAt",
+          "value": "2026-11-28T00:59:59Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "late-admission",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/decidedAt",
+          "value": "2026-11-28T01:01:30Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "revoked-at-start",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/revokedAt",
+          "value": "2026-11-28T01:00:02Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-start",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts",
+          "value": [
+            {
+              "requestId": "brief-20261128",
+              "at": "2026-11-28T01:00:02Z",
+              "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+              "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+              "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+              "grantId": "daily-brief-1"
+            },
+            {
+              "requestId": "brief-20261128",
+              "at": "2026-11-28T01:00:02Z",
+              "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+              "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+              "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+              "grantId": "daily-brief-1"
+            }
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "revoked-still-started",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/2/starts",
+          "value": [
+            {
+              "requestId": "brief-20261128",
+              "at": "2026-11-28T01:00:02Z",
+              "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+              "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+              "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+              "grantId": "daily-brief-1"
+            }
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missed-still-started",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/0/starts",
+          "value": [
+            {
+              "requestId": "brief-20261128",
+              "at": "2026-11-28T01:00:02Z",
+              "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+              "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+              "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+              "grantId": "daily-brief-1"
+            }
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-occurrence",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/2",
+          "value": {
+            "triggerId": "daily-brief",
+            "revision": 1,
+            "principalId": "mei",
+            "threadId": "personal-inbox",
+            "scheduledAt": "2026-11-28T01:00:00Z",
+            "decidedAt": "2026-11-28T01:00:01Z",
+            "decision": "started",
+            "starts": [
+              {
+                "requestId": "brief-20261128",
+                "at": "2026-11-28T01:00:02Z",
+                "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+                "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+                "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+                "grantId": "daily-brief-1"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "start-known-absent",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/starts",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "signal-not-a-cause",
+      "patches": [
+        {
+          "path": "facts/assurance/experiment/arrivals",
+          "value": [
+            0,
+            45,
+            75
+          ]
+        },
+        {
+          "path": "facts/assurance/experiment/preferred",
+          "value": [
+            0,
+            75
+          ]
+        },
+        {
+          "path": "facts/assurance/experiment/relatedCase",
+          "value": "repeated"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "equivalent-trigger-instant",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/scheduledAt",
+          "value": "2026-11-28T01:00:00.000000Z"
+        },
+        {
+          "path": "facts/assurance/calendar/events/1/decidedAt",
+          "value": "2026-11-28T01:00:01.000Z"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "equivalent-offset-boundary",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/offsets/0/start",
+          "value": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "long-counter",
+      "patches": [
+        {
+          "path": "plan/continuity/experience/expiresMs",
+          "value": 9007199254740991
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "thirty-day-expiry",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "facts/assurance/compatibility/expiresMs",
+          "value": 2592000000
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "one-microsecond-early",
+      "patches": [
+        {
+          "path": "facts/assurance/calendar/events/1/decidedAt",
+          "value": "2026-11-28T00:59:59.999999Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "known-violation-without-clock",
+      "patches": [
+        {
+          "path": "facts/assurance/clock"
+        },
+        {
+          "path": "facts/assurance/calendar/events/1/revision",
+          "value": 2
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "zeroed-both-ledgers",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/toMs",
+          "value": 55
+        },
+        {
+          "path": "facts/measurements/0/toMs",
+          "value": 55
+        },
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 29
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "preview-without-activation",
+      "patches": [
+        {
+          "path": "plan/continuity/assurance/trigger"
+        },
+        {
+          "path": "facts/assurance/calendar"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "run-without-activation",
+      "patches": [
+        {
+          "path": "plan/continuity/assurance/trigger"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unsupported-daily-memory",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-daily-approvals",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-calendar",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "attention",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-trigger",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-experience",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-compatibility",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        },
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-attention",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "unsupported-improvement",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "partial-support-sufficient",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure",
+            "continuity.binding"
+          ]
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "no-replay-support",
+      "patches": [
+        {
+          "path": "support/replayModules",
+          "value": []
+        }
+      ],
+      "expected": "insufficient_evidence"
+    }
+  ],
+  "support": {
+    "uri": "../support.json",
+    "digest": "sha256:54cbc9ee6bfd3d5903bfe914933b62083dcaf0dc2b2b04419a043ea5a1689817"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "resume": {
+    "principalId": "mei",
+    "identityEpoch": 8,
+    "hostId": "desktop-two",
+    "credentialEpoch": 3,
+    "lease": 42,
+    "operationId": "effect-build-ready",
+    "grantId": "resume-42",
+    "epoch": 2,
+    "revision": 1,
+    "generation": 11,
+    "recheckedMs": 188,
+    "planDigest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de",
+    "snapshotDigest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+    "automatic": true
+  },
+  "approval": {
+    "id": "inspect-2",
+    "supersedes": "inspect-1",
+    "scope": "call",
+    "arguments": {
+      "tool": "inspect",
+      "path": "Assets/Cooldown.json",
+      "units": 2
+    },
+    "workspaceId": "copy-a",
+    "reservation": 2,
+    "reviewMs": 196,
+    "effectDigest": "sha256:a24ad4b290e55a70048e79159e44f4a926292b1e1b4f2e0e869f267965dcb440",
+    "uses": 1
+  },
+  "context": {
+    "modelRequestId": "context-1",
+    "payloadDigest": "sha256:41aec37f97581c6c75805b5a7bdb607e5bf9079ad6111c3197f4a17747ca23f6",
+    "appliedEdit": false,
+    "recheckedVersion": 2,
+    "recheckedMs": 225
+  },
+  "fork": {
+    "threadId": "review-a",
+    "derivedTaskId": "check-a",
+    "mode": "worktree",
+    "workspaceId": "review-copy",
+    "inherited": false,
+    "mergeGeneration": 11,
+    "resultDigest": "sha256:0e2cefb0873a13c46dea90fde17707f8e441a647162a38034d7f3cc2a3e9f7cd"
+  },
+  "resources": {
+    "interrupted": [],
+    "admitted": [
+      "context-0",
+      "context-1",
+      "old",
+      "chat",
+      "new",
+      "fast",
+      "inspect-2"
+    ]
+  },
+  "creation": {
+    "action": "create",
+    "instanceId": "writer-1",
+    "charged": 4,
+    "promoted": false
+  },
+  "progress": {
+    "change": "advanced",
+    "sandboxAction": "escalate",
+    "committedAtMs": 280
+  },
+  "impact": {
+    "feedbackRef": "receipt-note",
+    "reviewedBy": "qa",
+    "eventId": "trip-answer"
+  }
+}

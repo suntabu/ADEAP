@@ -109,7 +109,7 @@ internal sealed class ArtifactSet
         {
             var path = Path.GetFullPath(file);
             var data = Original(path);
-            if (data.OptionalText("kind") != kind || OriginalDigest(path) != digest)
+            if (data is not JsonObject || data.OptionalText("kind") != kind || OriginalDigest(path) != digest)
                 continue;
             Schema.Require(data, kind);
             return new Artifact(path, data);
@@ -309,7 +309,7 @@ internal sealed class AdeapSchema
 internal static class SpecFiles
 {
     public const string PreviousRevision = "2026-11-27.2";
-    public const string PortableRevision = "2026-12-23.6";
+    public const string PortableRevision = "2026-12-24.2";
 
     public static (string Protocol, string Schema) ForRevision(string root, string revision)
     {

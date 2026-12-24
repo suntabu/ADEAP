@@ -177,5 +177,115 @@
     }
   ],
   "writerInstance": "writer-1",
-  "adoptedDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc"
+  "adoptedDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc",
+  "assurance": {
+    "compatibility": {
+      "entryId": "compat-notes",
+      "sourceCapability": "urn:example:capability:release-notes-vendor",
+      "targetCapability": "urn:example:capability:release-notes",
+      "contractDigest": "sha256:e5659e639e983685da15528f0048bd9226af5896eb76f27fab4dfafd8a228395",
+      "packageDigest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de",
+      "suiteDigest": "sha256:197f56ef4f8e81df0ee40a3936e4f529faaa7058f70a6208de34337411739e25",
+      "testedMs": 216,
+      "expiresMs": 300,
+      "reviewerId": "qa",
+      "cases": [
+        {
+          "caseId": "expiry",
+          "observation": "已验证第二次冷却到期时刻为 30。"
+        },
+        {
+          "caseId": "unverified",
+          "observation": "待核实"
+        }
+      ]
+    },
+    "correction": {
+      "id": "correction-1",
+      "feedbackDigest": "sha256:20b6f51f62b95b37e5ce2630ed6289f974f091b2099decbf1c33179d084ff79a",
+      "sourceDigest": "sha256:d56de8d17e500d8909d832755d26754f8832f558c4bc9c61d22d4ee667bda721",
+      "guideDigest": "sha256:7fcd89173ef50bd1c46fb3f9b248d4d8876d8e6d4f3b77f6d202e53ac3701195",
+      "reviewerId": "qa",
+      "reviewedMs": 316,
+      "confirmedBy": "mei",
+      "confirmedMs": 318,
+      "caseId": "no-false-positive",
+      "independentCase": "unverified",
+      "observation": "待核实",
+      "appliesTo": "review-test-evidence"
+    },
+    "experiment": {
+      "id": "repeat-complaint-1",
+      "principalId": "mei",
+      "taskId": "candidate-v3-cooldown-bug",
+      "sourceId": "signal-1",
+      "noticeId": "signal-0",
+      "category": "stalled",
+      "arrivals": [
+        0,
+        10,
+        35
+      ],
+      "preferred": [
+        0
+      ],
+      "reportedMs": 310,
+      "registeredDigest": "sha256:0b8f89e50fddccd96698e946af0f24db4627e989e603643fb9a8f09b0501980c",
+      "relatedCase": "quiet",
+      "reason": "too_frequent"
+    },
+    "clock": {
+      "source": "host-ui",
+      "principalId": "mei",
+      "captureDigest": "sha256:2237bfb94d79cc9d43d4c17ce01596db4f4ab363bea3f681e668eb2d22c6a5ed"
+    },
+    "calendar": {
+      "activationDigest": "sha256:2f3cf0308660ae73403561fcc11f81e71ec0f3dcac399f6980b88f44bceb96ea",
+      "scopeId": "personal-workspace",
+      "grantId": "daily-brief-1",
+      "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+      "revokedAt": "2026-11-30T00:00:00Z",
+      "events": [
+        {
+          "triggerId": "daily-brief",
+          "revision": 1,
+          "principalId": "mei",
+          "threadId": "personal-inbox",
+          "scheduledAt": "2026-11-27T01:00:00Z",
+          "decidedAt": "2026-11-27T01:02:00Z",
+          "decision": "missed",
+          "starts": []
+        },
+        {
+          "triggerId": "daily-brief",
+          "revision": 1,
+          "principalId": "mei",
+          "threadId": "personal-inbox",
+          "scheduledAt": "2026-11-28T01:00:00Z",
+          "decidedAt": "2026-11-28T01:00:01Z",
+          "decision": "started",
+          "starts": [
+            {
+              "requestId": "brief-20261128",
+              "at": "2026-11-28T01:00:02Z",
+              "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+              "termsDigest": "sha256:aebd0be7e302a45ad032d458f8e29c1d688a5d81886e41dbb7b3b365c50d2cad",
+              "budgetDigest": "sha256:fc5b53640e3b729becbd1a960f3a4c2f5c5ba2111275cdebd6f5c725af32bd76",
+              "grantId": "daily-brief-1"
+            }
+          ]
+        },
+        {
+          "triggerId": "daily-brief",
+          "revision": 1,
+          "principalId": "mei",
+          "threadId": "personal-inbox",
+          "scheduledAt": "2026-12-01T01:00:00Z",
+          "decidedAt": "2026-12-01T01:00:01Z",
+          "decision": "revoked",
+          "starts": []
+        }
+      ]
+    }
+  }
 }

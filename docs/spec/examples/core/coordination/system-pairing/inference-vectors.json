@@ -1,0 +1,1066 @@
+{
+  "samples": [
+    {
+      "id": "one-window",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_significant",
+        "wins": 1,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "2"
+      }
+    },
+    {
+      "id": "four-wins",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_significant",
+        "wins": 4,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "16"
+      }
+    },
+    {
+      "id": "five-wins",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "w4"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "significant",
+        "wins": 5,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "32"
+      }
+    },
+    {
+      "id": "one-loss",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "w4"
+          },
+          {
+            "caseKey": "w5",
+            "unitId": "w5"
+          },
+          {
+            "caseKey": "w6",
+            "unitId": "w6"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w5",
+          "baseline": "pass",
+          "candidate": "fail"
+        },
+        {
+          "key": "w6",
+          "baseline": "pass",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_significant",
+        "wins": 5,
+        "losses": 1,
+        "unknown": 0,
+        "numerator": "7",
+        "denominator": "64"
+      }
+    },
+    {
+      "id": "all-tied",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "pass",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "pass",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "pass",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_significant",
+        "wins": 0,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "1"
+      }
+    },
+    {
+      "id": "incomplete",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "w4"
+          },
+          {
+            "caseKey": "w5",
+            "unitId": "w5"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w5",
+          "baseline": "pass",
+          "candidate": "unknown"
+        }
+      ],
+      "expected": {
+        "status": "insufficient_evidence",
+        "wins": 5,
+        "losses": 0,
+        "unknown": 1
+      }
+    },
+    {
+      "id": "same-unit",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "duplicate"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "duplicate"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "duplicate"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "duplicate"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "duplicate"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "invalid_units"
+      }
+    },
+    {
+      "id": "no-test",
+      "policy": {
+        "method": "none"
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_requested"
+      }
+    },
+    {
+      "id": "boundary",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 312,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "w4"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "not_significant",
+        "wins": 5,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "32"
+      }
+    },
+    {
+      "id": "big-int",
+      "policy": {
+        "method": "paired-exact-one-sided",
+        "alphaBasisPoints": 500,
+        "units": [
+          {
+            "caseKey": "w0",
+            "unitId": "w0"
+          },
+          {
+            "caseKey": "w1",
+            "unitId": "w1"
+          },
+          {
+            "caseKey": "w2",
+            "unitId": "w2"
+          },
+          {
+            "caseKey": "w3",
+            "unitId": "w3"
+          },
+          {
+            "caseKey": "w4",
+            "unitId": "w4"
+          },
+          {
+            "caseKey": "w5",
+            "unitId": "w5"
+          },
+          {
+            "caseKey": "w6",
+            "unitId": "w6"
+          },
+          {
+            "caseKey": "w7",
+            "unitId": "w7"
+          },
+          {
+            "caseKey": "w8",
+            "unitId": "w8"
+          },
+          {
+            "caseKey": "w9",
+            "unitId": "w9"
+          },
+          {
+            "caseKey": "w10",
+            "unitId": "w10"
+          },
+          {
+            "caseKey": "w11",
+            "unitId": "w11"
+          },
+          {
+            "caseKey": "w12",
+            "unitId": "w12"
+          },
+          {
+            "caseKey": "w13",
+            "unitId": "w13"
+          },
+          {
+            "caseKey": "w14",
+            "unitId": "w14"
+          },
+          {
+            "caseKey": "w15",
+            "unitId": "w15"
+          },
+          {
+            "caseKey": "w16",
+            "unitId": "w16"
+          },
+          {
+            "caseKey": "w17",
+            "unitId": "w17"
+          },
+          {
+            "caseKey": "w18",
+            "unitId": "w18"
+          },
+          {
+            "caseKey": "w19",
+            "unitId": "w19"
+          },
+          {
+            "caseKey": "w20",
+            "unitId": "w20"
+          },
+          {
+            "caseKey": "w21",
+            "unitId": "w21"
+          },
+          {
+            "caseKey": "w22",
+            "unitId": "w22"
+          },
+          {
+            "caseKey": "w23",
+            "unitId": "w23"
+          },
+          {
+            "caseKey": "w24",
+            "unitId": "w24"
+          },
+          {
+            "caseKey": "w25",
+            "unitId": "w25"
+          },
+          {
+            "caseKey": "w26",
+            "unitId": "w26"
+          },
+          {
+            "caseKey": "w27",
+            "unitId": "w27"
+          },
+          {
+            "caseKey": "w28",
+            "unitId": "w28"
+          },
+          {
+            "caseKey": "w29",
+            "unitId": "w29"
+          },
+          {
+            "caseKey": "w30",
+            "unitId": "w30"
+          },
+          {
+            "caseKey": "w31",
+            "unitId": "w31"
+          },
+          {
+            "caseKey": "w32",
+            "unitId": "w32"
+          },
+          {
+            "caseKey": "w33",
+            "unitId": "w33"
+          },
+          {
+            "caseKey": "w34",
+            "unitId": "w34"
+          },
+          {
+            "caseKey": "w35",
+            "unitId": "w35"
+          },
+          {
+            "caseKey": "w36",
+            "unitId": "w36"
+          },
+          {
+            "caseKey": "w37",
+            "unitId": "w37"
+          },
+          {
+            "caseKey": "w38",
+            "unitId": "w38"
+          },
+          {
+            "caseKey": "w39",
+            "unitId": "w39"
+          },
+          {
+            "caseKey": "w40",
+            "unitId": "w40"
+          },
+          {
+            "caseKey": "w41",
+            "unitId": "w41"
+          },
+          {
+            "caseKey": "w42",
+            "unitId": "w42"
+          },
+          {
+            "caseKey": "w43",
+            "unitId": "w43"
+          },
+          {
+            "caseKey": "w44",
+            "unitId": "w44"
+          },
+          {
+            "caseKey": "w45",
+            "unitId": "w45"
+          },
+          {
+            "caseKey": "w46",
+            "unitId": "w46"
+          },
+          {
+            "caseKey": "w47",
+            "unitId": "w47"
+          },
+          {
+            "caseKey": "w48",
+            "unitId": "w48"
+          },
+          {
+            "caseKey": "w49",
+            "unitId": "w49"
+          },
+          {
+            "caseKey": "w50",
+            "unitId": "w50"
+          },
+          {
+            "caseKey": "w51",
+            "unitId": "w51"
+          },
+          {
+            "caseKey": "w52",
+            "unitId": "w52"
+          },
+          {
+            "caseKey": "w53",
+            "unitId": "w53"
+          },
+          {
+            "caseKey": "w54",
+            "unitId": "w54"
+          },
+          {
+            "caseKey": "w55",
+            "unitId": "w55"
+          },
+          {
+            "caseKey": "w56",
+            "unitId": "w56"
+          },
+          {
+            "caseKey": "w57",
+            "unitId": "w57"
+          },
+          {
+            "caseKey": "w58",
+            "unitId": "w58"
+          },
+          {
+            "caseKey": "w59",
+            "unitId": "w59"
+          },
+          {
+            "caseKey": "w60",
+            "unitId": "w60"
+          },
+          {
+            "caseKey": "w61",
+            "unitId": "w61"
+          }
+        ]
+      },
+      "pairs": [
+        {
+          "key": "w0",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w1",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w2",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w3",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w4",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w5",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w6",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w7",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w8",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w9",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w10",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w11",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w12",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w13",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w14",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w15",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w16",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w17",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w18",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w19",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w20",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w21",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w22",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w23",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w24",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w25",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w26",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w27",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w28",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w29",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w30",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w31",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w32",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w33",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w34",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w35",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w36",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w37",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w38",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w39",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w40",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w41",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w42",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w43",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w44",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w45",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w46",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w47",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w48",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w49",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w50",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w51",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w52",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w53",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w54",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w55",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w56",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w57",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w58",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w59",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w60",
+          "baseline": "fail",
+          "candidate": "pass"
+        },
+        {
+          "key": "w61",
+          "baseline": "fail",
+          "candidate": "pass"
+        }
+      ],
+      "expected": {
+        "status": "significant",
+        "wins": 62,
+        "losses": 0,
+        "unknown": 0,
+        "numerator": "1",
+        "denominator": "4611686018427387904"
+      }
+    }
+  ]
+}

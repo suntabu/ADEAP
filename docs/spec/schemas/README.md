@@ -1,6 +1,6 @@
 # ADEAP v0.7 Schema 使用说明
 
-　　当前修订为 [2026-12-23.6](../examples/core/spec-revision.2026-12-23.6.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
+　　当前修订为 [2026-12-24.2](../examples/core/spec-revision.2026-12-24.2.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
 
 　　JSON Schema 2020-12 定义 28 类协议文档和辅助结构。引用一致性、权限、证据来源和验收结论按协议正文核对。[Schema](protocol.schema.json) · [协议正文](../protocol.md) · [核心示例](../examples/core/README.md) · [历史资料](../archive/README.md)
 
@@ -11,6 +11,12 @@
 　　日常策略位于 `behaviorPolicy.window.daily`。计划与记录的 `daily` 分别采用 `DailyPlan`、`DailyObservations`。证据索引按 `DailySources` 校验。未作决定的审批用 `ApprovalHistory`，不要虚构 `HumanApproval`。查看[完整流程和分项验收](../examples/core/coordination/day.md)。
 
 　　跨工作日的可选策略位于 `behaviorPolicy.window.daily.continuity`。窗口计划和观测的 `continuity` 分别按 `ContinuityPlan` 和 `ContinuityObservations` 校验。启用后缺任一侧，复算时记缺证。两个[候选快照](../examples/core/coordination/day.md#37-同一天的另外十个判断)都按 `AgentSnapshot` 校验，列入候选不改变默认快照。
+
+　　可选的 `WindowVectorSet.desktop` 引用 [DesktopPolicy](../examples/core/coordination/day.desktop.policy.json)、[DesktopActions](../examples/core/coordination/day.desktop.actions.json) 和 [DesktopFacts](../examples/core/coordination/day.desktop.facts.json)。策略以 `taskId` 和 `planDigest` 绑定原窗口，按需选择模块。动作与观测只填写已选模块。缺少配套材料时按[协议 §4.9.6](../protocol.md#496-桌面操作与决策效果)判定。参见[桌面场景](../examples/core/coordination/day.md#39-重启后谁还能操作工程)。
+
+　　[隔天复核](../examples/core/coordination/day.md#311-隔天复核哪些结论还成立)使用 `ContinuityReviewPlan` 和 `ContinuityReviewFacts`。本地日历的时区依据按 `ZoneSnapshot` 校验，规则用 `StandingTriggerRule.schedule.calendar`，实际启动另见 `ReviewCalendar`。窗口通过 `support` 引用 `ImplementationSupport.replayModules`。未声明的复算能力不得推定可用。
+
+　　系统配对用 `SystemInferencePlan` 登记检验方法和抽样单位，`SystemInferenceResult` 单列推断结论。正式业务门槛仍使用原来的 `thresholds` 和 `outcome`。
 
 ## 1. 选择要校验的文档
 

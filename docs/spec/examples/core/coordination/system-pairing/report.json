@@ -4,14 +4,14 @@
   "reportId": "unity-trip-system-paired-evidence",
   "plan": {
     "uri": "plan.json",
-    "digest": "sha256:3cc9e24633732a16c8a8f77ec0f54738ad8ce609e2fe47f50b1131dcc5cefc16"
+    "digest": "sha256:fd2cc97d5fe0c3e52aec08ac51593faea8c91cf095b8c8f63558de2306dabad9"
   },
   "registration": {
-    "planDigest": "sha256:3cc9e24633732a16c8a8f77ec0f54738ad8ce609e2fe47f50b1131dcc5cefc16",
+    "planDigest": "sha256:fd2cc97d5fe0c3e52aec08ac51593faea8c91cf095b8c8f63558de2306dabad9",
     "lockedAt": "2026-11-27T06:59:00.000Z",
     "observation": {
       "uri": "plan-lock.json",
-      "digest": "sha256:6e26379a0d6f6c11efd531ed1f90141cc1333488ce5f1f8065584bf7ef7dc4ce"
+      "digest": "sha256:20711f68bfc1f072a31eb59143d35d914f6fee6130e525b6847387564e4f756f"
     }
   },
   "arms": [
@@ -70,5 +70,13 @@
     }
   },
   "outcome": "established",
-  "completedAt": "2026-11-27T07:00:05.000Z"
+  "completedAt": "2026-11-27T07:00:05.000Z",
+  "inference": {
+    "status": "not_significant",
+    "wins": 1,
+    "losses": 0,
+    "unknown": 0,
+    "numerator": "1",
+    "denominator": "2"
+  }
 }

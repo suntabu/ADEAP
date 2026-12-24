@@ -27,7 +27,7 @@
     }
   ],
   "spec": {
-    "uri": "../../../spec-revision.2026-12-23.6.json",
-    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+    "uri": "../../../spec-revision.2026-12-24.2.json",
+    "digest": "sha256:c870096fecda29747f3187b82f50a4a5fb6739d2ce91dd83c22d35ac839ceb1c"
   }
 }

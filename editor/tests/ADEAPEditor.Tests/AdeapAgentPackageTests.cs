@@ -54,7 +54,7 @@ public sealed class AdeapAgentPackageTests : IDisposable
         Assert.Equal(new[]
         {
             "agents/lead/agent.definition.json", "agents/lead/agent.manifest.json", "agents/lead/snapshot.v1.json",
-            "agents/shared/renderer.json", "agents/shared/templates.json", "spec-revision.2026-12-23.6.json"
+            "agents/shared/renderer.json", "agents/shared/templates.json", "spec-revision.2026-12-24.2.json"
         }, model.PackageTree.SelectMany(node => node.DescendantsAndSelf()).Where(node => node.IsFile)
             .Select(node => node.File!.RelativePath).Order(StringComparer.Ordinal));
     }

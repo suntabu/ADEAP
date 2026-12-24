@@ -3,8 +3,8 @@
   "kind": "ActivationDecision",
   "activationId": "production-unity-v3-evaluated",
   "spec": {
-    "uri": "../../spec-revision.2026-12-23.6.json",
-    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+    "uri": "../../spec-revision.2026-12-24.2.json",
+    "digest": "sha256:c870096fecda29747f3187b82f50a4a5fb6739d2ce91dd83c22d35ac839ceb1c"
   },
   "gateDigest": "sha256:cc1359721aec8f12b0ef845937e474e13b09e0d2f1a38777cd0afa00574759c9",
   "snapshot": {
@@ -13,7 +13,7 @@
   },
   "evaluation": {
     "uri": "../../coordination/standing-unity/single.decision.json",
-    "digest": "sha256:70cc39364b054f66ba230e317384f8b6608dce6067ea91cfc1c8c5c43ec96198"
+    "digest": "sha256:c2351f348cc8bde3436a6b570b759db808e2a780d954b8bca880c005ccfc2d1c"
   },
   "scope": {
     "applicationId": "urn:example:application:production-unity",

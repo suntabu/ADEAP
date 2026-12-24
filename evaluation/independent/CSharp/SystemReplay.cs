@@ -9,6 +9,39 @@ internal static class SystemReplay
     private static readonly string[] Quantities = Dimensions[..^1];
     private static readonly string[] Sides = ["baseline", "candidate"];
 
+    internal static JsonObject Inference(JsonNode policy, IEnumerable<(string Key,string Baseline,string Candidate)> rows)
+    {
+        if (policy.Text("method") == "none") return new() { ["status"]="not_requested" };
+        var pairs = rows.ToArray();
+        var units = policy.Array("units").Items().ToArray();
+        if (pairs.Length is < 1 or > 4096 || units.Length != pairs.Length ||
+            units.Select(x=>x.Text("unitId")).Distinct().Count() != units.Length ||
+            !units.Select(x=>x.Text("caseKey")).ToHashSet().SetEquals(pairs.Select(x=>x.Key)))
+            return new() { ["status"]="invalid_units" };
+        int wins = pairs.Count(r=>r.Baseline=="fail" && r.Candidate=="pass");
+        int losses = pairs.Count(r=>r.Baseline=="pass" && r.Candidate=="fail");
+        int unknown = pairs.Count(r=>r.Baseline=="unknown" || r.Candidate=="unknown");
+        var report = new JsonObject { ["wins"]=wins, ["losses"]=losses, ["unknown"]=unknown };
+        if (unknown>0)
+        {
+            report["status"]="insufficient_evidence";
+            return report;
+        }
+        int n = wins + losses;
+        BigInteger denominator = BigInteger.One << n;
+        BigInteger numerator = 0, term = 1;
+        for (int i=0; i<=n; i++)
+        {
+            if (i>=wins) numerator += term;
+            term = term * (n-i) / (i+1);
+        }
+        report["numerator"]=numerator.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        report["denominator"]=denominator.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        report["status"]=numerator * 10000 <= denominator * policy.Integer("alphaBasisPoints")
+            ? "significant" : "not_significant";
+        return report;
+    }
+
     public static Verdict Compute(ArtifactSet artifacts)
     {
         var report = artifacts.Entries().Single();
@@ -107,6 +140,14 @@ internal static class SystemReplay
         }
         if (Sides.Any(side => Dimensions.Any(d => report.Data.Required("totals").Required(side).OptionalInteger(d) != totals[side][d])))
             return Verdict.Unknown("reported_usage_mismatch");
+        if (artifacts.UsesPortableEvidence)
+        {
+            var inference = Inference(plan.Data.Required("inference"),
+                byCase.Select(x=>(x.Key,x.Baseline.Score,x.Candidate.Score)));
+            if (inference.Text("status")=="invalid_units") return Verdict.Unknown("invalid_sampling_units");
+            if (!JsonNode.DeepEquals(inference, report.Data.Required("inference")))
+                return Verdict.Unknown("reported_inference_mismatch");
+        }
         return new Verdict("established", "criteria_met");
     }
 

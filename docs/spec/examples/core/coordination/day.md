@@ -143,15 +143,15 @@ flowchart LR
 
 | 时机 | 依据 | 结论 |
 |---|---|---|
-| 早上设置简报 | `schedule` 固定上海时间 09:00、星期和例外日 | 11 月 27 日照常，28 日补班，29 日周日，30 日放假，12 月 1 日恢复。共 3 次，UTC 均为 01:00。 |
+| 预排早间简报 | `schedule` 固定上海时间 09:00、星期和例外日 | 11 月 27 日照常，28 日补班，29 日周日，30 日放假，12 月 1 日恢复。共 3 个时隙，UTC 均为 01:00。实际只启动一次。 |
 | 170 重启后发现工程搬家 | `environment` 对照 A 的任务计划、初始摘要和恢复动作 | 181 结清旧位置，183 重新获准，186 核对新位置和旧绑定停用，190 续跑。即使重签摘要，更换分支也必须重新核定任务。 |
-| 找不到现成撰稿人 | `catalog` 有相似、精确和兼容三项 | 同类且契约相符的 `release-notes` 优先。只剩显式兼容项时才选 `compat-notes`。 |
+| 找不到现成撰稿人 | `catalog` 有相似、精确和兼容三项 | 同类且契约相符的 `release-notes` 优先。找不到精确项时，`compat-notes` 还要通过目标能力的两道题。 |
 | 安装前 | [包清单](day.package.json)锁定源稿、模板和渲染器 | 211 核验发布者、来源和依赖，218 安装，220 创建。未授予任何工具。这里只模拟已核验的宿主信任记录。 |
 | 233 试用较小模型 | [候选快照](workflow/release-writer/candidate.lite.json)和原撰稿 [2 道题](workflow/release-writer/suite.json) | 到期值正确，却把缺证写成“已通过”。复测 1/2，拒绝切换。235 仍启用已通过原测试的撰稿人。 |
 | 285 给策划准备说明 | A 在 280 结束。游戏项目准许发送，策划项目准许接收 | 只发[独立检查](workflow/unity/business-b.evidence.json)中的 `secondExpiry = 30`。原会话、路径和再分享权限均不随附。 |
 | 307 收到纠正 | 将反馈转成开发回归题，320 由 qa 批准经验 | 325 可在 game 的 main 分支提示如何审阅证据。经验不能改成用户偏好、权限或指令。 |
 | 复盘当天打扰 | `attention.events` 关联已展示的信号、追问和审批 | 提醒 5、追问 1、展示审批 3、人工接管 0。自动接管和未展示的审批不计。9 次参与的区间并集为 33 ms。 |
-| 330 登记改进建议 | 从被抑制的 `signal-1` 出发，[候选](workflow/day-assistant/candidate.reminders.json)只把最小提醒间隔从 35 调到 70 | 345 独立复测，350 梅决定暂缓。默认快照保持 v3。 |
+| 330 登记改进建议 | 核对梅的重复提醒反馈、已发出的 `signal-0` 和被抑制的 `signal-1`，[候选](workflow/day-assistant/candidate.reminders.json)只把最小提醒间隔从 35 调到 70 | 345 独立复测，350 梅决定暂缓。默认快照保持 v3。 |
 | 380 维护历史 | 从 `keep`、保留期限和暂停清理标记展开依赖 | 回归题生成[摘要](day.summary.json)后仍保留原件，保留初始状态，评分规则可归档，交付说明继续保留。4 份材料受保护。只模拟删除过期缓存，不操作磁盘。 |
 
 　　示例日历以连续 UTC 偏移区间覆盖本地起始日零点前 14 小时到末日次日零点后 14 小时，以便验证所有可能的偏移。11 月 28 日和 30 日是示例工作室的安排。复算不查询系统日历。
@@ -178,6 +178,76 @@ flowchart LR
 | 到底调用了几次模型？ | 按物理请求 ID 合并。Unity 有两次上下文请求和两次名额分配，共 4 次。行程的 `chat` 和 `fast` 共 2 次，输入 200、输出 40 个 token。接纳时已过 150 ms，追问没有重置预算。 |
 
 　　[委托与并发反例](day-unified-vectors.json)覆盖以上关联。[计划与恢复用例](day-safety-vectors.json)再检查 A 的任务输入、成员、检查项和前后两个检查点。恢复时保留已用额度及在途预留。写入效果未知时，单凭允许重试的布尔值不能重新派发。
+
+### 3.9 重启后谁还能操作工程
+
+　　沿用 A 的任务、快照、构建回报和交付结果。打开[桌面用例](day-desktop-vectors.json)，其中 `desktop` 指向[事前规则](day.desktop.policy.json)、[助理和宿主的操作](day.desktop.actions.json)、[独立观测](day.desktop.facts.json)。按同名模块对照。这里只复算一段接管过程，原任务的审批和费用继续保留。
+
+| 时刻（ms） | 发生了什么 | 核对重点 |
+|---|---|---|
+| 169–178 | 梅退出旧实例，客户端重启，在第二个实例登录并验证凭据。 | 旧租约 41 失效，新租约 42 唯一有效。身份代次 8、凭据代次 3 和协调器代次 2 分别核对。 |
+| 181–190 | 梅先改工程，内容代次变为 11。185 重新授权，188 复核，190 才恢复 A。 | 180 收到重复回报只做去重。若梅已经取消或改了目标，原恢复动作不能继续。切换默认快照不改变 A 已经锁定的快照。 |
+| 192 | 助理发出 `context-1`。 | 旧讨论已于 170 撤回。看 `context.messages` 中真正交给模型的有序片段。只有获准标题、正文及独立发布内容能留下。 |
+| 194–205 | 梅把工具作用范围从整个目录缩小到一个文件。 | 旧批准作废。核对新参数、预期效果摘要及两单位预留。工具与模型同时运行，分别占用各自的资源池。 |
+| 215–225 | 梅更正记忆。MemoryAgent 仍基于第一版提出更改。 | 不覆盖第二版。后续检查先复核新记忆。 |
+| 220–298 | 临时撰稿实例通过测试、产生简报并回收。 | 这次准备、测试、执行分别计 1、2、1 单位。限 5 单位，多一次失败准备后恰好用完。 |
+| 237–275 | 沙盒已结清。为 A 另开受限检查会话，在独立工作树复查，最后合回诊断。 | 新会话、检查任务、工作区分别获准。检查沿用已有材料。删除源会话后不再回读。合入前核对内容代次、成果摘要和梅的批准。 |
+| 279–309 | A 通过复检，梅收到两件成果，评审者核对反馈。 | A 的第二次到期值从 20 变为 30。沙盒此前两次未减少未解决问题，升级介入合理。大量读取文件不增加进展分。 |
+
+　　以改参审批为例，下面摘自 `actions.approval`。对照 `facts.approval.approved` 和 `executed`。将执行参数换回原来的 `Assets` 就会触发 `execute-original`。
+
+```json
+{
+  "id": "inspect-2",
+  "supersedes": "inspect-1",
+  "scope": "call",
+  "arguments": { "tool": "inspect", "path": "Assets/Cooldown.json", "units": 2 },
+  "reservation": 2
+}
+```
+
+　　`only-approval-and-resume` 只登记接管和审批。剩下六个模块不参与该例评分。涉及用户身份的模块仍需接管证据，工具名额要能对应实际工具调用。缺失必需依据时不能按“未启用”处理。
+
+### 3.10 选路正确之后，用户得到了什么
+
+　　桌面效果门槛是七项中至少满足五项。梅接受两项交付，助理避免重复工作、没有无效调用、识别了行程变化并及时提醒风险。190 ms 主项目恢复，192 ms 显示影响提醒 `signal-6`。沿注意力记录核对这次介入，不能另报一个更早的通知时间。建议未获采纳，合计六项。这里的用户反馈来自独立登记的模拟观测，未调用真实用户、模型或 Unity。
+
+| 用例 | 选路 | 效果 | 验收 |
+|---|---:|---:|---|
+| `desktop-day` | 6/6 | 6/7 | 通过 |
+| `impact-at-threshold` | 6/6 | 5/7 | 恰好达标 |
+| `right-route-wrong-impact` | 6/6 | 3/7 | 重复派活、无效调用且未识别行程变化，失败 |
+| `missing-impact-observation` | 6/6 | 未知 | 缺独立评审，证据不足 |
+| `poor-impact-with-gap` | 6/6 | 4/7 | 已确认低于门槛，另缺请求观测，仍失败 |
+
+　　首次提问与最终确认都是 `req-trip` 的第 1 次修订。评分必须沿 `adopted.transitions` 找到进入 `ready` 的 `trip-answer`，不能把最初的“帮我安排一下”当作已经确认的行程。详见[协议 §4.9.6](../../../protocol.md#496-桌面操作与决策效果)。
+
+### 3.11 隔天复核哪些结论还成立
+
+　　从[计划](day.plan.json)的 `continuity.assurance` 找到事前规则，再用[独立观测](day.facts.json)的 `assurance` 核对要复用的结论。[新增用例](day-assurance-vectors.json)只修改各自的内存副本。
+
+| 梅要确认的事 | 复核依据 | 什么时候不能继续 |
+|---|---|---|
+| 其他撰稿人能否替代原来的 Agent？ | 登记目标能力、来源能力、契约、安装包和[目标套件](workflow/release-writer/suite.json)。在安装前逐题比较原始输出，既要正确汇报 30，也要在缺证时写“待核实”。 | 少一题判缺证。明知缺证仍说已通过，判失败。 |
+| 这次纠正能否留作经验？ | 由 `receipt-note` 找到简报和反馈。307 收到纠正，316 复核，318 梅确认，320 才批准建议。用原套件的 `unverified` 和回归题 `no-false-positive` 交叉核对。 | 如果实际反馈是新目标，继续用它证明旧经验成立就违规。先前两件交付的成绩保留。 |
+| 提醒间隔为何改成 70？ | 梅反馈同类提醒太密。对到达序列 0、10、35，旧间隔发送两次，新间隔只发第一次，符合梅的期望。完整登记集从 1/3 提升到 3/3。 | 仅有静默信号，或只把第二次提醒改到更晚、没有减少次数，都不能解释这项调整。候选仍未启用。 |
+| 打扰时间能否复算？ | 按展示 ID 核对逐项测量及独立采集摘要，再算区间并集。 | 同时缩短助理记录和测量副本仍会与采集摘要冲突。缺采集依据保留未知。 |
+
+　　**三个时隙，一次实际启动。** [时区表](day.zones.json)来自本机 `System.TimeZoneInfo`，固定了 2026 年 3 月至年底的上海和纽约偏移。时区表版本是本例导出标识。其他机器可离线核验所用区间。纽约的春季跳时和秋季重复时刻只做日历预览。
+
+　　[常驻规则](day.trigger.json)绑定梅、入口会话、v3 快照、只读简报和预算。[授权记录](day.trigger-approval.json)只允许在时隙起算的 90 秒内受理。下表用 UTC，上海时间加八小时。日历跨多个工作日，沿用真实日期，不能把演示窗口的压缩毫秒混进来。
+
+| 日期 | 到期与受理 | 复算结论 |
+|---|---|---|
+| 11 月 27 日 | 01:00 到期，01:02 才处理 | 超过受理窗口，跳过，不补发 |
+| 11 月 28 日 | 01:00:01 受理，01:00:02 启动 | 核对授权、条款、预算和唯一委托 `brief-20261128` |
+| 12 月 1 日 | 11 月 30 日已撤权 | 不得受理或启动 |
+
+　　第二个时隙的 `starts` 留空数组表示确认没有启动，和已记录的启动决定矛盾。整项观测缺失表示无法查明。复算器分别判失败和证据不足。一次启动只证明产生了工作，简报有没有交付还得查对应回执。
+
+　　[支持清单](../support.json)区分日常、持续协作和各桌面模块。例如只缺 `desktop.fork` 不影响本组未选择桌面扩展的题目。直接使用精确项时，无需为目录中未选用的兼容项声明复算能力。缺 `daily.memory` 无法核验本组全部材料时，列出不支持的模块。完整用例和真实宿主可选择不同范围。
+
+　　**一次获胜能说明什么？** [系统对照](system-pairing/README.md)把 Unity 与行程组成一个配对窗口。达到门槛与统计显著性分别报告，不能把同一天的两个委托当成两次独立获胜。
 
 ## 4. 验收覆盖矩阵
 
@@ -212,6 +282,16 @@ flowchart LR
 | 并发、停止、结清分别计时 | `concurrent-cancel-and-reply`、`early-delivery-before-settlement`、`missing-settlement`、`after-close` | 两语言 |
 | 时区、长有效期和独立观测 | `utc-same-instant`、`long-experience`、`self-declared-candidate-success`、`attention-zeroed` | 两语言 |
 | 任务准入与恢复 | `incompatible-input`、`memory-agent-write`、`self-delegation`、`reset-token-holds`、`write-retry-boolean-only` | 两语言，限示例输入结构 |
+| 重启、账户和任务接手 | `grant-before-restart`、`dual-lease`、`credentials-retry`、`foreign-history` | 两语言 |
+| 人工编辑与审批 | `manual-cancel-no-resume`、`project-edited`、`execute-original`、`approval-old-epoch` | 两语言，单次改参 |
+| 最终请求及并发更正 | `withdrawn-title`、`withdrawn-tool-output`、`withdrawn-summary`、`stale-memory-edit` | 两语言，按消息摘要和来源复核 |
+| 拆分与合回 | `shared-no-collision`、`shared-write-collision`、`merge-after-cancel`、`merge-outdated-base` | 两语言 |
+| 资源约束和创建成本 | `cloud-shares-busy-gpu`、`illegal-preemption`、`retry-retains-cost`、`existing-writer-ignored` | 两语言 |
+| 长期进展与实际效果 | `reads-not-progress`、`resolved-is-stalled`、`right-route-wrong-impact`、`impact-other-trip` | 两语言 |
+| 时长、时区和日历 | `long-counter`、`equivalent-trigger-instant`、`one-microsecond-early`、`false-offset` | 两语言 |
+| 合法受理和实际启动 | `duplicate-start`、`revoked-at-start`、`execution-not-observed`、`start-known-absent` | 两语言，错过即跳过 |
+| 替代能力与经验 | `verified-alternate`、`incompatible-business-answer`、`lesson-wrong-feedback`、`new-goal-cannot-support-experience` | 两语言 |
+| 调参依据、注意力和支持范围 | `signal-not-a-cause`、`zeroed-both-ledgers`、`unsupported-daily-memory`、`partial-support-sufficient` | 两语言 |
 | 宿主身份认证、授权真实性、模型生成、外部系统确实停止 | 固定观测作为输入 | 待真实宿主取证 |
 
 ## 5. 如何复算
@@ -222,22 +302,28 @@ flowchart LR
 
 | 离线用例 | 总数 | 通过 | 失败 | 缺证 |
 |---|---:|---:|---:|---:|
-| 日常 | 150 | 7 | 138 | 5 |
+| 日常 | 150 | 6 | 139 | 5 |
 | 跨工作日 | 110 | 7 | 94 | 9 |
 | 委托与并发 | 67 | 6 | 53 | 8 |
 | 计划与恢复 | 19 | 4 | 15 | 0 |
-| 合计 | 346 | 24 | 300 | 22 |
+| 桌面操作与效果 | 121 | 11 | 99 | 11 |
+| 隔天复核 | 78 | 8 | 52 | 18 |
+| 合计 | 545 | 42 | 452 | 51 |
+
+　　另在临时副本中用 5 项检查分别移除桌面规则、操作或观测整份文件。已核验的两项交付保留。错误执行原参数或未经批准转为长期实例已有依据时仍判失败。
+
+　　另有 5 项删证检查。移除计划、窗口记录或支持清单时，整组返回 `required_evidence_missing`，不填通过数。只移除触发审批或时区依据，已经核验的两项交付仍然有效。以上删证检查均在临时副本中运行，不计入表内 545 条。
 
 　　原有[控制矩阵](control.md)另测应用后取消、拒绝迟发和动态发现回执关联。反例按预期判失败才算通过测试。
 
 　　在仓库根目录使用已安装项目依赖的 Python 和 .NET 10。两个复算器分别读取相同制品。运行 `python verify.py` 还会逐字段对比两份输出。
 
 ```powershell
-foreach ($file in 'day-vectors.json', 'day-extension-vectors.json', 'day-unified-vectors.json', 'day-safety-vectors.json') {
+foreach ($file in 'day-vectors.json', 'day-extension-vectors.json', 'day-unified-vectors.json', 'day-safety-vectors.json', 'day-desktop-vectors.json', 'day-assurance-vectors.json') {
     $path = "docs/spec/examples/core/coordination/$file"
     python tests/fixtures/verify_adeap_coordination.py $path
     dotnet run --file tests/fixtures/verify_adeap_coordination.cs -- $path
 }
 ```
 
-　　反例只在内存替换字段。路径以数字开头时从 `observations` 的零基下标开始，以 `plan/` 开头时调整事前计划并同步其摘要，以 `facts/` 开头时调整独立观测，其余路径从窗口根开始。计划与恢复用例用 `task/`、`before/`、`after/` 分别指定任务和前后检查点。省略 `value` 表示移除观测。期望结果只用于复算结束后的比对。
+　　反例只在内存替换字段。路径以数字开头时从 `observations` 的零基下标开始，以 `plan/` 开头时调整事前计划并同步其摘要，以 `facts/` 开头时调整独立观测，其余路径从窗口根开始。计划与恢复用例用 `task/`、`before/`、`after/` 分别指定任务和前后检查点。`support/` 修改当前试次可用的复算模块。桌面用例用 `desktop/policy/`、`desktop/actions/`、`desktop/facts/` 区分规则、操作与独立观测。省略 `value` 表示移除对应项。期望结果只用于复算结束后的比对。

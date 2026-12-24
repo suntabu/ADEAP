@@ -11,6 +11,14 @@ internal static class Program
         Console.OutputEncoding = Encoding.UTF8;
         if (args is [var protocol, "--registration", var batch])
             return RegistrationReplay.Run(Path.GetFullPath(protocol), Path.GetFullPath(batch));
+        if (args is ["--inference", var scenarios])
+        {
+            var samples = JsonNode.Parse(File.ReadAllText(scenarios))!.AsArray();
+            var results = samples.Select(s => SystemReplay.Inference(s!.Required("policy"),
+                s!.Array("pairs").Items().Select(r=>(r.Text("key"), r.Text("baseline"), r.Text("candidate")))));
+            Console.WriteLine(JsonSerializer.Serialize(results));
+            return 0;
+        }
         if (args.Length != 1)
         {
             Console.Error.WriteLine("Pass the ADEAP directory as the only argument.");
@@ -18,7 +26,7 @@ internal static class Program
         }
 
         var root = Path.GetFullPath(args[0]);
-        var revision = File.Exists(Path.Combine(root, "examples", "core", "spec-revision.2026-12-23.6.json"))
+        var revision = File.Exists(Path.Combine(root, "examples", "core", "spec-revision.2026-12-24.2.json"))
             ? SpecFiles.PortableRevision
             : SpecFiles.PreviousRevision;
         var schema = new AdeapSchema(root, revision);

@@ -30,7 +30,7 @@ CHECKERS = {
     ("urn:adeap:checker:process-tests", "1"): "ProcessTestsRule",
 }
 VERIFIER_VERSION = "0.7.3"
-SPEC_REVISION = "2026-12-23.6"
+SPEC_REVISION = "2026-12-24.2"
 REFERENCE_IMPLEMENTATION = "urn:adeap:implementation:python-reference"
 
 
@@ -1520,6 +1520,8 @@ def check_support(package, document, reference=False):
         return "pass", "support_manifest_valid"
     require(document["schemaDigest"] == digest(package.schema), "support_schema_mismatch")
     require(document["version"] == VERIFIER_VERSION, "support_version_mismatch")
+    modules = package.schema["$defs"]["ImplementationSupport"]["properties"]["replayModules"]["items"]["enum"]
+    require(set(document.get("replayModules", [])) == set(modules), "support_module_dispatch_mismatch")
     require(set(document["capabilities"]) == {"local-evaluation", "formal-pairing"}, "support_capability_not_implemented")
     declared = {(entry["checkerId"], entry["version"]) for entry in document["checkers"]}
     require(len(declared) == len(document["checkers"]) and declared <= set(CHECKERS), "support_checker_not_registered")

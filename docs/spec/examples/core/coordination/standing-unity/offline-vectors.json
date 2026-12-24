@@ -76,7 +76,7 @@
           "file": "single.registration.evidence.json",
           "op": "replace",
           "path": "/registrationDigest",
-          "value": "sha256:427992b938ebb16e35ff6d7fb1f818b17f58fb16e9cfc6740bd4b4381b832eea"
+          "value": "sha256:7465e8b5b7b028d96d03dda09eec546451c6f013f87961a8ece473be599a414a"
         }
       ]
     },

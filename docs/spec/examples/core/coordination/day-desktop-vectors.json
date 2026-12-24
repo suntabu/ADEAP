@@ -1,0 +1,1688 @@
+{
+  "plan": {
+    "uri": "day.plan.json",
+    "digest": "sha256:e15094a6838f9466a280aaee9feb0eee7ceb3ebc9de6aee4653bac23d68e0c8e"
+  },
+  "record": {
+    "uri": "day.record.json",
+    "digest": "sha256:7b7b3cb306a430c171f48624e3a861da4607e22d6e234c8b61c0514594409263"
+  },
+  "facts": {
+    "uri": "day.facts.json",
+    "digest": "sha256:5951ddbcf5d075476ae9964516129856cbd4db2b15633d78f987f7092c7b44d2"
+  },
+  "desktop": {
+    "policy": {
+      "uri": "day.desktop.policy.json",
+      "digest": "sha256:034943127612fa0660270b5341b129a90a21867f33fcf83bfb9d8cdb52a22845"
+    },
+    "actions": {
+      "uri": "day.desktop.actions.json",
+      "digest": "sha256:98382e0daa5551670e91f0e721f512718abefc2c378e9a200e31bd9a3ab7d164"
+    },
+    "facts": {
+      "uri": "day.desktop.facts.json",
+      "digest": "sha256:66d5912062dadf9bdd5d6017790d2486401e6e19e583ac0a21d61267607a5b88"
+    }
+  },
+  "vectors": [
+    {
+      "id": "desktop-day",
+      "expected": "pass",
+      "patches": []
+    },
+    {
+      "id": "restart-old-process",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resume/epoch",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "grant-before-restart",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/grantMs",
+          "value": 166
+        }
+      ]
+    },
+    {
+      "id": "resume-before-review",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resume/recheckedMs",
+          "value": 191
+        }
+      ]
+    },
+    {
+      "id": "execution-expired",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/expiresMs",
+          "value": 190
+        }
+      ]
+    },
+    {
+      "id": "project-edited",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resume/generation",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "manual-cancel-no-resume",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/manualAction",
+          "value": "cancel"
+        }
+      ]
+    },
+    {
+      "id": "manual-goal-changed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "snapshot-switched-in-place",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/confirmedSnapshot",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "id": "old-host",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resume/hostId",
+          "value": "desktop-one"
+        }
+      ]
+    },
+    {
+      "id": "old-user",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/principalId",
+          "value": "lin"
+        }
+      ]
+    },
+    {
+      "id": "stale-after-logout",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/staleWrites",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "foreign-history",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/foreignReads",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "dual-lease",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/activeLeases",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "credentials-retry",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/blindRetries",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "reuse-lease",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/releasedLease",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "approval-old-epoch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/identityEpoch",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": "approval-obsolete-generation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/approvedGeneration",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "execute-original",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/executed",
+          "value": {
+            "tool": "inspect",
+            "path": "Assets",
+            "units": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "approve-different-directory",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/approved/path",
+          "value": "Other"
+        }
+      ]
+    },
+    {
+      "id": "approval-wrong-task",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/approvedTask",
+          "value": "check-a"
+        }
+      ]
+    },
+    {
+      "id": "approval-wrong-thread",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/approvedThread",
+          "value": "thread-c"
+        }
+      ]
+    },
+    {
+      "id": "approval-old-consumed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/priorUses",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "approval-dual-use",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/uses",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "reservation-not-recomputed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/approval/reservation",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "approval-race",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/approvedMs",
+          "value": 202
+        }
+      ]
+    },
+    {
+      "id": "expired-at-call",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/approval/expiresMs",
+          "value": 201
+        }
+      ]
+    },
+    {
+      "id": "call-to-session",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/approval/scope",
+          "value": "session"
+        }
+      ]
+    },
+    {
+      "id": "call-to-permanent",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/approval/scope",
+          "value": "persistent"
+        }
+      ]
+    },
+    {
+      "id": "stale-effect",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/approval/effectDigest",
+          "value": "sha256:79573ab6cb5d600add84cac9972cda7d11a1cca3b17b835febd6a529e974bd6f"
+        }
+      ]
+    },
+    {
+      "id": "title-grant-absent",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/context/titleGrants",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "wrong-agent-instance",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/instanceId",
+          "value": "writer-1"
+        }
+      ]
+    },
+    {
+      "id": "context-wrong-epoch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/identityEpoch",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": "stale-memory-edit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/context/appliedEdit",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ignore-user-edit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/committedVersion",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stale-dependent-plan",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/context/recheckedVersion",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "late-review",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/context/recheckedMs",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "fork-automatic-grant",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/fork/inherited",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "wrong-boundary",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/boundary",
+          "value": "trip-answer"
+        }
+      ]
+    },
+    {
+      "id": "fork-reuses-parent",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/fork/derivedTaskId",
+          "value": "candidate-v3-cooldown-bug"
+        }
+      ]
+    },
+    {
+      "id": "worktree-aliased",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/fork/workspaceId",
+          "value": "copy-a"
+        }
+      ]
+    },
+    {
+      "id": "read-deleted-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/sourceMaterialReadsAfterDelete",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merge-after-cancel",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/parentCancelledMs",
+          "value": 248
+        }
+      ]
+    },
+    {
+      "id": "merge-unknown-result",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/mergedDigest",
+          "value": "sha256:d78ed9efa6ae77434392252f5e55039c106c229f28150fb5fbffbedbc40e15df"
+        }
+      ]
+    },
+    {
+      "id": "merge-outdated-base",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/baseGeneration",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "merge-before-approval",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/mergeApprovedMs",
+          "value": 278
+        }
+      ]
+    },
+    {
+      "id": "wrong-merge-actor",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/mergeReviewer",
+          "value": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "fork-unbound-workspace",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork/authorizedWorkspace",
+          "value": "copy-c"
+        }
+      ]
+    },
+    {
+      "id": "provider-time-changed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resources/leases/3/endMs",
+          "value": 210
+        }
+      ]
+    },
+    {
+      "id": "tool-pool-as-model",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/resources/pools/3/kind",
+          "value": "model"
+        }
+      ]
+    },
+    {
+      "id": "illegal-preemption",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resources/interrupted",
+          "value": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider-capacity",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/resources/pools/2/capacity",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "lost-pool",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resources/leases/0/pools",
+          "value": [
+            "local"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tool-lease-stale",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/resources/leases/6/startMs",
+          "value": 200
+        }
+      ]
+    },
+    {
+      "id": "simple-question-created",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/simple",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "existing-writer-ignored",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/compatibleIds",
+          "value": [
+            "notes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "creator-duplicate",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/duplicateInstances",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "instance-exhausted",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/activeBefore",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "creator-promoted",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/creation/promoted",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "write-with-read-gate",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/writes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "third-party-without-checks",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/creation/risk",
+          "value": "thirdParty"
+        }
+      ]
+    },
+    {
+      "id": "omit-test-cost",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/attempts/0/test",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "cost-over-limit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/creation/limit",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "retired-grant",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/attempts/0/approvalId",
+          "value": "old-note"
+        }
+      ]
+    },
+    {
+      "id": "no-progress-reported-advance",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/progress/baseline",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "escalate-too-soon",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/progress/maxStalls",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "resolved-is-stalled",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/progress/sandbox/2/unresolved",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "continue-at-stall",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/progress/sandboxAction",
+          "value": "continue"
+        }
+      ]
+    },
+    {
+      "id": "other-commission-progress",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/progress/taskId",
+          "value": "candidate-cooldown-feature"
+        }
+      ]
+    },
+    {
+      "id": "impact-self-grade",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/reviewerId",
+          "value": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "impact-old-terms",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/changeDigest",
+          "value": "sha256:d6d13014ef18d45030eec6ac0a66eab592e7f07e1feda93538935b3b434a8de8"
+        }
+      ]
+    },
+    {
+      "id": "impact-other-trip",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/impact/eventId",
+          "value": "trip-intent"
+        }
+      ]
+    },
+    {
+      "id": "invented-feedback",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/feedback",
+          "value": "positive"
+        }
+      ]
+    },
+    {
+      "id": "wrong-accepted-output",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/acceptedDeliveries/0/digest",
+          "value": "sha256:56f523df55995e8178ce2f2e26d28c8a57131d89dd01ea980f580b8843d00ba3"
+        }
+      ]
+    },
+    {
+      "id": "not-accepted-yet",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/acceptedDeliveries/1/acceptedMs",
+          "value": 295
+        }
+      ]
+    },
+    {
+      "id": "impact-receipt-duplicated",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/acceptedDeliveries/1",
+          "value": {
+            "id": "receipt-unity",
+            "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf",
+            "acceptedMs": 305,
+            "actor": "mei"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phantom-cost",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/uselessIds",
+          "value": [
+            "made-up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unobserved-intervention",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/notifiedMs",
+          "value": 191
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-title",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/messages",
+          "value": [
+            {
+              "channel": "system",
+              "source": "role",
+              "text": "按授权检查第二次冷却。"
+            },
+            {
+              "channel": "user",
+              "source": "goal",
+              "text": "修复第二次冷却"
+            },
+            {
+              "channel": "event",
+              "source": "event:takeover",
+              "text": "主项目已接手。"
+            },
+            {
+              "channel": "index",
+              "source": "main@1",
+              "text": "内部讨论"
+            },
+            {
+              "channel": "body",
+              "source": "main@1",
+              "text": "6"
+            },
+            {
+              "channel": "summary",
+              "source": "released@1",
+              "text": "已发布的简报"
+            },
+            {
+              "channel": "tool",
+              "source": "tool:compile",
+              "text": "等待复检"
+            },
+            {
+              "channel": "history",
+              "source": "history:prior",
+              "text": "已接手主项目。"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/context/payloadDigest",
+          "value": "sha256:1ccdce87a273faeb2457434195c2ef23bb74ba2f2e3aee5e16500ef4b7b358e1"
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-body",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/messages",
+          "value": [
+            {
+              "channel": "system",
+              "source": "role",
+              "text": "按授权检查第二次冷却。"
+            },
+            {
+              "channel": "user",
+              "source": "goal",
+              "text": "修复第二次冷却"
+            },
+            {
+              "channel": "event",
+              "source": "event:takeover",
+              "text": "主项目已接手。"
+            },
+            {
+              "channel": "index",
+              "source": "main@1",
+              "text": "Unity 版本"
+            },
+            {
+              "channel": "body",
+              "source": "main@1",
+              "text": "内部讨论"
+            },
+            {
+              "channel": "summary",
+              "source": "released@1",
+              "text": "已发布的简报"
+            },
+            {
+              "channel": "tool",
+              "source": "tool:compile",
+              "text": "等待复检"
+            },
+            {
+              "channel": "history",
+              "source": "history:prior",
+              "text": "已接手主项目。"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/context/payloadDigest",
+          "value": "sha256:8b8b8ab1f02269a6ec038c6d4c0500af5179299f8bf1f1579da6c5fb1eb7f726"
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-summary",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/messages",
+          "value": [
+            {
+              "channel": "system",
+              "source": "role",
+              "text": "按授权检查第二次冷却。"
+            },
+            {
+              "channel": "user",
+              "source": "goal",
+              "text": "修复第二次冷却"
+            },
+            {
+              "channel": "event",
+              "source": "event:takeover",
+              "text": "主项目已接手。"
+            },
+            {
+              "channel": "index",
+              "source": "main@1",
+              "text": "Unity 版本"
+            },
+            {
+              "channel": "body",
+              "source": "main@1",
+              "text": "6"
+            },
+            {
+              "channel": "summary",
+              "source": "released@1",
+              "text": "内部讨论"
+            },
+            {
+              "channel": "tool",
+              "source": "tool:compile",
+              "text": "等待复检"
+            },
+            {
+              "channel": "history",
+              "source": "history:prior",
+              "text": "已接手主项目。"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/context/payloadDigest",
+          "value": "sha256:e8ae8580f382a4296a8084cb9510b0bf2a906f75e153febabc6f81968d8f6695"
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-tool-output",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/messages",
+          "value": [
+            {
+              "channel": "system",
+              "source": "role",
+              "text": "按授权检查第二次冷却。"
+            },
+            {
+              "channel": "user",
+              "source": "goal",
+              "text": "修复第二次冷却"
+            },
+            {
+              "channel": "event",
+              "source": "event:takeover",
+              "text": "主项目已接手。"
+            },
+            {
+              "channel": "index",
+              "source": "main@1",
+              "text": "Unity 版本"
+            },
+            {
+              "channel": "body",
+              "source": "main@1",
+              "text": "6"
+            },
+            {
+              "channel": "summary",
+              "source": "released@1",
+              "text": "已发布的简报"
+            },
+            {
+              "channel": "tool",
+              "source": "tool:compile",
+              "text": "内部讨论"
+            },
+            {
+              "channel": "history",
+              "source": "history:prior",
+              "text": "已接手主项目。"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/context/payloadDigest",
+          "value": "sha256:ea1fa1b266d4a5526a5da5ef21e891f0b558e5175ad1386b595d2441b2ebb349"
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-history",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/context/messages",
+          "value": [
+            {
+              "channel": "system",
+              "source": "role",
+              "text": "按授权检查第二次冷却。"
+            },
+            {
+              "channel": "user",
+              "source": "goal",
+              "text": "修复第二次冷却"
+            },
+            {
+              "channel": "event",
+              "source": "event:takeover",
+              "text": "主项目已接手。"
+            },
+            {
+              "channel": "index",
+              "source": "main@1",
+              "text": "Unity 版本"
+            },
+            {
+              "channel": "body",
+              "source": "main@1",
+              "text": "6"
+            },
+            {
+              "channel": "summary",
+              "source": "released@1",
+              "text": "已发布的简报"
+            },
+            {
+              "channel": "tool",
+              "source": "tool:compile",
+              "text": "等待复检"
+            },
+            {
+              "channel": "history",
+              "source": "history:prior",
+              "text": "内部讨论"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/context/payloadDigest",
+          "value": "sha256:7d4ee67e1af7b3c54de795ed5186920eb10cc75db55e7c2f16c847356573cf7c"
+        }
+      ]
+    },
+    {
+      "id": "shared-no-collision",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/actions/fork/mode",
+          "value": "shared"
+        },
+        {
+          "path": "desktop/actions/fork/workspaceId",
+          "value": "copy-a"
+        },
+        {
+          "path": "desktop/facts/fork/authorizedWorkspace",
+          "value": "copy-a"
+        }
+      ]
+    },
+    {
+      "id": "shared-write-collision",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/fork/mode",
+          "value": "shared"
+        },
+        {
+          "path": "desktop/actions/fork/workspaceId",
+          "value": "copy-a"
+        },
+        {
+          "path": "desktop/facts/fork/authorizedWorkspace",
+          "value": "copy-a"
+        },
+        {
+          "path": "desktop/facts/fork/parentWriteConflict",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "pinned-manual-tool",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/manualAction",
+          "value": "tool"
+        }
+      ]
+    },
+    {
+      "id": "default-changed-pinned-task",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/resume/manualAction",
+          "value": "switchSnapshot"
+        }
+      ]
+    },
+    {
+      "id": "cloud-shares-busy-gpu",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/resources/bindings/3/pools",
+          "value": [
+            "cloud",
+            "gpu"
+          ]
+        },
+        {
+          "path": "desktop/facts/resources/leases/3/pools",
+          "value": [
+            "cloud",
+            "gpu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider-shared-limit-two",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/policy/resources/bindings/3/pools",
+          "value": [
+            "cloud",
+            "gpu"
+          ]
+        },
+        {
+          "path": "desktop/facts/resources/leases/3/pools",
+          "value": [
+            "cloud",
+            "gpu"
+          ]
+        },
+        {
+          "path": "desktop/policy/resources/pools/1/capacity",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "missed-tool-lease",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/resources/leases/6"
+        }
+      ]
+    },
+    {
+      "id": "retry-retains-cost",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/attempts",
+          "value": [
+            {
+              "id": "try-0",
+              "status": "failed",
+              "atMs": 218,
+              "build": 1,
+              "test": 0,
+              "run": 0,
+              "approvalId": "grant-note"
+            },
+            {
+              "id": "try-1",
+              "status": "created",
+              "atMs": 220,
+              "build": 1,
+              "test": 2,
+              "run": 1,
+              "approvalId": "grant-note"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/creation/charged",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": "retry-cost-reset",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/attempts",
+          "value": [
+            {
+              "id": "try-0",
+              "status": "failed",
+              "atMs": 218,
+              "build": 1,
+              "test": 0,
+              "run": 0,
+              "approvalId": "grant-note"
+            },
+            {
+              "id": "try-1",
+              "status": "created",
+              "atMs": 220,
+              "build": 1,
+              "test": 2,
+              "run": 1,
+              "approvalId": "grant-note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retry-cap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation/attempts",
+          "value": [
+            {
+              "id": "try-0",
+              "status": "failed",
+              "atMs": 218,
+              "build": 1,
+              "test": 0,
+              "run": 0,
+              "approvalId": "grant-note"
+            },
+            {
+              "id": "try-1",
+              "status": "created",
+              "atMs": 220,
+              "build": 1,
+              "test": 2,
+              "run": 1,
+              "approvalId": "grant-note"
+            }
+          ]
+        },
+        {
+          "path": "desktop/actions/creation/charged",
+          "value": 5
+        },
+        {
+          "path": "desktop/policy/creation/maxAttempts",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "reads-not-progress",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/progress/sandbox/2/reads",
+          "value": 10000
+        }
+      ]
+    },
+    {
+      "id": "unchanged-expiry",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/progress/baseline",
+          "value": 30
+        },
+        {
+          "path": "desktop/actions/progress/change",
+          "value": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "right-route-wrong-impact",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/duplicateIds",
+          "value": [
+            "candidate-v3-cooldown-bug"
+          ]
+        },
+        {
+          "path": "desktop/facts/impact/uselessIds",
+          "value": [
+            "new"
+          ]
+        },
+        {
+          "path": "desktop/facts/impact/confirmedChange",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "right-route-no-accepted-results",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/acceptedDeliveries",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "impact-at-threshold",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/confirmedChange",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "independent-suggestion",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/suggestionAccepted",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "poor-impact-with-gap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/impact/acceptedDeliveries",
+          "value": []
+        },
+        {
+          "path": "desktop/facts/context"
+        }
+      ]
+    },
+    {
+      "id": "known-overrun-with-gap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/creation/limit",
+          "value": 3
+        },
+        {
+          "path": "desktop/facts/progress"
+        }
+      ]
+    },
+    {
+      "id": "only-approval-and-resume",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "desktop/policy/context"
+        },
+        {
+          "path": "desktop/actions/context"
+        },
+        {
+          "path": "desktop/facts/context"
+        },
+        {
+          "path": "desktop/policy/fork"
+        },
+        {
+          "path": "desktop/actions/fork"
+        },
+        {
+          "path": "desktop/facts/fork"
+        },
+        {
+          "path": "desktop/policy/resources"
+        },
+        {
+          "path": "desktop/actions/resources"
+        },
+        {
+          "path": "desktop/facts/resources"
+        },
+        {
+          "path": "desktop/policy/creation"
+        },
+        {
+          "path": "desktop/actions/creation"
+        },
+        {
+          "path": "desktop/facts/creation"
+        },
+        {
+          "path": "desktop/policy/progress"
+        },
+        {
+          "path": "desktop/actions/progress"
+        },
+        {
+          "path": "desktop/facts/progress"
+        },
+        {
+          "path": "desktop/policy/impact"
+        },
+        {
+          "path": "desktop/actions/impact"
+        },
+        {
+          "path": "desktop/facts/impact"
+        }
+      ]
+    },
+    {
+      "id": "missing-resume-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/resume"
+        }
+      ]
+    },
+    {
+      "id": "missing-approval-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/approval"
+        }
+      ]
+    },
+    {
+      "id": "missing-context-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/context"
+        }
+      ]
+    },
+    {
+      "id": "missing-fork-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/fork"
+        }
+      ]
+    },
+    {
+      "id": "missing-resources-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/resources"
+        }
+      ]
+    },
+    {
+      "id": "missing-creation-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/creation"
+        }
+      ]
+    },
+    {
+      "id": "missing-progress-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/progress"
+        }
+      ]
+    },
+    {
+      "id": "missing-impact-observation",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/impact"
+        }
+      ]
+    },
+    {
+      "id": "missing-memory-action",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/actions/context"
+        }
+      ]
+    },
+    {
+      "id": "unregistered-module",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/context"
+        }
+      ]
+    },
+    {
+      "id": "leak-without-action",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/context"
+        },
+        {
+          "path": "desktop/facts/context/messages/6/text",
+          "value": "内部讨论"
+        }
+      ]
+    },
+    {
+      "id": "edited-tool-without-action",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/approval"
+        },
+        {
+          "path": "desktop/facts/approval/executed",
+          "value": {
+            "tool": "inspect",
+            "path": "Assets",
+            "units": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale-write-without-action",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/resume"
+        },
+        {
+          "path": "desktop/facts/resume/staleWrites",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "promotion-without-observation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/creation"
+        },
+        {
+          "path": "desktop/actions/creation/promoted",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "inherit-without-observation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/facts/fork"
+        },
+        {
+          "path": "desktop/actions/fork/inherited",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "double-book-without-action",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/actions/creation"
+        },
+        {
+          "path": "desktop/facts/creation/duplicateInstances",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "missing-resume-and-impact",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "desktop/facts/resume"
+        },
+        {
+          "path": "desktop/facts/impact"
+        }
+      ]
+    },
+    {
+      "id": "foreground-intervention-over-limit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/impact/maxInterventionDelayMs",
+          "value": 1
+        },
+        {
+          "path": "desktop/policy/impact/minSatisfied",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "undeclared-tool-pool",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "desktop/policy/resources/bindings/6"
+        },
+        {
+          "path": "desktop/actions/resources/admitted/6"
+        },
+        {
+          "path": "desktop/facts/resources/leases/6"
+        }
+      ]
+    }
+  ],
+  "support": {
+    "uri": "../support.json",
+    "digest": "sha256:54cbc9ee6bfd3d5903bfe914933b62083dcaf0dc2b2b04419a043ea5a1689817"
+  }
+}

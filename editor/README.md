@@ -56,7 +56,7 @@ dotnet test ADEAPEditor.slnx
 dotnet publish src/ADEAPEditor.Desktop --configuration Release --runtime win-x64 --self-contained true
 ```
 
-编辑器直接嵌入仓库的 [Schema](../docs/spec/schemas/protocol.schema.json) 和 [规范修订](../docs/spec/examples/core/spec-revision.2026-12-23.6.json)。测试与编辑器使用同一套 [示例](../docs/spec/examples/core/README.md)。打开包时核对入口的 `spec`，修订不符的快照无法通过核验。
+编辑器直接嵌入仓库的 [Schema](../docs/spec/schemas/protocol.schema.json) 和 [规范修订](../docs/spec/examples/core/spec-revision.2026-12-24.2.json)。测试与编辑器使用同一套 [示例](../docs/spec/examples/core/README.md)。打开包时核对入口的 `spec`，修订不符的快照无法通过核验。
 
 也可打开[记忆整理 Agent](../docs/spec/examples/core/agents/memory-organizer/agent.manifest.json) 或[全局助理](../docs/spec/examples/core/coordination/workflow/coordinator/agent.manifest.json)。
 

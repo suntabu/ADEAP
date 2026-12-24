@@ -451,13 +451,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:0a51fdb7cc6e78bb6c0d5deaa874008f66549595e9acf483328cbd1640ef80d7"
+          "value": "sha256:4a11ef54a31e7656fe37b29290eb32b9361070e7be498af952b30a66cb1728e4"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:0a51fdb7cc6e78bb6c0d5deaa874008f66549595e9acf483328cbd1640ef80d7"
+          "value": "sha256:4a11ef54a31e7656fe37b29290eb32b9361070e7be498af952b30a66cb1728e4"
         }
       ]
     },
@@ -574,13 +574,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:1d290904570ce5044c9cafccc9342906f65950b70bfe66fb3cb36d6683d1b90d"
+          "value": "sha256:5202b3c89b62eaf326922b80d9246c56e32f8d204f2eadacbaceba1a9bc74e7a"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:1d290904570ce5044c9cafccc9342906f65950b70bfe66fb3cb36d6683d1b90d"
+          "value": "sha256:5202b3c89b62eaf326922b80d9246c56e32f8d204f2eadacbaceba1a9bc74e7a"
         }
       ],
       "expected": {
@@ -601,13 +601,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:1557adb2d954eb47865dbb41242f38c826987a4cbcbcfd29282c3c9d96a61ca7"
+          "value": "sha256:cdab61f8afd6d409b6eaac77bc801314881c19790c9010b540c8d36399163c8f"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:1557adb2d954eb47865dbb41242f38c826987a4cbcbcfd29282c3c9d96a61ca7"
+          "value": "sha256:cdab61f8afd6d409b6eaac77bc801314881c19790c9010b540c8d36399163c8f"
         }
       ],
       "expected": {
@@ -628,19 +628,64 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:35bcd4a0f54d4e7d44c6082dad55cd0231610536bd6058a56ffd6112e18d9423"
+          "value": "sha256:8e602803a1bbb1d162efc73ed11dff4176d6558b107293f7f7397526e05de317"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:35bcd4a0f54d4e7d44c6082dad55cd0231610536bd6058a56ffd6112e18d9423"
+          "value": "sha256:8e602803a1bbb1d162efc73ed11dff4176d6558b107293f7f7397526e05de317"
         }
       ],
       "expected": {
         "outcome": "insufficient_evidence",
         "reason": "required_evidence_missing"
       }
+    },
+    {
+      "id": "false-significance-status",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_inference_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/inference/status",
+          "value": "significant"
+        }
+      ]
+    },
+    {
+      "id": "false-significance-denominator",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_inference_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/inference/denominator",
+          "value": "32"
+        }
+      ]
+    },
+    {
+      "id": "false-significance-wins",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_inference_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/inference/wins",
+          "value": 5
+        }
+      ]
     }
   ]
 }

@@ -633,7 +633,7 @@
       "triggerId": "daily-brief",
       "zone": "Asia/Shanghai",
       "calendarId": "studio-demo",
-      "rulesVersion": "example-1",
+      "rulesVersion": "host-2026-12-24",
       "firstDate": "2026-11-27",
       "lastDate": "2026-12-01",
       "localTime": "09:00",
@@ -695,7 +695,24 @@
       "signal-4",
       "signal-5",
       "signal-6"
-    ]
+    ],
+    "assurance": {
+      "zones": {
+        "uri": "day.zones.json",
+        "digest": "sha256:fb8107402f0e150996a697556e152096eb6ffef0ef351e645b5d83cfca6aabfb"
+      },
+      "trigger": {
+        "uri": "day.trigger.json",
+        "digest": "sha256:2f3cf0308660ae73403561fcc11f81e71ec0f3dcac399f6980b88f44bceb96ea"
+      },
+      "compatibilitySuite": {
+        "uri": "workflow/release-writer/suite.json",
+        "digest": "sha256:197f56ef4f8e81df0ee40a3936e4f529faaa7058f70a6208de34337411739e25"
+      },
+      "reviewerId": "qa",
+      "reminderComplaint": "repeat-complaint-1",
+      "feedbackId": "correction-1"
+    }
   },
   "fromAt": "2026-11-27T07:00:00Z",
   "termsDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc"

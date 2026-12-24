@@ -1,15 +1,15 @@
 {
   "plan": {
     "uri": "day.plan.json",
-    "digest": "sha256:808aceea330f34725425523ff3da874e5e949fdafa6202794377dcfdeb4a73cd"
+    "digest": "sha256:e15094a6838f9466a280aaee9feb0eee7ceb3ebc9de6aee4653bac23d68e0c8e"
   },
   "record": {
     "uri": "day.record.json",
-    "digest": "sha256:ed4438c8b87966ada8eb8b71b47548bc1998dc7ed60f3e0c3556d9afba71aab4"
+    "digest": "sha256:7b7b3cb306a430c171f48624e3a861da4607e22d6e234c8b61c0514594409263"
   },
   "facts": {
     "uri": "day.facts.json",
-    "digest": "sha256:fa59b4dbebb6effd1f053149638df59d9085c718d0f580b8a22db9424814a2bd"
+    "digest": "sha256:5951ddbcf5d075476ae9964516129856cbd4db2b15633d78f987f7092c7b44d2"
   },
   "vectors": [
     {
@@ -762,5 +762,9 @@
         }
       ]
     }
-  ]
+  ],
+  "support": {
+    "uri": "../support.json",
+    "digest": "sha256:54cbc9ee6bfd3d5903bfe914933b62083dcaf0dc2b2b04419a043ea5a1689817"
+  }
 }

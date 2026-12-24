@@ -51,6 +51,38 @@ def check_snapshots():
             print(name, "snapshot digests and policy difference verified")
 
 
+def check_desktop_metrics(rows):
+    # Language agreement alone would miss the same scoring mistake in both implementations.
+    cases = {row["id"]: row for row in rows}
+    for key, score in (("desktop-day", 6), ("right-route-wrong-impact", 3),
+                       ("impact-at-threshold", 5), ("independent-suggestion", 7), ("poor-impact-with-gap", 4)):
+        row = cases[key]
+        metrics = row["desktop"]
+        if (row["correct"], row["total"], metrics["satisfied"], metrics["total"]) != (6, 6, score, 7):
+            raise ValueError(f"Unexpected routing or impact score for {key}")
+    gap = cases["missing-impact-observation"]["desktop"]
+    if gap["missing"] != ["impact"] or "satisfied" in gap:
+        raise ValueError("Missing impact evidence must not produce a score")
+    if (cases["retry-retains-cost"]["desktop"]["creationUnits"] != 5
+            or cases["unchanged-expiry"]["desktop"]["change"] != "unchanged"
+            or cases["reads-not-progress"]["desktop"]["stalls"] != 2):
+        raise ValueError("Desktop cost or progress accounting changed")
+
+
+def check_assurance_metrics(rows):
+    cases = {row["id"]: row for row in rows}
+    if cases["independent-day"]["assurance"] != {"missing": [], "started": 1}:
+        raise ValueError("Calendar preview is not an execution receipt")
+    if cases["execution-not-observed"]["compliance"] != "insufficient_evidence":
+        raise ValueError("An unobserved start cannot certify compliance")
+    if cases["execution-not-observed"]["assurance"] != {"missing": ["startup"], "started": None}:
+        raise ValueError("A missing startup log cannot count as zero starts")
+    if cases["start-known-absent"]["delivered"] != 2 or cases["known-violation-without-clock"]["outcome"] != "fail":
+        raise ValueError("Independent facts were lost during supplemental replay")
+    if cases["unsupported-daily-memory"].get("modules") != ["daily.memory"]:
+        raise ValueError("Unsupported module was not identified")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", action="store_true", help="Also check both Git newline modes")
@@ -73,12 +105,17 @@ def main():
         raise ValueError("Coordination disagreement")
     print("Coordination:", len(py))
     for name in ("day-vectors.json", "day-extension-vectors.json",
-                 "day-unified-vectors.json", "day-safety-vectors.json"):
+                 "day-unified-vectors.json", "day-safety-vectors.json", "day-desktop-vectors.json",
+                 "day-assurance-vectors.json"):
         day = "docs/spec/examples/core/coordination/" + name
         day_python = json.loads(run(*PY, fixtures + "verify_adeap_coordination.py", day))
         day_cs = json.loads(run("dotnet", "run", "--file", fixtures + "verify_adeap_coordination.cs", "--", day))
         if not day_python or day_python != day_cs:
             raise ValueError("Coordination window disagreement")
+        if name == "day-desktop-vectors.json":
+            check_desktop_metrics(day_python)
+        if name == "day-assurance-vectors.json":
+            check_assurance_metrics(day_python)
         print(name, len(day_python))
     print(run(*PY, fixtures + "test_coordination_control.py"))
     print(run(*PY, fixtures + "test_coordination_decisions.py"))
@@ -86,6 +123,7 @@ def main():
     print("Registration:", len(run(*PY, "evaluation/independent/compare_registration.py").splitlines()))
     report = json.loads(run(*PY, "evaluation/independent/compare.py"))
     print("Independent:", report["outcomesAndReasonsAgreed"], "/", report["cases"])
+    print("System inference:", report["inferenceChecks"])
     print("Historical controls:", len(json.loads(run(*PY, "archive/fixtures/AdeapUnityCooldown/verify_app_cooldown_demo.py"))))
     result = run(*PY, fixtures + "verify_adeap_documents.py").splitlines()
     print(*result[:4], result[-1], sep="\n")

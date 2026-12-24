@@ -25,7 +25,7 @@ SIDES = ("baseline", "candidate")
 MISSING = "required_evidence_missing"
 UNSUPPORTED_CHECKER = "unsupported_checker"
 LEGACY_REVISION = "2026-11-27.2"
-ACTIVE_REVISION = "2026-12-23.6"
+ACTIVE_REVISION = "2026-12-24.2"
 
 
 class EvidenceError(Exception):
@@ -664,6 +664,36 @@ def check_deliveries(view, plan_path, case, run_path, run):
     return "pass", None
 
 
+def system_inference(policy, pairs):
+    """One prespecified directional test. A window is the unit, not each delivery."""
+    if policy["method"] == "none":
+        return {"status": "not_requested"}
+    units = policy["units"]
+    if (not 1 <= len(pairs) <= 4096 or len(pairs) != len(units) or
+            len(set(row["unitId"] for row in units)) != len(units) or
+            {row["caseKey"] for row in units} != set(pairs)):
+        return {"status": "invalid_units"}
+    wins = losses = unknown = 0
+    for baseline, candidate in pairs.values():
+        if "unknown" in (baseline, candidate):
+            unknown += 1
+        elif baseline != candidate:
+            wins += candidate == "pass"
+            losses += baseline == "pass"
+    counts = dict(wins=wins, losses=losses, unknown=unknown)
+    if unknown:
+        return dict(status="insufficient_evidence", **counts)
+    n = wins + losses
+    term = tail = 1
+    for i in range(1, losses + 1):
+        term = term * (n - i + 1) // i
+        tail += term
+    denominator = 1 << n
+    significant = tail * 10000 <= policy["alphaBasisPoints"] * denominator
+    return dict(status="significant" if significant else "not_significant",
+                numerator=str(tail), denominator=str(denominator), **counts)
+
+
 def evaluate_system(view, base):
     report_path = view.path(view.suite / "offline-vectors.json", base[0])
     report = view.read(report_path)
@@ -750,6 +780,11 @@ def evaluate_system(view, base):
     )
     if metering_missing or unknown_windows > plan["thresholds"]["maxUnknown"] or lower < min_gain * windows:
         return "insufficient_evidence", UNSUPPORTED_CHECKER if checker_blocked else MISSING
+    if view.revision == ACTIVE_REVISION:
+        pairs = dict(zip(cases, zip(verdicts["baseline"], verdicts["candidate"], strict=True), strict=True))
+        inference = system_inference(plan["inference"], pairs)
+        require(inference["status"] != "invalid_units", "invalid_sampling_units")
+        require(inference == report["inference"], "reported_inference_mismatch")
     return "established", "criteria_met"
 
 

@@ -17,7 +17,7 @@ import rfc8785
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
 HISTORICAL = ("2026-11-27.1", "2026-11-27.2")
-PROFILES = ("2026-12-23.6", "2026-11-27.2")
+PROFILES = ("2026-12-24.2", "2026-11-27.2")
 SUITES = {
     "system-pairing": Path("examples/core/coordination/system-pairing/offline-vectors.json"),
     "operational-assurance": Path("examples/core/operational-assurance/offline-vectors.json"),
@@ -63,7 +63,7 @@ def blind_package(source, package):
 def check_revision(source):
     revision = next((value for value in PROFILES if (source / f"examples/core/spec-revision.{value}.json").is_file()), None)
     if revision is None:
-        raise ValueError("Expected ADEAP 0.7 revision 2026-11-27.2 or 2026-12-23.6")
+        raise ValueError("Expected ADEAP 0.7 revision 2026-11-27.2 or 2026-12-24.2")
     record = json.loads((source / f"examples/core/spec-revision.{revision}.json").read_bytes())
     prose = (source / "protocol.md").read_bytes()
     schema = json.loads((source / "schemas/protocol.schema.json").read_bytes())
@@ -146,7 +146,20 @@ def main():
         expected_keys = oracle.keys()
         python = read_rows(invoke([sys.executable, "-B", str(HERE / "verify.py"), str(package)]), expected_keys, "Python")
         csharp = read_rows(invoke(["dotnet", str(build / "AdeapIndependent.dll"), str(package)]), expected_keys, "C#")
-    report = {"specRevision": revision, **compare(oracle, python, csharp)}
+        inference_count = 0
+        if revision["revision"] == PROFILES[0]:
+            from verify import system_inference
+            samples = json.loads((source / "examples/core/coordination/system-pairing/inference-vectors.json").read_text(encoding="utf8"))["samples"]
+            expected = [s.pop("expected") for s in samples]
+            test_input = temporary / "inference.json"
+            test_input.write_text(json.dumps(samples), encoding="utf8")
+            actual = json.loads(invoke(["dotnet", str(build / "AdeapIndependent.dll"), "--inference", str(test_input)]))
+            replay = [system_inference(s["policy"], {p["key"]: (p["baseline"], p["candidate"]) for p in s["pairs"]})
+                      for s in samples]
+            if not samples or replay != expected or actual != expected:
+                raise ValueError("Independent paired inference mismatch")
+            inference_count = len(samples)
+    report = {"specRevision": revision, "inferenceChecks": inference_count, **compare(oracle, python, csharp)}
     # Write UTF-8 even when stdout is redirected by a Windows shell.
     sys.stdout.buffer.write((json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return int(bool(report["disagreements"] or report["oracleMismatches"]))

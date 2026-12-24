@@ -3835,8 +3835,8 @@
           ],
           "checkers": [],
           "spec": {
-            "uri": "spec-revision.2026-12-23.6.json",
-            "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+            "uri": "spec-revision.2026-12-24.2.json",
+            "digest": "sha256:c870096fecda29747f3187b82f50a4a5fb6739d2ce91dd83c22d35ac839ceb1c"
           }
         }
       },
@@ -4720,7 +4720,7 @@
       "fixture": "formal-paired-trusted",
       "mutations": [
         {
-          "file": "core/spec-revision.2026-12-23.6.json",
+          "file": "core/spec-revision.2026-12-24.2.json",
           "pointer": "/normativeDocumentDigest",
           "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         }
@@ -4736,7 +4736,7 @@
       "fixture": "single-registered",
       "mutations": [
         {
-          "file": "core/spec-revision.2026-12-23.6.json",
+          "file": "core/spec-revision.2026-12-24.2.json",
           "pointer": "/normativeDocumentDigest",
           "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         }
@@ -4745,6 +4745,54 @@
       "expected": [
         "insufficient_evidence",
         "report_ineligible"
+      ]
+    },
+    {
+      "id": "reference-missing-replay-module",
+      "check": "support",
+      "source": "core/support.json",
+      "mutations": [
+        {
+          "file": "core/support.json",
+          "pointer": "/replayModules",
+          "value": [
+            "coordination",
+            "daily",
+            "continuity",
+            "compatibility",
+            "experience",
+            "improvement",
+            "attention",
+            "calendar",
+            "trigger",
+            "desktop.resume",
+            "desktop.approval",
+            "desktop.context",
+            "desktop.fork",
+            "desktop.resources",
+            "desktop.creation",
+            "desktop.progress",
+            "desktop.impact",
+            "daily.signals",
+            "daily.slots",
+            "daily.approvals",
+            "daily.dialogue",
+            "daily.memory",
+            "daily.context",
+            "daily.creation",
+            "daily.recovery",
+            "daily.delivery",
+            "daily.feedback",
+            "continuity.catalog",
+            "continuity.maintenance",
+            "continuity.model",
+            "continuity.disclosure"
+          ]
+        }
+      ],
+      "expected": [
+        "invalid",
+        "support_module_dispatch_mismatch"
       ]
     }
   ],
