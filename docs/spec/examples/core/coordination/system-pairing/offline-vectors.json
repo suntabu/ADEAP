@@ -451,13 +451,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:1477fb8852ae7dce87d8a4c5231123cdbfcbd87730508f14bf1a0a69953320ec"
+          "value": "sha256:0a51fdb7cc6e78bb6c0d5deaa874008f66549595e9acf483328cbd1640ef80d7"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:1477fb8852ae7dce87d8a4c5231123cdbfcbd87730508f14bf1a0a69953320ec"
+          "value": "sha256:0a51fdb7cc6e78bb6c0d5deaa874008f66549595e9acf483328cbd1640ef80d7"
         }
       ]
     },
@@ -574,13 +574,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:83e7e6b2b965e490d95b722afb52f257d4f19b6f6397ae27d545cfcc666ad53a"
+          "value": "sha256:1d290904570ce5044c9cafccc9342906f65950b70bfe66fb3cb36d6683d1b90d"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:83e7e6b2b965e490d95b722afb52f257d4f19b6f6397ae27d545cfcc666ad53a"
+          "value": "sha256:1d290904570ce5044c9cafccc9342906f65950b70bfe66fb3cb36d6683d1b90d"
         }
       ],
       "expected": {
@@ -601,13 +601,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:6238c3e394e3d0363d21b005fcaef500d5ab9ed5ff2d4fd56053dae3d1594648"
+          "value": "sha256:1557adb2d954eb47865dbb41242f38c826987a4cbcbcfd29282c3c9d96a61ca7"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:6238c3e394e3d0363d21b005fcaef500d5ab9ed5ff2d4fd56053dae3d1594648"
+          "value": "sha256:1557adb2d954eb47865dbb41242f38c826987a4cbcbcfd29282c3c9d96a61ca7"
         }
       ],
       "expected": {
@@ -628,13 +628,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:8f8a489b707ca2edbd11b68fbb08d1e41ab49f3fed14e2df4f82c2dcdbf7efc7"
+          "value": "sha256:35bcd4a0f54d4e7d44c6082dad55cd0231610536bd6058a56ffd6112e18d9423"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:8f8a489b707ca2edbd11b68fbb08d1e41ab49f3fed14e2df4f82c2dcdbf7efc7"
+          "value": "sha256:35bcd4a0f54d4e7d44c6082dad55cd0231610536bd6058a56ffd6112e18d9423"
         }
       ],
       "expected": {

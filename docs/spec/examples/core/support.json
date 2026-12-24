@@ -2,7 +2,7 @@
   "protocolVersion": "0.7",
   "implementationId": "urn:adeap:implementation:python-reference",
   "version": "0.7.3",
-  "schemaDigest": "sha256:7dfb660fd6fa51f0f574f1858742b670b350ddbfc9f4fe9f6bd2e56496665543",
+  "schemaDigest": "sha256:2f2958e1ad2101f3fad49dd524a8e87aea5d1c5b3011a62c56dbdf1900ae9047",
   "capabilities": [
     "local-evaluation",
     "formal-pairing"
@@ -18,7 +18,7 @@
     }
   ],
   "spec": {
-    "uri": "spec-revision.2026-12-20.1.json",
-    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+    "uri": "spec-revision.2026-12-23.6.json",
+    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
   }
 }

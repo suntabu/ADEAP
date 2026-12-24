@@ -1,0 +1,85 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentSnapshot",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:temporary-release-writer"
+  },
+  "snapshotId": "v1",
+  "effectiveConfiguration": {
+    "capability": {
+      "capabilityId": "urn:example:capability:release-notes",
+      "description": "根据获准的测试事实生成面向策划的简短说明。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "requirement": {
+            "type": "string"
+          },
+          "acceptanceCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "requirement",
+          "acceptanceCriteria"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "agentType": "general",
+    "responsibilities": [
+      {
+        "responsibilityId": "explain",
+        "description": "只说明已验证的改动，未核实的结果明确标记。"
+      }
+    ],
+    "settings": {
+      "model": {
+        "modelId": "urn:example:model:local-strong",
+        "parameters": {
+          "temperature": 0,
+          "reasoningEffort": "high",
+          "maxOutputTokens": 2000
+        },
+        "binding": {
+          "resourceId": "local-model/strong",
+          "version": "2026-11-23-fixed"
+        }
+      },
+      "prompt": {
+        "renderer": {
+          "uri": "../../../agents/shared/renderer.json",
+          "digest": "sha256:b6dc82a3501c51d96aa9322c6fc968b04aaec8fec32def05cd98150b1ef5519e"
+        },
+        "templates": {
+          "uri": "templates.json",
+          "digest": "sha256:ad639e60ec462df4d4580651d2591a836967dedeb5eb760f60589138742f9b51"
+        },
+        "maxInputTokens": 10000,
+        "templateIds": [
+          "release-note"
+        ]
+      },
+      "tools": [],
+      "maxModelRounds": 6,
+      "parameters": {}
+    }
+  },
+  "createdAt": "2026-11-23T00:00:00Z"
+}

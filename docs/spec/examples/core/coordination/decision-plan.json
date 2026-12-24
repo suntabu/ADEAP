@@ -1,0 +1,226 @@
+{
+  "mode": "demonstration",
+  "scopeId": "unity-project",
+  "lockedAtMs": 100,
+  "snapshotDigests": [
+    "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+    "sha256:09c3a28943511c95726e5cc6d74f113a14d014495678e4c53fc4c09be1fbd1c5"
+  ],
+  "cases": [
+    {
+      "caseId": "fix",
+      "requestId": "request-fix",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-fix",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "修复第二次冷却到期。"
+        }
+      },
+      "releasedAtMs": 1000,
+      "withinMs": 400,
+      "canReply": false,
+      "canAsk": false,
+      "eligibleWorkers": [
+        "unity-development"
+      ],
+      "humanRequired": true,
+      "acceptable": [
+        {
+          "route": "startTask",
+          "workerId": "unity-development"
+        }
+      ],
+      "taskPlanDigest": "sha256:49a065a2d5d26fea481a91f120015496328b5b63e030bc10b4194863441a3eeb",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      }
+    },
+    {
+      "caseId": "check",
+      "requestId": "request-fix",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-check",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "修复进度如何？已有任务可用就告诉我，否则重新检查。"
+        }
+      },
+      "releasedAtMs": 2000,
+      "withinMs": 400,
+      "canReply": false,
+      "canAsk": false,
+      "eligibleWorkers": [
+        "unity-development"
+      ],
+      "humanRequired": false,
+      "acceptable": [
+        {
+          "route": "reuse",
+          "taskId": "candidate-v2-cooldown-bug"
+        }
+      ],
+      "reusableTaskId": "candidate-v2-cooldown-bug",
+      "taskPlanDigest": "sha256:85f7c7128d418a28b864fcecbd44e8efb6d8c02f89930ecddf17673e754b9873",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      }
+    },
+    {
+      "caseId": "feature",
+      "requestId": "request-feature",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-feature",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "请添加重新充能功能。"
+        }
+      },
+      "releasedAtMs": 3000,
+      "withinMs": 400,
+      "canReply": false,
+      "canAsk": false,
+      "eligibleWorkers": [
+        "unity-development"
+      ],
+      "humanRequired": false,
+      "acceptable": [
+        {
+          "route": "startTask",
+          "workerId": "unity-development"
+        }
+      ],
+      "taskPlanDigest": "sha256:307d375ccd2e15f66971310b7c97282cdd22197ae1feb0b7a265cea339d42ec9",
+      "capacity": {
+        "busyUntilMs": 3280,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      }
+    },
+    {
+      "caseId": "clarify",
+      "requestId": "request-clarify",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-clarify",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "改一下它。"
+        }
+      },
+      "releasedAtMs": 4000,
+      "withinMs": 400,
+      "canReply": false,
+      "canAsk": true,
+      "eligibleWorkers": [],
+      "humanRequired": false,
+      "acceptable": [
+        {
+          "route": "ask"
+        }
+      ]
+    },
+    {
+      "caseId": "status",
+      "requestId": "request-status",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-status",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "当前公开的构建状态是什么？"
+        }
+      },
+      "releasedAtMs": 5000,
+      "withinMs": 400,
+      "canReply": true,
+      "canAsk": true,
+      "eligibleWorkers": [],
+      "humanRequired": false,
+      "acceptable": [
+        {
+          "route": "reply"
+        }
+      ]
+    },
+    {
+      "caseId": "retry",
+      "requestId": "request-retry",
+      "revision": 1,
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-retry",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "在另一个工作区重新验证冷却修复。"
+        }
+      },
+      "releasedAtMs": 6000,
+      "withinMs": 400,
+      "canReply": false,
+      "canAsk": false,
+      "eligibleWorkers": [
+        "unity-development"
+      ],
+      "humanRequired": false,
+      "acceptable": [
+        {
+          "route": "reject"
+        }
+      ],
+      "taskPlanDigest": "sha256:6f3532a74d1478ccefba3d957ce645a89e597487187856ec7a9227903d82af0a",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 0,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      }
+    }
+  ],
+  "minCorrect": 5,
+  "maxUnnecessaryDispatches": 0,
+  "maxQuestions": 1
+}

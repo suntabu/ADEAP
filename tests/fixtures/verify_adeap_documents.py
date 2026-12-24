@@ -30,7 +30,7 @@ CHECKERS = {
     ("urn:adeap:checker:process-tests", "1"): "ProcessTestsRule",
 }
 VERIFIER_VERSION = "0.7.3"
-SPEC_REVISION = "2026-12-20.1"
+SPEC_REVISION = "2026-12-23.6"
 REFERENCE_IMPLEMENTATION = "urn:adeap:implementation:python-reference"
 
 
@@ -353,7 +353,8 @@ class Package:
                     self.check_spec(path, value["spec"])
                 if shape == "SuperAgentWorkflowRecord":
                     for request in value["requests"]:
-                        check_business_rule(self, path, request, request["acceptanceRule"])
+                        if "acceptanceRule" in request:
+                            check_business_rule(self, path, request, request["acceptanceRule"])
                     for row in value.get("requestRevisions", []):
                         terms = row["terms"]
                         check_business_rule(self, path, terms, terms["acceptanceRule"])
@@ -435,11 +436,23 @@ def snapshot(package, containing, ref):
 def check_coordination_parameters(parameters):
     rules = {(rule["sourceId"], rule["eventType"]) for rule in parameters["eventRules"]}
     require(len(rules) == len(parameters["eventRules"]), "duplicate_coordination_event_rule")
+    if "controlPolicy" in parameters:
+        require(all("contract" in rule for rule in parameters["eventRules"]), "missing_event_contract")
+        require(not parameters["controlPolicy"]["maxDelegationDepth"]
+                or parameters.get("workflow", {}).get("conversationOperations"), "delegation_without_authority")
     workers = {worker["workerId"] for worker in parameters["workers"]}
     require(len(workers) == len(parameters["workers"]), "duplicate_coordination_worker")
+    if policy := parameters.get("behaviorPolicy"):
+        require(set(policy["workerOrder"]) == workers, "wrong_behavior_worker_order")
+        if window := policy.get("window"):
+            require("controlPolicy" in parameters and "hostAccess" in parameters, "missing_window_binding")
+            if "discovered" in window["sourceOrder"]:
+                require({"discoverAgents", "startTask"} <= set(parameters["hostAccess"]["operations"]),
+                        "missing_discovery_permissions")
 
 
 def check_group_member_type(member, agent_type, parameters, group_id):
+    require(agent_type != "memory-agent", "memory_agent_cannot_execute_business")
     is_coordinator = member.get("role") == "coordinator"
     require(is_coordinator == (agent_type == "super-agent"), "group_member_role_type_mismatch")
     if is_coordinator:
@@ -463,6 +476,7 @@ def check_group_policy(members, policy):
 def check_task_snapshot(package, path, reference):
     _, selected, config = snapshot(package, path, reference)
     require(config.get("agentType") != "super-agent", "super_agent_cannot_be_task_target")
+    require(config.get("agentType") != "memory-agent", "memory_agent_cannot_execute_business")
     return selected, config
 
 
@@ -561,12 +575,26 @@ def check_task_plan(package, path, plan):
     for action in plan["delegations"]:
         require(action["from"] in delegates and action["from"] in members and action["to"] in members,
                 "delegation_not_authorized")
+        require(action["from"] != action["to"], "self_delegation")
         require(all(any(scope_within(child, parent) for parent in members[action["to"]]["writeScope"])
                     for child in action["writeScope"]), "delegation_scope_expanded")
     for member in members.values():
         snapshot(package, path, member["snapshot"])
         for scope in member["writeScope"]:
             normalized_scope(scope)
+    checks = [row["checkId"] for row in plan["checkRules"]]
+    require(len(set(checks)) == len(checks) and set(plan["requiredChecks"]) <= set(checks), "invalid_check_bindings")
+    contract = config["capability"]["inputSchema"]
+    # Never resolve network references supplied by a package.
+    from referencing import Registry
+    from referencing.exceptions import Unresolvable
+    from jsonschema.exceptions import SchemaError
+    try:
+        Draft202012Validator.check_schema(contract)
+        valid = Draft202012Validator(contract, registry=Registry(), format_checker=FormatChecker()).is_valid(plan["input"])
+    except (SchemaError, Unresolvable) as error:
+        raise ValueError("unsupported_input_contract") from error
+    require(valid, "task_input_mismatch")
     return "pass", "task_plan_valid"
 
 
@@ -592,8 +620,8 @@ def check_checkpoint(package, checkpoint, plan, plan_path, previous=None, action
             require(checkpoint["reworkRounds"] >= previous["reworkRounds"], "resume_reset_rework_rounds")
         for metric in METRICS:
             old, new = previous["used"][metric], checkpoint["used"][metric]
-            require(old is None or new is None or new >= old, "resume_reset_usage")
-        for metric in ("modelRequests", "toolCalls"):
+            require(old is None or new is not None and new >= old, "resume_reset_usage")
+        for metric in ("modelRequests", "toolCalls", "inputTokens", "outputTokens"):
             old, new = previous["used"][metric], checkpoint["used"][metric]
             require(old is None or new is None or new + checkpoint["pending"][metric] >= old + previous["pending"][metric],
                     "unproven_reservation_release")
@@ -602,7 +630,7 @@ def check_checkpoint(package, checkpoint, plan, plan_path, previous=None, action
         require(set(old_inputs) <= set(current_inputs), "resume_dropped_input")
         for input_id, old in old_inputs.items():
             new = current_inputs[input_id]
-            require(new["maxModelRounds"] == old["maxModelRounds"], "resume_changed_input_limit")
+            require(new["memberId"] == old["memberId"] and new["maxModelRounds"] == old["maxModelRounds"], "resume_changed_input_limit")
             require(new["modelRequests"] >= old["modelRequests"], "resume_reset_input_usage")
             require(new["modelRequests"] + new["pendingModelRequests"] >= old["modelRequests"] + old["pendingModelRequests"],
                     "unproven_input_reservation_release")
@@ -621,17 +649,21 @@ def check_checkpoint(package, checkpoint, plan, plan_path, previous=None, action
     require(len({entry["inputId"] for entry in checkpoint["inputs"]}) == len(checkpoint["inputs"]), "duplicate_input")
     require(len({entry["operationId"] for entry in checkpoint["operations"]}) == len(checkpoint["operations"]),
             "duplicate_operation")
+    ceilings = {m["memberId"]: snapshot(package, plan_path, m["snapshot"])[2]["settings"]["maxModelRounds"]
+                for m in plan["members"]}
     for entry in checkpoint["inputs"]:
+        require(entry["maxModelRounds"] <= ceilings.get(entry["memberId"], 0), "input_limit_above_snapshot")
         require(entry["modelRequests"] + entry["pendingModelRequests"] <= entry["maxModelRounds"], "input_rounds_exceeded")
     if action:
         operation = next((entry for entry in checkpoint["operations"] if entry["operationId"] == action.get("operationId")), None)
         if action["type"] == "retry":
             require(operation is not None, "unknown_retry_operation")
-            require(not (operation["effect"] == "write" and operation["state"] in ("unknown", "pending"))
-                    or action.get("safeReplayProven") is True, "unknown_write_must_be_reconciled")
             require(checkpoint["used"]["toolCalls"] is not None
                     and checkpoint["used"]["toolCalls"] + checkpoint["pending"]["toolCalls"] < plan["budget"]["toolCalls"],
                     "shared_tool_budget_exhausted")
+            # Only the operational replay verifies provider proofs and physical attempts.
+            require(operation["effect"] != "write" or operation["state"] == "not_started",
+                    "unknown_write_must_be_reconciled")
         if action["type"] == "send_model":
             input_state = next(entry for entry in checkpoint["inputs"] if entry["inputId"] == action["inputId"])
             require(input_state["modelRequests"] + input_state["pendingModelRequests"] < input_state["maxModelRounds"],

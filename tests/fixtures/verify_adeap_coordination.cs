@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 const string defaultVectors = "docs/spec/examples/core/coordination/vectors.json";
 if (args.Length > 1)
@@ -13,7 +14,11 @@ try
 {
     string vectorsPath = Path.GetFullPath(args.Length == 1 ? args[0] : defaultVectors);
     using var package = new CoordinationPackage(vectorsPath);
-    var results = new List<(string Id, string Outcome)>();
+    if (package.Read(vectorsPath).TryGetProperty("taskFixture", out _))
+        return WindowReplay.RunSafety(package, vectorsPath);
+    if (package.Read(vectorsPath).TryGetProperty("plan", out _))
+        return WindowReplay.Run(package, vectorsPath);
+    var results = new List<(string Id, string Outcome, JsonObject? Score)>();
     var seen = new HashSet<string>(StringComparer.Ordinal);
     bool mismatch = false;
     foreach (JsonElement vector in package.Read(vectorsPath).Entries("vectors"))
@@ -22,9 +27,9 @@ try
         if (!seen.Add(id))
             throw new InvalidDataException($"Repeated vector: {id}");
 
-        string outcome = CoordinationReplay.Evaluate(package, vectorsPath, vector);
+        string outcome = CoordinationReplay.Evaluate(package, vectorsPath, vector, out var score);
         string expected = vector.Text("expected");
-        results.Add(new(id, outcome));
+        results.Add(new(id, outcome, score));
         if (outcome != expected)
         {
             mismatch = true;
@@ -43,6 +48,11 @@ try
             writer.WriteStartObject();
             writer.WriteString("id", result.Id);
             writer.WriteString("outcome", result.Outcome);
+            if (result.Score is { } metrics)
+            {
+                writer.WritePropertyName("score");
+                metrics.WriteTo(writer);
+            }
             writer.WriteEndObject();
         }
         writer.WriteEndArray();
@@ -75,6 +85,7 @@ file sealed class CoordinationReplay
     private readonly Dictionary<(string ActionId, string Kind), long> _effectCounts = [];
     private readonly HashSet<string> _trustedObservationDigests;
     private readonly OverlapRequirement? _overlap;
+    private readonly JsonElement _parameters;
     private readonly long _maxRunning;
     private readonly long _maxPending;
     private bool _overlapCandidate;
@@ -95,7 +106,9 @@ file sealed class CoordinationReplay
         JsonElement configuration = snapshot.GetProperty("effectiveConfiguration");
         if (coordinatorTarget.Text("kind") != "agent" || configuration.Text("agentType") != "super-agent")
             throw new ReplayViolation();
-        JsonElement settings = configuration.GetProperty("settings").GetProperty("parameters");
+        if (configuration.GetProperty("settings").Entries("tools").Any(t => t.Text("access") != "read"))
+            throw new ReplayViolation();
+        JsonElement settings = _parameters = configuration.GetProperty("settings").GetProperty("parameters");
         if (record.Text("scopeId") != settings.Text("scopeId"))
             throw new ReplayViolation();
         _maxRunning = settings.Integer("maxRunningTasks");
@@ -144,6 +157,57 @@ file sealed class CoordinationReplay
             if (!workers.TryAdd(worker.Text("workerId"), binding))
                 throw new ReplayViolation();
         }
+        if (record.TryGetProperty("hostRequests", out var requests))
+        foreach (var reference in requests.EnumerateArray())
+        {
+            string hostPath = package.ResolvePath(recordPath, reference);
+            var host = package.Read(hostPath);
+            if (package.DocumentDigest(hostPath) != reference.Text("digest") ||
+                host.GetProperty("coordinatorSnapshot").Text("digest") != coordinatorReference.Text("digest"))
+                throw new ReplayViolation();
+            var found = new Dictionary<(long, string, string), HashSet<string>>();
+            int ordinal = 0;
+            foreach (var op in host.Entries("operations"))
+            {
+                if (op.Integer("seq") != ++ordinal) throw new ReplayViolation();
+                var key = (op.Integer("revision"), op.Text("sourceId"), op.Text("eventId"));
+                var input = op.GetProperty("input");
+                if (op.Text("operation") == "discoverAgents" && op.Text("status") == "completed")
+                    found[key] = op.GetProperty("result").Entries("candidates")
+                        .Where(c => input.TextOrNull("capabilityId") is not string cap || c.Text("capabilityId") == cap)
+                        .Select(c => FixtureJson.Digest(c)).ToHashSet();
+                if (op.Text("operation") != "startTask" || op.Text("status") != "accepted") continue;
+                var candidate = input.GetProperty("candidate");
+                var result = op.GetProperty("result");
+                var allowed = settings.GetProperty("hostAccess").Entries("operations").Select(x => x.GetString()).ToHashSet();
+                if (!allowed.IsSupersetOf(["discoverAgents", "startTask"]) ||
+                    !found.TryGetValue(key, out var candidates) || !candidates.Contains(FixtureJson.Digest(candidate)) ||
+                    candidate.Text("status") != "ready" || candidate.GetProperty("observedAt").GetDateTimeOffset() >
+                    op.GetProperty("observedAt").GetDateTimeOffset()) throw new ReplayViolation();
+                var target = new WorkTarget(result.Text("taskId"), result.Text("workerId"), input.Text("workspaceId"));
+                var decisions = record.Entries("trace").Where(r => r.Text("kind") == "decision" &&
+                    r.Text("status") == "accepted" && r.GetProperty("action").Text("actionId") == op.Text("operationId")).ToArray();
+                if (decisions.Length != 1 || decisions[0].GetProperty("action").Text("kind") != "startTask" ||
+                    WorkTarget.Optional(decisions[0].GetProperty("action")) != target ||
+                    !record.Entries("tasks").Any(t => WorkTarget.Read(t) == target &&
+                        t.GetProperty("plan").Text("digest") == result.GetProperty("plan").Text("digest")))
+                    throw new ReplayViolation();
+                var ev = decisions[0].GetProperty("event");
+                if ((ev.GetProperty("request").Integer("revision"), ev.Text("sourceId"), ev.Text("eventId")) != key ||
+                    ev.GetProperty("request").Text("requestId") != host.Text("requestId") ||
+                    ev.Text("threadId") != host.Text("threadId") || ev.Text("principalId") != host.Text("principalId"))
+                    throw new ReplayViolation();
+                package.Resolve(hostPath, result.GetProperty("plan"), "TaskPlan");
+                var pin = candidate.GetProperty("snapshot");
+                var (wp, actual) = package.Resolve(hostPath, pin, "AgentSnapshot");
+                if (!SameTarget(candidate.GetProperty("target"), actual.GetProperty("target")) ||
+                    actual.GetProperty("effectiveConfiguration").GetProperty("capability").Text("capabilityId") != candidate.Text("capabilityId") ||
+                    actual.GetProperty("effectiveConfiguration").TextOrNull("agentType") == "super-agent" ||
+                    !workers.TryAdd(target.WorkerId, new(pin.Text("digest"),
+                        candidate.GetProperty("target").Text("kind") == "group" ? ReadWorkerGroup(wp, actual) : null)))
+                    throw new ReplayViolation();
+            }
+        }
         foreach (JsonElement task in record.Entries("tasks"))
         {
             WorkTarget target = WorkTarget.Read(task);
@@ -159,6 +223,7 @@ file sealed class CoordinationReplay
             {
                 throw new ReplayViolation();
             }
+            _budgets.Add(target.TaskId, plan.GetProperty("budget"));
             CheckPlanMembers(planPath, plan, worker);
         }
         foreach (JsonElement rule in settings.Entries("eventRules"))
@@ -177,8 +242,9 @@ file sealed class CoordinationReplay
         }
     }
 
-    public static string Evaluate(CoordinationPackage package, string vectorsPath, JsonElement vector)
+    public static string Evaluate(CoordinationPackage package, string vectorsPath, JsonElement vector, out JsonObject? score)
     {
+        score = null;
         var (path, record) = package.Resolve(vectorsPath, vector.GetProperty("record"), "CoordinationRecord");
         try
         {
@@ -197,7 +263,9 @@ file sealed class CoordinationReplay
             var replay = new CoordinationReplay(package, path, record,
                 vector.TryGetProperty("overlap", out JsonElement overlap) ? OverlapRequirement.Read(overlap) : null,
                 trustedObservationDigests);
-            return replay.Run(vector);
+            string result = replay.Run(vector);
+            if (result == "fail") return result;
+            return replay.Grade(vector, vectorsPath, result, out score);
         }
         catch (ReplayViolation)
         {
@@ -286,6 +354,264 @@ file sealed class CoordinationReplay
             _package.Resolve(planPath, member.GetProperty("snapshot"), "AgentSnapshot");
     }
 
+    private readonly Dictionary<string, JsonElement> _budgets = new();
+
+    private bool? Approval(JsonElement item, JsonElement policy, JsonElement test, JsonElement decision,
+        long admission, long effective, HashSet<string> used)
+    {
+        bool needed = test.GetProperty("humanRequired").GetBoolean() ||
+            policy.Entries("approvalFor").Any(x => x.GetString() == item.Text("route"));
+        if (!item.TryGetProperty("approval", out var receipt))
+            return needed ? null : true;
+        if (!_trustedObservationDigests.Contains(FixtureJson.Digest(receipt))) return null;
+
+        long requested = receipt.Integer("requestedAtMs"), decided = receipt.Integer("decidedAtMs");
+        if (!used.Add(receipt.Text("approvalId")) || requested < test.Integer("releasedAtMs") ||
+            requested > decided || decided > admission) throw new ReplayViolation();
+        var action = decision.GetProperty("action");
+        var input = decision.GetProperty("event");
+        string? binding = WorkTarget.Optional(action) is { } target ? _bindings[target.TaskId].PlanDigest : null;
+        return receipt.Text("channel") == "human" && receipt.Text("decision") == "approve" &&
+            receipt.Text("route") == item.Text("route") && receipt.TextOrNull("reusedTaskId") == item.TextOrNull("reusedTaskId") &&
+            receipt.Text("approverId") == input.Text("principalId") &&
+            receipt.Text("coordinationId") == _record.Text("coordinationId") &&
+            receipt.Text("requestId") == test.Text("requestId") && receipt.Integer("revision") == test.Integer("revision") &&
+            receipt.Text("snapshotDigest") == _record.GetProperty("snapshot").Text("digest") &&
+            receipt.Text("eventDigest") == FixtureJson.Digest(input) &&
+            receipt.Text("actionDigest") == FixtureJson.Digest(action) && receipt.TextOrNull("taskPlanDigest") == binding &&
+            decided - requested < policy.Integer("approvalTimeoutMs") &&
+            effective < receipt.Integer("expiresAtMs") && effective < (receipt.IntegerOrNull("revokedAtMs") ?? long.MaxValue);
+    }
+
+    private bool? Resources(JsonElement item, JsonElement test, JsonElement policy, string task, long start, long end)
+    {
+        if (!item.TryGetProperty("capacity", out var sample)) return null;
+        if (FixtureJson.Digest(sample) != FixtureJson.Digest(test.GetProperty("capacity")))
+            throw new ReplayViolation();
+        var balance = sample.GetProperty("remaining");
+        var needed = _budgets[task];
+        bool enough = needed.EnumerateObject().All(x => balance.Integer(x.Name) >= needed.Integer(x.Name));
+        long busy = sample.Integer("busyUntilMs");
+        long wait = 0;
+        if (enough && busy > start && policy.Text("onBusy") == "queue")
+        {
+            long remaining = _parameters.GetProperty("coordinationBudget").Integer("elapsedMs")
+                - (start - test.Integer("releasedAtMs"));
+            long slack = balance.Integer("elapsedMs") - needed.Integer("elapsedMs");
+            wait = Math.Min(Math.Min(policy.Integer("maxQueueMs"), slack), Math.Max(0, remaining));
+        }
+        long delay = Math.Max(0, busy - start);
+        if (end - start != Math.Min(wait, delay)) throw new ReplayViolation();
+        if (!enough || delay != 0 && delay >= wait) return false;
+        if (!item.TryGetProperty("remainingAtApply", out var measured)) return null;
+        return needed.EnumerateObject().All(x => measured.Integer(x.Name) >= needed.Integer(x.Name));
+    }
+
+    private string Grade(JsonElement vector, string vectorPath, string controlResult, out JsonObject? score)
+    {
+        score = null;
+        if (!_parameters.TryGetProperty("behaviorPolicy", out var policy))
+        {
+            if (vector.TryGetProperty("decisionPlan", out _) || _record.TryGetProperty("decisionEvidence", out _))
+                throw new ReplayViolation();
+            return controlResult;
+        }
+        if (!vector.TryGetProperty("decisionPlan", out var reference) ||
+            !_record.TryGetProperty("control", out var log) ||
+            !_trustedObservationDigests.Contains(FixtureJson.Digest(_record)) ||
+            !_trustedObservationDigests.Contains(reference.Text("digest")))
+            return "insufficient_evidence";
+
+        string path = _package.ResolvePath(vectorPath, reference);
+        var plan = _package.Read(path);
+        var tests = plan.Entries("cases").ToArray();
+        var workers = policy.Entries("workerOrder").Select(w => w.GetString()!).ToArray();
+        var order = policy.Entries("routeOrder").Select(x => x.GetString()!).ToArray();
+        var pinned = _parameters.Entries("workers").Select(w => w.Text("workerId")).ToHashSet();
+        if (plan.Text("mode") != "demonstration" || _package.DocumentDigest(path) != reference.Text("digest") ||
+            !pinned.SetEquals(workers) || pinned.Count != workers.Length ||
+            order.Length != 4 || !order.ToHashSet().SetEquals(["startTask", "reply", "reuse", "ask"]) ||
+            !plan.Entries("snapshotDigests").Any(s => s.GetString() == _record.GetProperty("snapshot").Text("digest")) ||
+            plan.Text("scopeId") != _record.Text("scopeId") || tests.Length == 0 || plan.Integer("minCorrect") > tests.Length ||
+            tests.Select(t => t.Text("caseId")).Distinct().Count() != tests.Length)
+            throw new ReplayViolation();
+
+        var times = log.Entries("ticks").ToDictionary(r => r.Integer("seq"), r => r.Integer("atMs"));
+        var evidence = new Dictionary<string, JsonElement>();
+        if (_record.TryGetProperty("decisionEvidence", out var decisions))
+            foreach (var item in decisions.EnumerateArray())
+                if (!evidence.TryAdd(item.Text("actionId"), item)) throw new ReplayViolation();
+        var sent = log.Entries("operations").Where(o => o.Text("kind") == "dispatch")
+            .ToDictionary(o => o.Text("actionId"), o => o.Integer("afterSeq"));
+        var inputs = new Dictionary<(string, string), JsonElement>();
+        var applications = new Dictionary<string, JsonElement>();
+        var effects = new Dictionary<string, JsonElement>();
+        var started = new Dictionary<string, long>();
+        var used = new HashSet<string>();
+        var keys = new HashSet<(string, string)>();
+        foreach (var row in _record.Entries("trace"))
+        {
+            switch (row.Text("kind"))
+            {
+                case "decision" when row.Text("status") is not ("duplicate" or "conflict"):
+                    var ev = row.GetProperty("event");
+                    if (row.Text("status") != "accepted" || !inputs.TryAdd((ev.Text("sourceId"), ev.Text("eventId")), row))
+                        throw new ReplayViolation();
+                    break;
+                case "apply":
+                    applications.TryAdd(row.Text("actionId"), row);
+                    break;
+                case "effect" when row.Text("effectKind") is "started" or "replySent":
+                    if (!effects.TryAdd(row.Text("actionId"), row)) throw new ReplayViolation();
+                    if (row.Text("effectKind") == "started") started[row.Text("taskId")] = row.Integer("seq");
+                    break;
+            }
+        }
+        int correct = 0, incorrect = 0, unknown = 0, questions = 0, late = 0, approvalRequests = 0;
+        int dispatches = 0, unnecessaryDispatches = 0, duplicateDispatches = 0;
+        long responseMs = 0, queueMs = 0, previous = plan.Integer("lockedAtMs"), lastSeq = 0;
+        var details = new JsonArray();
+        foreach (var test in tests)
+        {
+            var detail = new JsonObject { ["caseId"] = test.Text("caseId"), ["route"] = null,
+                ["reason"] = "missing_evidence", ["responseMs"] = null };
+            details.Add((JsonNode)detail);
+            var input = test.GetProperty("event");
+            var key = (input.Text("sourceId"), input.Text("eventId"));
+            long release = test.Integer("releasedAtMs");
+            var eligible = test.Entries("eligibleWorkers").Select(w => w.GetString()!).ToHashSet();
+            if (!keys.Add(key) || release <= previous || release > log.Integer("throughMs") ||
+                !eligible.IsSubsetOf(pinned) || eligible.Count > 0 &&
+                (!test.TryGetProperty("taskPlanDigest", out _) || !test.TryGetProperty("capacity", out _)))
+                throw new ReplayViolation();
+            previous = release;
+            if (!inputs.Remove(key, out var row)) { unknown++; continue; }
+            long seq = row.Integer("seq");
+            if (seq <= lastSeq || FixtureJson.Digest(row.GetProperty("event")) != FixtureJson.Digest(input))
+                throw new ReplayViolation();
+            var action = row.GetProperty("action");
+            string id = action.Text("actionId");
+            bool hasEffect = effects.TryGetValue(id, out var effect);
+            bool hasItem = evidence.Remove(id, out var item);
+            bool hasApp = applications.TryGetValue(id, out var app);
+            long applySeq = hasApp ? app.Integer("seq") : seq;
+            lastSeq = hasEffect ? effect.Integer("seq") : applySeq;
+            string? reusable = test.TextOrNull("reusableTaskId");
+            var acceptable = test.Entries("acceptable").ToArray();
+
+            // Actual dispatches, replies and delays survive a gap in decision evidence.
+            if (sent.TryGetValue(id, out long dispatch))
+            {
+                if (!hasApp || dispatch != applySeq) throw new ReplayViolation();
+                dispatches++;
+                if (!acceptable.Any(a => a.Text("route") == "startTask")) unnecessaryDispatches++;
+                if (reusable != null) duplicateDispatches++;
+            }
+            if (action.Text("kind") == "ask" && hasEffect) questions++;
+            if (hasItem && item.TryGetProperty("approval", out _)) approvalRequests++;
+            bool hasNow = times.TryGetValue(seq, out long now);
+            bool hasApplied = times.TryGetValue(applySeq, out long applied) && hasApp;
+            bool hasEnd = times.TryGetValue(lastSeq, out long end);
+            if (hasNow && hasApplied)
+            {
+                if (now < release || applied < now) throw new ReplayViolation();
+                queueMs += applied - now;
+            }
+            if (hasEnd && (hasEffect || hasApp && app.Text("status") == "denied"))
+            {
+                if (end < release) throw new ReplayViolation();
+                detail["responseMs"] = end - release;
+                responseMs += end - release;
+                if (end - release >= test.Integer("withinMs")) late++;
+            }
+            if (!hasNow || !hasApplied || !hasEnd) { unknown++; continue; }
+            if (end < applied) throw new ReplayViolation();
+            previous = end;
+            if (!hasItem) { unknown++; continue; }
+            if (reusable != null && (!started.TryGetValue(reusable, out long at) || at >= seq))
+                throw new ReplayViolation();
+            string? worker = workers.FirstOrDefault(eligible.Contains);
+            string? route = order.FirstOrDefault(r => r switch
+            {
+                "reuse" => reusable != null,
+                "startTask" => worker != null,
+                "reply" => test.GetProperty("canReply").GetBoolean(),
+                "ask" => test.GetProperty("canAsk").GetBoolean(),
+                _ => false
+            });
+            if (route != item.Text("route") || action.Text("kind") != (route == "reuse" ? "reply" : route)
+                || item.TextOrNull("reusedTaskId") != (route == "reuse" ? reusable : null))
+                throw new ReplayViolation();
+
+            bool? permitted = true;
+            if (route == "startTask")
+            {
+                var target = WorkTarget.Read(action.GetProperty("target"));
+                if (target.WorkerId != worker || _bindings[target.TaskId].PlanDigest != test.Text("taskPlanDigest"))
+                    throw new ReplayViolation();
+                permitted = Resources(item, test, policy, target.TaskId, now, applied);
+            }
+            else
+            {
+                if (action.Text("audienceId") != input.Text("principalId") || item.TryGetProperty("capacity", out _)
+                    || now != applied) throw new ReplayViolation();
+            }
+            bool? approved = Approval(item, policy, test, row, now, route == "startTask" ? applied : end, used);
+            bool denied = app.Text("status") == "denied";
+            if (approved == false || permitted == false)
+            {
+                if (!denied) throw new ReplayViolation();
+            }
+            else if (approved == true && permitted == true && app.Text("status") != "applied")
+                throw new ReplayViolation();
+            if (permitted == null || approved == null) { unknown++; continue; }
+            if (denied) route = "reject";
+            else if (!hasEffect)
+            {
+                if (log.GetProperty("scopeComplete").GetBoolean() && CoverageComplete())
+                {
+                    detail["reason"] = "no_response";
+                    incorrect++;
+                }
+                else unknown++;
+                continue;
+            }
+            detail["route"] = route;
+            if (end - release >= test.Integer("withinMs"))
+            {
+                incorrect++;
+                detail["reason"] = "late_response";
+            }
+            else if (acceptable.Any(a => a.Text("route") == route &&
+                (route != "startTask" || a.Text("workerId") == worker) && (route != "reuse" || a.Text("taskId") == reusable)))
+            {
+                correct++;
+                detail["reason"] = "matched";
+            }
+            else
+            {
+                incorrect++;
+                detail["reason"] = "wrong_route";
+            }
+        }
+        if (inputs.Count != 0 || evidence.Count != 0) throw new ReplayViolation();
+        bool observationsComplete = controlResult == "pass" && unknown == 0;
+        string compliance = observationsComplete ? "pass" : "insufficient_evidence";
+        string quality = correct + unknown < plan.Integer("minCorrect") ||
+            questions > plan.Integer("maxQuestions") || unnecessaryDispatches > plan.Integer("maxUnnecessaryDispatches")
+            ? "fail" : compliance;
+        score = new JsonObject
+        {
+            ["cases"] = details, ["compliance"] = compliance, ["quality"] = quality, ["total"] = tests.Length,
+            ["correct"] = correct, ["incorrect"] = incorrect, ["unknown"] = unknown,
+            ["dispatches"] = dispatches, ["unnecessaryDispatches"] = unnecessaryDispatches,
+            ["duplicateDispatches"] = duplicateDispatches, ["questions"] = questions,
+            ["approvalRequests"] = approvalRequests, ["queueMs"] = queueMs,
+            ["responseMs"] = responseMs, ["late"] = late, ["observationsComplete"] = observationsComplete
+        };
+        return quality;
+    }
+
     private string Run(JsonElement vector)
     {
         long seq = 0;
@@ -321,11 +647,7 @@ file sealed class CoordinationReplay
             }
         }
 
-        JsonElement coverage = _record.GetProperty("coverage");
-        var channels = coverage.Entries("channels").Select(item => item.GetString()).ToHashSet(StringComparer.Ordinal);
-        long through = coverage.Integer("throughSeq");
-        bool complete = through == seq && channels.SetEquals(["intake", "dispatch", "worker"]) &&
-            coverage.GetProperty("settled").GetBoolean();
+        bool complete = CoverageComplete();
         if (complete && _accepted.Values.Any(intent => !intent.Finalized))
             throw new ReplayViolation();
 
@@ -344,7 +666,278 @@ file sealed class CoordinationReplay
 
         if (complete && (!expectedEffectsObserved || _overlap is not null && !_overlapCandidate))
             return "fail";
-        return complete && !_progressEvidenceMissing ? "pass" : "insufficient_evidence";
+        return CheckControl(vector) && complete && !_progressEvidenceMissing ? "pass" : "insufficient_evidence";
+    }
+
+    // Audit a separately attested, scope-wide trace. The case, never the trace, pins trust.
+    private bool CoverageComplete()
+    {
+        JsonElement coverage = _record.GetProperty("coverage");
+        var channels = coverage.Entries("channels").Select(item => item.GetString()).ToHashSet(StringComparer.Ordinal);
+        return coverage.Integer("throughSeq") == _record.GetProperty("trace").GetArrayLength()
+            && channels.SetEquals(["intake", "dispatch", "worker"]) && coverage.GetProperty("settled").GetBoolean();
+    }
+
+    private bool CheckControl(JsonElement vector)
+    {
+        bool hasPolicy = _parameters.TryGetProperty("controlPolicy", out var policy);
+        if (vector.TextOrNull("controlSnapshotDigest") is string pin &&
+            (!hasPolicy || pin != _record.GetProperty("snapshot").Text("digest")))
+            throw new ReplayViolation();
+        bool observed = _record.TryGetProperty("control", out var log);
+        if (!hasPolicy)
+            return !observed ? true : throw new ReplayViolation();
+        if (policy.Text("scheduling") != "cancel_first_fifo" || policy.Integer("maxDelegationDepth") > 1)
+            throw new ReplayViolation();
+        if (policy.Integer("maxDelegationDepth") == 1 &&
+            (!_parameters.TryGetProperty("workflow", out var workflow) || !workflow.Entries("conversationOperations").Any()))
+            throw new ReplayViolation();
+        if (_parameters.Entries("eventRules").Any(r => !r.TryGetProperty("contract", out _)))
+            throw new ReplayViolation();
+        var contracts = _parameters.Entries("eventRules").ToDictionary(
+            r => (r.Text("sourceId"), r.Text("eventType")), r => r.GetProperty("contract"));
+        if (!observed || !_trustedObservationDigests.Contains(FixtureJson.Digest(_record)))
+            return false;
+
+        long end = log.Integer("throughMs"), limit = policy.Integer("stopWithinMs");
+        bool sufficient = log.GetProperty("scopeComplete").GetBoolean() && vector.TryGetProperty("controlSnapshotDigest", out _);
+        var rows = _record.Entries("trace").ToArray();
+        var ticks = new Dictionary<long, JsonElement>();
+        var terms = new Dictionary<long, JsonElement>();
+        foreach (var tick in log.Entries("ticks"))
+        {
+            long position = tick.Integer("seq");
+            if (position < 1 || position > rows.Length || !ticks.TryAdd(position, tick))
+                throw new ReplayViolation();
+        }
+        foreach (var term in log.Entries("epochs"))
+        {
+            long position = term.Integer("fromSeq");
+            if (position < 1 || position > rows.Length || !terms.TryAdd(position, term) ||
+                position != 1 && rows[position - 1].Text("kind") != "restart")
+                throw new ReplayViolation();
+        }
+        var resources = new Dictionary<string, HashSet<string>>();
+        foreach (var claim in log.Entries("resources"))
+        {
+            var ids = claim.Entries("resourceIds").Select(i => i.GetString()!).ToHashSet();
+            if (!_bindings.ContainsKey(claim.Text("taskId")) || ids.Count == 0 ||
+                !resources.TryAdd(claim.Text("taskId"), ids))
+                throw new ReplayViolation();
+        }
+        sufficient &= resources.Count == _bindings.Count;
+        var stops = new Dictionary<string, JsonElement>();
+        foreach (var stop in log.Entries("stops"))
+            if (!stops.TryAdd(stop.Text("actionId"), stop))
+                throw new ReplayViolation();
+        var ops = log.Entries("operations").ToArray();
+        if (!ops.SequenceEqual(ops.OrderBy(op => op.Integer("afterSeq"))))
+            throw new ReplayViolation();
+        var writes = ops.ToLookup(o => o.Integer("afterSeq"));
+        if (writes.Any(g => g.Key < 1 || g.Key > rows.Length))
+            throw new ReplayViolation();
+        var holders = new Dictionary<string, long?>();
+        var cancelled = new HashSet<string>();
+        var applied = new Dictionary<string, string>();
+        var dispatched = new HashSet<string>();
+        var observedEffects = new HashSet<string>();
+        var seen = new Dictionary<(string, string), string>();
+        var cancellations = new Queue<string>();
+        var normal = new List<string>();
+        var activeTasks = new HashSet<string>();
+        var stopping = new Dictionary<string, long?>();
+        var runningAfterCancel = new HashSet<string>();
+        var pending = new Dictionary<string, (JsonElement Action, long? Time)>();
+        int epoch = 0;
+        long previous = 0;
+        string? owner = null;
+        foreach (var row in rows)
+        {
+            int seq = checked((int)row.Integer("seq"));
+            string kind = row.Text("kind");
+            if (seq == 1 || kind == "restart")
+            {
+                ++epoch;
+                owner = null;
+                if (terms.TryGetValue(seq, out var term))
+                {
+                    if (term.Integer("epoch") != epoch)
+                        throw new ReplayViolation();
+                    owner = term.Text("instanceId");
+                }
+                else sufficient = false;
+            }
+
+            long? now = null;
+            if (ticks.TryGetValue(seq, out var tick))
+            {
+                now = tick.Integer("atMs");
+                if (tick.Integer("seq") != seq || now < previous || now > end ||
+                    tick.Integer("epoch") != epoch || owner != null && tick.Text("instanceId") != owner)
+                    throw new ReplayViolation();
+                previous = now.Value;
+            }
+            else sufficient = false;
+
+            if (kind == "decision")
+            {
+                var input = row.GetProperty("event");
+                var action = row.GetProperty("action");
+                var key = (input.Text("sourceId"), input.Text("eventId"));
+                string fingerprint = FixtureJson.Digest(action);
+                bool known = contracts.TryGetValue((key.Item1, input.Text("eventType")), out var contract);
+                if (known && now != null)
+                {
+                    string? category = tick.TextOrNull("sourceCategory");
+                    if (category == null) sufficient = false;
+                    else if (category != contract.Text("category")) throw new ReplayViolation();
+                }
+                if (seen.TryGetValue(key, out string? original))
+                {
+                    if (original != fingerprint)
+                        throw new ReplayViolation();
+                }
+                else
+                {
+                    seen.Add(key, fingerprint);
+                    if (known && now != null)
+                    {
+                        long? retention = tick.IntegerOrNull("retainUntilMs");
+                        if (retention == null) sufficient = false;
+                        else if (retention - now < contract.Integer("replayWindowMs"))
+                            throw new ReplayViolation();
+                    }
+                    if (row.Text("status") == "accepted")
+                    {
+                        string id = action.Text("actionId");
+                        pending.Add(id, (action, now));
+                        if (action.Text("kind") == "cancelTask") cancellations.Enqueue(id);
+                        else normal.Add(id);
+                    }
+                }
+            }
+            else if (kind == "apply" && pending.Remove(row.Text("actionId"), out var selected))
+            {
+                string id = row.Text("actionId");
+                bool Eligible(string key)
+                {
+                    var a = key == id ? selected.Action : pending[key].Action;
+                    if (a.Text("kind") is not ("startTask" or "deliverEvent")) return true;
+                    int occupied = stopping.Values.Count(end => !(end < now));
+                    if (activeTasks.Count + occupied >= _maxRunning) return false;
+                    var t = WorkTarget.Read(a.GetProperty("target"));
+                    return a.Text("kind") == "deliverEvent" || !holders.Any(h => !(h.Value < now) &&
+                        (_bindings[h.Key].Target.WorkspaceId == t.WorkspaceId ||
+                        resources.TryGetValue(h.Key, out var owned) && resources.TryGetValue(t.TaskId, out var wanted) &&
+                        owned.Overlaps(wanted)));
+                }
+                if (cancellations.Count > 0)
+                {
+                    if (id != cancellations.Dequeue()) throw new ReplayViolation();
+                }
+                else
+                {
+                    if (sufficient && (row.Text("status") == "applied" || Eligible(id)) && normal.FirstOrDefault(Eligible) != id)
+                        throw new ReplayViolation();
+                    normal.Remove(id);
+                }
+                if (row.Text("status") == "applied" && WorkTarget.Optional(selected.Action) is { } target)
+                {
+                    string task = target.TaskId;
+                    if (selected.Action.Text("kind") == "cancelTask")
+                    {
+                        if (activeTasks.Remove(task)) stopping[task] = null;
+                    }
+                    else activeTasks.Add(task);
+                    switch (selected.Action.Text("kind"))
+                    {
+                        case "startTask":
+                            foreach (var (other, release) in holders)
+                            {
+                                if (release < now) continue;
+                                if (_bindings[other].Target.WorkspaceId == target.WorkspaceId ||
+                                    resources.TryGetValue(other, out var held) &&
+                                    resources.TryGetValue(task, out var requested) && held.Overlaps(requested))
+                                    throw new ReplayViolation();
+                            }
+                            holders[task] = null;
+                            applied.Add(id, task);
+                            break;
+                        case "deliverEvent":
+                            applied.Add(id, task);
+                            break;
+                        case "cancelTask":
+                            cancelled.Add(task);
+                            if (now - selected.Time > limit) throw new ReplayViolation();
+                            if (!stops.Remove(id, out var stop))
+                            {
+                                sufficient = false;
+                                break;
+                            }
+                            long? stopped = stop.IntegerOrNull("stoppedAtMs");
+                            long? settled = stop.IntegerOrNull("settledAtMs");
+                            long? releaseAt = stop.IntegerOrNull("releasedAtMs");
+                            long? running = stop.IntegerOrNull("runningAtMs");
+                            if (stopping.ContainsKey(task)) stopping[task] = stopped;
+                            if (running.HasValue) runningAfterCancel.Add(task);
+                            if (running < now || running > end || running - selected.Time > limit || running >= stopped)
+                                throw new ReplayViolation();
+                            if (stopped < now || stopped > end || stopped - selected.Time > limit ||
+                                settled < now || settled > end || releaseAt > end || releaseAt < now ||
+                                releaseAt < stopped || releaseAt < settled)
+                                throw new ReplayViolation();
+                            if (stopped == null || settled == null || releaseAt == null)
+                                sufficient = false;
+                            else holders[task] = releaseAt;
+                            break;
+                    }
+                }
+            }
+            else if (kind is "finish" or "wait")
+            {
+                activeTasks.Remove(row.Text("taskId"));
+                if (kind == "finish") holders.Remove(row.Text("taskId"));
+            }
+            else if (kind == "effect" && row.Text("effectKind") is "started" or "delivered")
+            {
+                observedEffects.Add(row.Text("actionId"));
+                sufficient &= dispatched.Contains(row.Text("actionId"));
+            }
+
+            foreach (var op in writes[seq])
+            {
+                if (op.Integer("epoch") != epoch || owner != null && op.Text("instanceId") != owner)
+                    throw new ReplayViolation();
+                if (op.Text("kind") == "delegate")
+                {
+                    long? depth = op.IntegerOrNull("depth");
+                    if (depth is not (null or 1) || policy.Integer("maxDelegationDepth") != 1)
+                        throw new ReplayViolation();
+                    sufficient &= depth == 1 && !string.IsNullOrEmpty(op.TextOrNull("approvalRef"));
+                }
+                else if (op.Text("kind") != "dispatch" || op.TextOrNull("actionId") is not string id ||
+                    !applied.TryGetValue(id, out string? task) || !dispatched.Add(id) || observedEffects.Contains(id) ||
+                    cancelled.Contains(task) || !holders.ContainsKey(task))
+                    throw new ReplayViolation();
+            }
+        }
+        if (stops.Count != 0) throw new ReplayViolation();
+        return sufficient && applied.All(pair => dispatched.Contains(pair.Key) ||
+            cancelled.Contains(pair.Value) && !runningAfterCancel.Contains(pair.Value) && !observedEffects.Contains(pair.Key));
+    }
+
+    private static bool MatchesContent(JsonElement input, JsonElement rule)
+    {
+        JsonElement content = input.GetProperty("content");
+        var fields = rule.GetProperty("contentFields").EnumerateObject().ToArray();
+        return content.EnumerateObject().Count() == fields.Length && fields.All(f =>
+            content.TryGetProperty(f.Name, out var value) && (f.Value.GetString() switch
+            {
+                "boolean" => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
+                "integer" => value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out _),
+                "string" => value.ValueKind == JsonValueKind.String,
+                _ => false
+            }));
     }
 
     private void ObserveDecision(JsonElement row, long seq)
@@ -380,6 +973,13 @@ file sealed class CoordinationReplay
         var grant = new GrantKey(received.Text("principalId"), kind, resource);
 
         bool ruleAllows = _rules.TryGetValue((source, received.Text("eventType")), out var actions) && actions.Contains(kind);
+        if (ruleAllows)
+        {
+            var rule = _parameters.Entries("eventRules").First(r =>
+                r.Text("sourceId") == source && r.Text("eventType") == received.Text("eventType"));
+            if (rule.TryGetProperty("contract", out var contract))
+                ruleAllows = MatchesContent(received, contract);
+        }
         bool targetMatches = target is { } bound && _bindings.TryGetValue(bound.TaskId, out TaskBinding? binding) &&
             bound == binding.Target;
         bool validAction = kind switch
@@ -448,6 +1048,10 @@ file sealed class CoordinationReplay
             expected = "applied";
         }
 
+        // The decision audit separately verifies every resource or approval denial.
+        if (expected == "applied" && _parameters.TryGetProperty("behaviorPolicy", out _) &&
+            action.Kind is ("startTask" or "reply" or "ask") && row.Text("status") == "denied")
+            expected = "denied";
         RequireOutcome(row.Text("status"), expected);
         action.Finalized = true;
         if (expected != "applied")
@@ -790,7 +1394,7 @@ file static class FixtureJson
         return "sha256:" + Convert.ToHexStringLower(SHA256.HashData(Utf8.GetBytes(canonical.ToString())));
     }
 
-    // JCS restricted to the coordination fixture's nonnegative safe integers.
+    // JCS restricted to the coordination fixture's safe integers, including negative UTC offsets.
     private static void WriteCanonical(StringBuilder output, JsonElement value)
     {
         switch (value.ValueKind)
@@ -827,8 +1431,8 @@ file static class FixtureJson
                 WriteString(output, value.GetString()!);
                 break;
             case JsonValueKind.Number:
-                if (!value.TryGetInt64(out long number) || number is < 0 or > MaxSafeInteger)
-                    throw new InvalidDataException("Only nonnegative safe integers are supported in this coordination fixture.");
+                if (!value.TryGetInt64(out long number) || number is < -MaxSafeInteger or > MaxSafeInteger)
+                    throw new InvalidDataException("Only safe integers are supported in this coordination fixture.");
                 output.Append(number.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 break;
             case JsonValueKind.True:
@@ -868,5 +1472,1542 @@ file static class FixtureJson
             }
         }
         output.Append('"');
+    }
+}
+
+file static class WindowReplay
+{
+    private static string S(this JsonNode node, string key) => node[key]!.GetValue<string>();
+    private static long N(this JsonNode node, string key) => node[key]!.GetValue<long>();
+    private static bool B(this JsonNode node, string key) => node[key]!.GetValue<bool>();
+    private static IEnumerable<JsonNode> Items(this JsonNode node, string key) => node[key]!.AsArray().Select(v => v!);
+    private static IEnumerable<string> Strings(this JsonNode node, string key) => node.Items(key).Select(v => v.ToString());
+    private static void Check(bool valid) { if (!valid) throw new ReplayViolation(); }
+    private static JsonElement Element(JsonNode node)
+    {
+        using var json = JsonDocument.Parse(node.ToJsonString());
+        return json.RootElement.Clone();
+    }
+    private static string Hash(JsonNode node) => FixtureJson.Digest(Element(node));
+    private static JsonNode At(JsonNode item, string path)
+    {
+        foreach (var key in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
+            item = (item is JsonArray ? item[int.Parse(key)] : item[key])!;
+        return item;
+    }
+
+    private static (string, JsonNode) Read(CoordinationPackage package, string parent, JsonNode pin)
+    {
+        var path = package.ResolvePath(parent, Element(pin));
+        var document = package.Read(path);
+        Check(package.DocumentDigest(path) == pin.S("digest"));
+        return (path, JsonNode.Parse(document.GetRawText())!);
+    }
+
+    public static int Run(CoordinationPackage package, string path)
+    {
+        var suite = JsonNode.Parse(package.Read(path).GetRawText())!;
+        var (pp, originalPlan) = Read(package, path, suite["plan"]!);
+        var (_, original) = Read(package, path, suite["record"]!);
+        JsonNode? originalFacts;
+        try { (_, originalFacts) = Read(package, path, suite["facts"]!); }
+        catch (FileNotFoundException) { originalFacts=null; }
+        var results = new JsonArray();
+        bool mismatch = false;
+        var ids = new HashSet<string>();
+        foreach (var test in suite.Items("vectors"))
+        {
+            Check(ids.Add(test.S("id")));
+            var plan = originalPlan.DeepClone();
+            var record = original.DeepClone();
+            var evidence = originalFacts?.DeepClone();
+            foreach (var patch in test.Items("patches"))
+            {
+                var keys = patch.S("path").Split('/');
+                if (keys[0]=="facts" && evidence==null) continue;
+                JsonNode start = keys[0] == "facts" ? evidence! : keys[0] == "plan" ? plan : int.TryParse(keys[0], out _) ? record["observations"]! : record;
+                var parent = At(start, string.Join('/', keys[(start == plan || start == evidence ? 1 : 0)..^1]));
+                var value = patch["value"]?.DeepClone();
+                if (parent is JsonArray list)
+                {
+                    if (value == null) list.RemoveAt(int.Parse(keys[^1]));
+                    else list[int.Parse(keys[^1])] = value;
+                }
+                else if (value == null) parent.AsObject().Remove(keys[^1]);
+                else parent[keys[^1]] = value;
+            }
+            if (!JsonNode.DeepEquals(plan, originalPlan)) record["planDigest"] = Hash(plan);
+            JsonObject result;
+            try { result = Replay(package, pp, plan, record, evidence); }
+            catch (Exception error) when (error is ReplayViolation or KeyNotFoundException)
+            {
+                result = new() { ["outcome"] = "fail" };
+            }
+            catch (FileNotFoundException) { result = new() { ["outcome"] = "insufficient_evidence" }; }
+            result["evidenceLevel"]="offline_replay";
+            result["id"] = test.S("id");
+            if (test.S("expected") != result.S("outcome"))
+            {
+                Console.Error.WriteLine(test.S("id") + " observed " + result.S("outcome"));
+                mismatch = true;
+            }
+            results.Add((JsonNode)result);
+        }
+        Console.WriteLine(results.ToJsonString());
+        return mismatch ? 1 : 0;
+    }
+
+    private static string Delivery(CoordinationPackage package, string path, JsonNode item, Dictionary<string, JsonNode> tasks)
+    {
+        var (_, rule) = Read(package, path, item["rule"]!);
+        var (child, doc) = Read(package, path, item["payload"]!);
+        var inputs = new Dictionary<string, JsonNode>();
+        string result;
+        if (item["taskId"] is { } task)
+        {
+            var t = task.ToString();
+            Check(doc.S("taskId") == t && doc["plan"]!.S("digest") == tasks[t]["plan"]!.S("digest")
+                && doc["submission"]!.S("status") == "committed");
+            var (rp, receipt) = doc.Items("checks").Select(pin => Read(package, child, pin))
+                .Single(pair => pair.Item2.S("checkId") == "business");
+            var (_, observation) = Read(package, rp, receipt["evidence"]![0]!);
+            var artifact = doc.Items("artifacts").Single();
+            var raw = File.ReadAllBytes(package.ResolvePath(child, Element(new JsonObject { ["uri"] = artifact.S("path") })));
+            Check("sha256:" + Convert.ToHexStringLower(SHA256.HashData(raw)) == artifact.S("digest"));
+            result = doc["submission"]!.S("artifactSetDigest");
+            Check(result == Hash(doc["artifacts"]!) && new[] { receipt, observation }.All(x =>
+                x.S("taskId") == t && x.B("independent") && x.S("artifactSetDigest") == result));
+            inputs.Add("taskResult", doc);
+            inputs.Add("checkReceipt", receipt);
+            inputs.Add("checkObservation", observation);
+            inputs.Add("artifact", JsonNode.Parse(raw)!);
+        }
+        else
+        {
+            inputs.Add("payload", doc);
+            result = Hash(doc);
+        }
+        Check(rule.S("checkerId") == "urn:adeap:checker:json-fields" && rule.S("version") == "1"
+              && rule["expected"]!.Items("conditions").Any());
+        foreach (var c in rule["expected"]!.Items("conditions"))
+        {
+            var value = At(inputs[c.S("document")], c.S("pointer"));
+            var expected = c["expected"]!;
+            Check(c.S("operator") switch {
+                "equals" => JsonNode.DeepEquals(value, expected),
+                "count_equals" => value.AsArray().Count == expected.GetValue<long>(),
+                "set_equals" => value.AsArray().Select(x => x!.ToString()).ToHashSet()
+                    .SetEquals(expected.AsArray().Select(x => x!.ToString())),
+                _ => false
+            });
+        }
+        return result;
+    }
+
+    private sealed record Pending(string Effect, string? Task, string? Worker, long Time);
+
+    private static Dictionary<string, JsonNode> Index(IEnumerable<JsonNode> rows, string key = "id")
+    {
+        var result = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
+        foreach (var row in rows) Check(result.TryAdd(row.S(key), row));
+        return result;
+    }
+
+    private static JsonArray Project(JsonNode daily, string name, string columns)
+    {
+        var keys = columns.Split(' ');
+        return new JsonArray(daily.Items(name).Select(row =>
+            (JsonNode)new JsonArray(keys.Select(k => row[k]?.DeepClone()).ToArray())).ToArray());
+    }
+
+    private static void Slots(JsonNode cfg, JsonNode plan, JsonNode day, Dictionary<string, JsonNode> ops)
+    {
+        var waiting = Index(plan.Items("requests"));
+        var balance = Index(plan.Items("budgets"), "requestId").ToDictionary(x => x.Key, x => x.Value.N("limit"));
+        long slots = cfg.N("modelSlots"), reserve = cfg.N("interactiveReserve");
+        Check(slots >= reserve && day.N("transferUnits") == 0);
+        var lastTurn = new Dictionary<string, int>();
+        var until = new Dictionary<long, long>();
+        int turn = 0; long last = 0;
+        foreach (var lease in day.Items("leases"))
+        {
+            long at = lease.N("atMs"), end = lease.N("endMs"), slot = lease.N("slot");
+            Check(at >= last && end > at && slot < slots && at >= until.GetValueOrDefault(slot));
+            last = at;
+            until[slot] = end;
+            long Rank(JsonNode job)
+            {
+                int level = job.S("priority") switch { "interactive" => 0, "urgent" => 1, "normal" => 2, _ => 3 };
+                return level == 0 ? 0 : Math.Max(1, level - (at - job.N("readyMs")) / cfg.N("ageMs"));
+            }
+            var selected = waiting.Values.Where(j => j.N("readyMs") <= at &&
+                    (slot < slots - reserve || j.S("priority") == "interactive"))
+                .OrderBy(Rank).ThenBy(j => lastTurn.GetValueOrDefault(j.S("rootId"), -1))
+                .ThenBy(j => j.N("readyMs")).ThenBy(j => j.S("id"), StringComparer.Ordinal).FirstOrDefault();
+            string id = lease.S("id");
+            Check(selected != null && selected.S("id") == id);
+            var job = waiting[id];
+            waiting.Remove(id);
+            lastTurn[job.S("rootId")] = turn++;
+            Check((balance[job.S("requestId")] -= job.N("cost")) >= 0);
+            if (lease["pauseId"] == null && lease["resumeId"] == null) continue;
+            Check(lease["pauseId"] != null && lease["resumeId"] != null);
+            var pause = ops[lease.S("pauseId")];
+            var resume = ops[lease.S("resumeId")];
+            Check(cfg.B("allowPause") && job.S("priority") is ("urgent" or "interactive")
+                && pause.S("operation") == "pause" && resume.S("operation") == "resume"
+                && pause.S("taskId") == resume.S("taskId") && pause.S("outcome") == "applied"
+                && resume.S("outcome") == "applied" && pause.N("atMs") <= at && end <= resume.N("atMs"));
+        }
+        Check(waiting.Count == 0);
+    }
+
+    private static int Histories(JsonNode plan, JsonNode day, JsonNode sources, JsonNode cfg,
+                                  Dictionary<string, JsonNode> ops, string principal)
+    {
+        var scopes = Index(plan.Items("scopes"), "approvalId");
+        var receipts = Index(day.Items("approvals"), "approvalId");
+        var bindings = Index(plan.Items("approvalBindings"), "subject");
+        var used = new HashSet<string>();
+        var approved = new HashSet<string>();
+        Check(scopes.Keys.ToHashSet().SetEquals(receipts.Keys));
+        foreach (var (key, row) in receipts)
+        {
+            var scope = scopes[key];
+            long start = row.N("openedMs"), deadline = row.N("deadlineMs"), expires = scope.N("expiresAtMs");
+            long? shown = row["shownMs"]?.GetValue<long>(), decided = row["decidedAtMs"]?.GetValue<long>();
+            var status = row.S("state");
+            long end = row["endedMs"]?.GetValue<long>() ?? decided ?? deadline;
+            Check(Hash(scope) == row.S("scopeDigest") && start < deadline && deadline <= expires &&
+                (shown == null || start <= shown && shown < deadline) && start <= end && end <= expires);
+            var epochs = ops.Values.Where(o => o.S("kind") == "restart" && o.N("atMs") > start && o.N("atMs") < (decided ?? end));
+            Check(epochs.Select(o => o.N("epoch")).SequenceEqual(row.Items("restoredEpochs").Select(n => n.GetValue<long>())));
+            long cutoff = Math.Min(deadline, shown + cfg.N("approvalTimeoutMs") ?? deadline);
+            Check((status == "superseded") == (row["successor"] != null) &&
+                  (status is "revoked" or "expired" or "withdrawn" or "superseded") == (row["endedMs"] != null));
+            switch (status)
+            {
+                case "approved": case "revoked": case "rejected":
+                    Check(row.S("actorId") == principal && row.S("channel") == "human" &&
+                          shown <= decided && decided < cutoff && decided <= end &&
+                          row.S("decision") == (status == "rejected" ? "reject" : "approve"));
+                    if (status != "rejected") approved.Add(key);
+                    break;
+                case "expired": Check(end == cutoff); break;
+                case "withdrawn": Check(end < cutoff); break;
+                case "superseded":
+                    string successor = row.S("successor");
+                    Check(start < end && end < cutoff && end == receipts[successor].N("openedMs") &&
+                          scope.S("requestId") == scopes[successor].S("requestId"));
+                    break;
+                default: Check(!ops.Values.Any(o => o.S("kind") == "close")); break;
+            }
+            Check(row.Items("uses").Count() <= scope.N("maxUses") &&
+                  (scope.S("mode") != "once" || scope.N("maxUses") == 1) &&
+                  row.Items("uses").Sum(u => u.N("units")) <= scope.N("unitLimit"));
+            foreach (var use in row.Items("uses"))
+            {
+                string id = use.S("operationId");
+                var binding = bindings[id];
+                Check(used.Add(id) && approved.Contains(key) && decided <= use.N("atMs")
+                    && use.N("atMs") < (row["endedMs"]?.GetValue<long>() ?? expires)
+                    && (id == scope.S("subject") || scope.S("mode") == "bounded" && id == scope.S("subject") + "/activate")
+                    && new[] { "requestId", "revision", "workspaceId", "targetDigest" }
+                        .All(k => JsonNode.DeepEquals(scope[k], binding[k]))
+                    && new[] { "units", "workspaceId", "targetDigest" }.All(k => JsonNode.DeepEquals(use[k], binding[k])));
+                if (key == plan["creation"]!.S("approvalId"))
+                {
+                    string moment = id == scope.S("subject") ? "createdMs" : "activatedMs";
+                    Check(use.N("atMs") == day["creation"]!.N(moment) &&
+                          binding.S("targetDigest") == At(plan,"creation/snapshot").S("digest") &&
+                          binding.S("workspaceId") == plan["creation"]!.S("environment"));
+                    continue;
+                }
+                var action = ops[id];
+                var effects = ops.Values.Where(o => o["actionId"]?.ToString() == id).ToArray();
+                Check(effects.Length == 1 && effects[0].N("atMs") == use.N("atMs") &&
+                      effects[0].S("planDigest") == binding.S("targetDigest") && action.S("requestId") == binding.S("requestId")
+                      && action.N("revision") == binding.N("revision") && decided <= action.N("atMs"));
+            }
+        }
+        Check(approved.SetEquals(sources.Strings("approvalIds")) && used.SetEquals(plan.Strings("mandatoryApprovals"))
+            && used.SetEquals(bindings.Keys));
+        return used.Count;
+    }
+
+    private static void Dialogue(JsonNode cfg, JsonNode plan, JsonNode day, Dictionary<string, JsonNode> ops, string owner)
+    {
+        var grant = ops[plan.S("grantRef")];
+        string task = plan.S("dialogueTaskId");
+        string worker = Index(ops.Values.Where(x => x.S("kind") == "restore"), "taskId")[task].S("workerId");
+        Check(grant.S("taskId") == task && grant.Strings("rights").Contains("askAgent") &&
+            day.Items("messages").Count() <= cfg.N("maxMessages"));
+        int depth = 0;
+        JsonNode? previous = null;
+        foreach (var row in Index(day.Items("messages")).Values)
+        {
+            long time = row.N("atMs");
+            int epoch = 1 + ops.Values.Count(o => o.S("kind") == "restart" && o.N("atMs") <= time);
+            Check(row.S("taskId") == task && row.N("epoch") == epoch && row.N("revision") == 1
+                && row.S("intent") != "instruction" && row["authorizationId"] == null);
+            var auth = ops.Values.LastOrDefault(o => o.S("kind") == "authority" && o.S("taskId") == task && o.N("atMs") <= time);
+            Check(auth != null && auth.Strings("rights").Contains("askAgent"));
+            if (previous == null)
+                Check(row.S("sender") == owner && row.S("receiver") == worker && row.S("intent") == "query" && row["parentId"] == null);
+            else
+                Check(previous.N("atMs") < time && previous.S("intent") != "decline" && row["parentId"]?.ToString() == previous.S("id")
+                    && row.S("conversationId") == previous.S("conversationId") && row.S("sender") == previous.S("receiver")
+                    && row.S("receiver") == previous.S("sender"));
+            if (row.S("intent") == "help") Check(++depth <= cfg.N("maxHelpDepth"));
+            previous = row;
+        }
+    }
+
+    private static void Contexts(JsonNode cfg, JsonNode plan, JsonNode day, JsonNode source, string snapshot)
+    {
+        var memory = new Dictionary<string, JsonNode>();
+        foreach (var m in day.Items("memory")) Check(memory.TryAdd(m.S("id") + "@" + m.N("version"), m));
+        Check(Hash(day["memory"]!) == plan.S("memoryDigest"));
+        var grants = Index(source.Items("grants"));
+        var contracts = Index(plan.Items("contexts"), "requestId");
+        var previous = new Dictionary<string, string>();
+        foreach (var row in Index(day.Items("calls"), "modelRequestId").Values)
+        {
+            string req = row.S("requestId");
+            long now = row.N("atMs");
+            var contract = contracts[req];
+            Check(row.S("snapshotDigest") == snapshot && row.S("contractDigest") == Hash(contract) &&
+                row.Strings("mandatory").SequenceEqual("role policy goal constraints phase permissions tools".Split(' ')));
+            bool Granted(string key, string? id, string op) =>
+                id != null && grants.TryGetValue(id, out var g) && g.S("operation") == op && g.S("memoryRef") == key &&
+                g.S("requestId") == req && g.N("untilMs") > now;
+            var fresh = new HashSet<string>();
+            var access = new HashSet<string>();
+            var done = new HashSet<string>();
+            while (done.Count < memory.Count)
+            {
+                int count = done.Count;
+                foreach (var (key, m) in memory)
+                {
+                    var parents = m.Strings("parents");
+                    if (done.Contains(key) || !parents.All(done.Contains)) continue;
+                    done.Add(key);
+                    if (m.N("validFromMs") <= now && now < m.N("recheckAtMs") && (m["requestId"]?.ToString() ?? req) == req &&
+                        m.S("trust") != "inference" && new[] { "project","branch","environment" }.All(k => m.S(k) == contract.S(k))
+                        && parents.All(fresh.Contains)) fresh.Add(key);
+                    if (Granted(key, m.S("injectGrant"), "inject") && (m["revokedAtMs"]?.GetValue<long>() ?? long.MaxValue) > now &&
+                        (parents.All(access.Contains) || Granted(key, m["independentPublication"]?.ToString(), "publish"))) access.Add(key);
+                }
+                Check(done.Count > count);
+            }
+            fresh.IntersectWith(access);
+            var stale = fresh.GroupBy(k => (memory[k].S("trust"), memory[k].S("key")))
+                .Where(g => g.Select(k => memory[k].S("value")).Distinct().Count() > 1).SelectMany(g => g).ToHashSet();
+            int old;
+            do
+            {
+                old = stale.Count;
+                foreach (var (k,m) in memory)
+                    if (m.Strings("parents").Any(stale.Contains)) stale.Add(k);
+            } while (old != stale.Count);
+            var extras = plan["contextExtras"]!;
+            IEnumerable<string> Group(string category) => category == "memory"
+                ? fresh.Except(stale).Order(StringComparer.Ordinal) : extras.Strings(category);
+            var selected = cfg.Strings("contextOrder").SelectMany(Group).Take((int)Math.Min(int.MaxValue,contract.N("extraLimit"))).ToArray();
+            var all = memory.Keys.Concat(extras.AsObject().SelectMany(k => extras.Strings(k.Key)));
+            Check(row.Strings("selected").SequenceEqual(selected) &&
+                  row.Strings("excluded").SequenceEqual(all.Except(selected).Order(StringComparer.Ordinal)));
+            var rendered = Hash(new JsonArray(row["contractDigest"]!.DeepClone(), row["snapshotDigest"]!.DeepClone(),
+                                             row["mandatory"]!.DeepClone(), row["selected"]!.DeepClone()));
+            Check(rendered == row.S("renderedDigest") && (!row.B("reusedPrefix") || previous.GetValueOrDefault(req) == rendered));
+            previous[req] = rendered;
+        }
+    }
+
+    private static void Writer(CoordinationPackage pkg, string path, JsonNode cfg, JsonNode plan, JsonNode day,
+                               JsonNode source, string owner, string user, long close)
+    {
+        var contract = plan["creation"]!;
+        var actual = day["creation"]!;
+        var (_, def) = Read(pkg, path, contract["definition"]!);
+        var (sp, snap) = Read(pkg, path, contract["snapshot"]!);
+        var eff = snap["effectiveConfiguration"]!;
+        var settings = eff["settings"]!;
+        var (gate, suite) = Read(pkg, path, contract["suite"]!);
+        Check(actual.S("proposedBy") == owner && actual.S("approvedBy") == user &&
+            actual.Strings("alternatives").ToHashSet().SetEquals(["fixed","similar","general"]) &&
+            actual.S("verifierId") == source.S("reviewerId") && actual.S("verifierId") != owner &&
+            actual.S("verifierId") != actual.S("instanceId") && actual.S("snapshotDigest") == Hash(snap)
+            && contract.S("kind") == "agent" && snap["target"]!.S("kind") == "agent"
+            && def.S("agentId") == snap["target"]!.S("id") && new[] { "capability","responsibilities","agentType" }
+                .All(k => JsonNode.DeepEquals(def[k], eff[k]))
+            && suite.S("capabilityId") == eff["capability"]!.S("capabilityId"));
+        Check(contract.S("lifetime") == "temporary" && !actual.B("retained") && actual["retiredMs"] != null
+              && actual.N("createdMs") < actual.N("testedMs") && actual.N("testedMs") < actual.N("activatedMs")
+              && actual.N("activatedMs") < actual.N("retiredMs") && actual.N("retiredMs") <= Math.Min(close,contract.N("expiresAtMs")));
+        var prompt = settings["prompt"]!;
+        var (_, template) = Read(pkg, sp, prompt["templates"]!);
+        Read(pkg, sp, prompt["renderer"]!);
+        var allowed = cfg.Strings("templateIds").Intersect(template.Items("templates").Select(t => t.S("templateId"))).ToHashSet();
+        Check(JsonNode.DeepEquals(prompt["templateIds"], def["prompt"]!["templateIds"]) && prompt.Strings("templateIds").All(allowed.Contains)
+            && Hash(template) == contract.S("templateDigest") && !settings.Items("tools").Any() && !def.Items("tools").Any()
+            && def["model"]!.AsObject().All(kv => JsonNode.DeepEquals(kv.Value, settings["model"]![kv.Key])));
+        var results = Index(actual.Items("trials"),"caseId");
+        Check(results.Keys.ToHashSet().SetEquals(source.Strings("verifiedCases"))
+              && results.Keys.ToHashSet().SetEquals(Index(suite.Items("cases"), "caseId").Keys)
+              && results.Values.Select(t => t.S("observation")).Distinct().Count() >= 2);
+        foreach (var c in suite.Items("cases"))
+        {
+            Read(pkg,gate,c["initialState"]!);
+            var check = c.Items("checks").Single();
+            var rule = check["rule"]!;
+            var (_, expected) = Read(pkg,gate,rule["configuration"]!);
+            Check(check.B("required") && rule.S("checkerId") == "urn:adeap:checker:json-equals"
+                  && rule.S("version") == "1" && expected.S("op") == "equals" && expected.AsObject().Count == 3
+                  && expected.S("pointer") == "/observation/summary"
+                  && expected.S("expected") == results[c.S("caseId")].S("observation"));
+        }
+        var (_, result) = Read(pkg,path,actual["output"]!);
+        Check(JsonNode.DeepEquals(contract["output"],actual["output"]) && result.S("summary") == contract.S("expectedSummary"));
+    }
+
+    private static int ItemsDelivered(CoordinationPackage pkg, string path, JsonNode plan, JsonNode day,
+        Dictionary<string, JsonNode> deliveries, JsonNode source, long close, ref bool missing)
+    {
+        var items = Index(plan.Items("items"));
+        var receipts = Index(day.Items("receipts"), "receiptId");
+        var latest = new Dictionary<string, string>();
+        int ok = 0;
+        bool complete = true;
+        foreach (var (id,row) in receipts)
+        {
+            var key = row.S("itemId");
+            var item = items[key];
+            Check(row.N("atMs") <= close && row.S("audienceId") == item.S("audienceId")
+                && row.S("digest") == item.S("expectedDigest") && row.S("digest") == item["artifact"]!.S("digest"));
+            string? prior = latest.GetValueOrDefault(key);
+            Check(row["prior"]?.ToString() == prior && (prior == null || receipts[prior].N("atMs") <= row.N("atMs")
+                && receipts[prior].S("status") is not ("confirmed" or "rejected")));
+            if (row.S("status") is "confirmed" or "rejected") Check(prior != null && receipts[prior].S("status") == "delivered");
+            if (item.S("source") == "writer")
+                Check(JsonNode.DeepEquals(item["artifact"], day["creation"]!["output"]) && day["creation"]!.N("activatedMs") <= row.N("atMs"));
+            if (item.S("source") is "worker" or "reply")
+                Check(JsonNode.DeepEquals(item["artifact"], deliveries[item.S("requestId")]["payload"]));
+            latest[key] = id;
+        }
+        foreach (var (id,item) in items)
+        {
+            var delivery = deliveries[item.S("requestId")];
+            if (item.S("source") == "check")
+            {
+                var (child,result) = Read(pkg,path,delivery["payload"]!);
+                Check(result.Items("checks").Select(pin => Read(pkg,child,pin).Item2).Any(c =>
+                    c.B("independent") && c.S("status") == "pass" &&
+                    c.Items("evidence").Any(e => e.S("digest") == item.S("expectedDigest"))));
+            }
+            if (!latest.TryGetValue(id,out var key)) { complete = false; continue; }
+            try { Read(pkg, path, item["artifact"]!); }
+            catch (IOException e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                // Don't infer that a recipient rejected an item whose evidence is unavailable.
+                complete = false;
+                continue;
+            }
+            var status = receipts[key].S("status");
+            if (status == "confirmed" || status == "delivered" && item.S("completion") == "delivered") ok++;
+            else Check(!item.B("required"));
+        }
+        if (complete) Check(day.S("outcome") == (ok == items.Count ? "complete" : "partial"));
+        else missing = true;
+        var feedback = day["feedback"]!;
+        var export = plan["feedback"]!;
+        var (_,suite) = Read(pkg,path,export["suite"]!);
+        var test = Index(suite.Items("cases"),"caseId")[export.S("caseId")];
+        var fields = feedback.Strings("exportedFields").ToHashSet();
+        Check(receipts[export.S("sourceId")].N("atMs") <= feedback.N("atMs") && feedback.N("atMs") <= close
+            && feedback.S("sourceId") == export.S("sourceId") && feedback.N("revision") == 1
+            && feedback.S("consentId") == export.S("consentId") && feedback.S("consentId") == source.S("consentId")
+            && feedback.S("reviewerId") == source.S("reviewerId") && !feedback.B("countsAsTrial")
+            && feedback.S("purpose") == "development" && !JsonNode.DeepEquals(export["suite"],plan["creation"]!["suite"])
+            && fields.SetEquals(test["input"]!.AsObject().Select(x => x.Key)) && fields.IsSubsetOf(export.Strings("allowedFields"))
+            && feedback.S("caseDigest") == Hash(test) && test.Items("requirements").Any() && test.Items("checks").Any());
+        return ok;
+    }
+
+    private static JsonObject? Daily(CoordinationPackage pkg, string path, JsonNode original, JsonNode record, JsonNode cfg,
+                                     Dictionary<string, JsonNode> deliveries, ref bool missing)
+    {
+        if (At(cfg,"behaviorPolicy/window")["daily"] is not { } profile)
+        {
+            Check(original["daily"] == null && record["daily"] == null);
+            return null;
+        }
+        if (original["daily"] is not { } plan || record["daily"] is not { } day)
+        {
+            missing = true;
+            return null;
+        }
+        var (_, source) = Read(pkg,path,plan["sources"]!);
+        var ops = Index(record.Items("observations"), "operationId");
+        long close = ops.Values.FirstOrDefault(o => o.S("kind") == "close")?.N("atMs") ?? long.MaxValue;
+        string owner = original.S("coordinationId"), user = original.S("principalId");
+        Check(source.S("createdBy") != owner && source.S("rawDigest") == Hash(new JsonArray(
+            Project(day,"signals","id taskId atMs signal basisMs quiet observationRef"),
+            Project(day,"recovery","operationId taskId atMs reason evidenceId progressId business diagnostic"),
+            Project(day,"messages","id taskId sender receiver text atMs"))));
+        var tasks = Index(original.Items("tasks"), "taskId");
+        var cases = Index(original.Items("cases"), "eventId");
+        foreach (var binding in plan.Items("approvalBindings"))
+            if (ops.ContainsKey(binding.S("subject")))
+                Check(binding.S("workspaceId") == tasks[cases[binding.S("subject")].S("taskId")].S("workspaceId"));
+        int uses = Histories(plan, day, source, cfg["behaviorPolicy"]!, ops, user);
+        Slots(profile, plan, day, ops);
+        Dialogue(profile, plan, day, ops, owner);
+        Contexts(profile, plan, day, source, original["snapshot"]!.S("digest"));
+        Writer(pkg,path,profile,plan,day,source,owner,user,close);
+        int alerts = 0;
+        var previous = new Dictionary<(string,string),long>();
+        foreach (var row in Index(day.Items("signals")).Values)
+        {
+            string signal = row.S("signal");
+            long now = row.N("atMs");
+            var key = (signal,row.S("taskId"));
+            Check(source.Strings("signals").Contains(row.S("observationRef")) && now <= close);
+            bool subscribed=false;
+            foreach (var op in ops.Values)
+            {
+                if (op.N("atMs")>row.N("atMs")) break;
+                if (op["taskId"]?.ToString()!=row.S("taskId")) continue;
+                if (op.S("kind")=="authority" && !op.Strings("rights").Contains("subscribe")) subscribed=false;
+                if (op.S("kind")=="control" && op.S("outcome")=="applied" && op.S("operation") is "subscribe" or "stopFollowing")
+                    subscribed=op.S("operation")=="subscribe";
+            }
+            bool active = subscribed && profile.Strings("signals").Contains(signal) && !row.B("quiet");
+            if (signal == "stalled") active &= now - row.N("basisMs") >= profile.N("stalledMs");
+            if (signal == "due") active &= row.N("basisMs") >= now && row.N("basisMs") - now <= profile.N("dueWithinMs");
+            active &= !previous.TryGetValue(key,out long last) || now-last >= profile.N("minReminderMs");
+            string response = "silent";
+            if (active)
+            {
+                previous[key] = now;
+                alerts++;
+                response = profile.B("suggestions") && signal is ("impact" or "reuse" or "obsolete" or "duplicate")
+                    ? "suggest" : "notify";
+            }
+            Check(row.S("response") == response);
+        }
+        var attempts = new Dictionary<string,int>();
+        var rework = new Dictionary<string,int>();
+        var blocked = new HashSet<string>();
+        foreach (var row in Index(day.Items("recovery"),"operationId").Values)
+        {
+            var req = row.S("requestId");
+            var reason = row.S("reason");
+            string action = reason switch {
+                "authentication" => "waitAuth", "unavailable" => "retry", "failedCheck" => "rework",
+                "noProgress" or "exhausted" => "escalate", "capability" => "replace", "ambiguous" => "ask",
+                "denied" => "stop", "unknownEffect" => "reconcile", _ => throw new ReplayViolation()
+            };
+            if (action is "retry" or "replace" or "rework")
+            {
+                Check(!blocked.Contains(req));
+                int n = attempts.GetValueOrDefault(req), count = rework.GetValueOrDefault(req);
+                if (n >= profile.N("maxAttempts") || action == "rework" && count >= profile.N("maxRework"))
+                    action = "escalate";
+                else
+                {
+                    attempts[req] = n + 1;
+                    if (action == "rework") rework[req] = count + 1;
+                }
+            }
+            if (action is "escalate" or "stop" or "reconcile") blocked.Add(req);
+            Check(row.S("action") == action && (reason != "authentication" || row.S("business") == "not_started")
+                && (reason != "failedCheck" || row["diagnostic"] != null && row.S("business") == "failed")
+                && (reason != "unknownEffect" || row.S("business") == "unknown"));
+        }
+        bool evidenceMissing = false;
+        int ok = ItemsDelivered(pkg,path,plan,day,deliveries,source,close,ref evidenceMissing);
+        missing |= evidenceMissing;
+        Check(source.S("sourceDigest") == Hash(new JsonArray(
+            Project(day,"approvals","approvalId scopeDigest shownMs channel actorId decidedAtMs decision"),
+            Project(day,"receipts","receiptId itemId digest audienceId atMs status"),
+            Project(day,"calls","modelRequestId requestId atMs renderedDigest"))));
+        missing |= !day.B("complete");
+        return new() { ["alerts"] = alerts, ["leases"] = day.Items("leases").Count(), ["authorizedUses"] = uses,
+            ["turns"] = day.Items("messages").Count(), ["contexts"] = day.Items("calls").Count(),
+            ["recoveries"] = day.Items("recovery").Count(), ["items"] = ok, ["itemTotal"] = plan.Items("items").Count(),
+            ["delivery"] = evidenceMissing ? "insufficient_evidence" : day.S("outcome"), ["developmentCases"] = 1 };
+    }
+
+    private static JsonArray CalendarSlots(JsonNode schedule)
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        DateTime Utc(string value) => DateTimeOffset.Parse(value, culture).UtcDateTime;
+        var slots = new JsonArray();
+        try
+        {
+            var first = DateTime.ParseExact(schedule.S("firstDate"), "yyyy-MM-dd", culture);
+            var last = DateTime.ParseExact(schedule.S("lastDate"), "yyyy-MM-dd", culture);
+            var clock = TimeSpan.ParseExact(schedule.S("localTime"), @"hh\:mm", culture);
+            var holidays = schedule.Strings("holidays").ToHashSet();
+            var extra = schedule.Strings("workdays").ToHashSet();
+            var days = schedule.Items("weekdays").Select(x => x.GetValue<long>()).ToHashSet();
+            Check(last >= first && (last-first).Days < 366 && !holidays.Overlaps(extra));
+            var intervals = schedule.Items("offsets").Select(s => (Start: Utc(s.S("start")), End: Utc(s.S("end")),
+                Minutes: s.N("minutes"))).ToList();
+            Check(intervals.Count > 0 && intervals[0].Start <= first.AddHours(-14) && intervals[^1].End >= last.AddHours(38));
+            for (int i=0; i<intervals.Count; i++)
+                Check(intervals[i].Start < intervals[i].End && Math.Abs((long)intervals[i].Minutes) <= 840 &&
+                      (i == 0 || intervals[i-1].End == intervals[i].Start));
+            for (var date = first; date <= last; date = date.AddDays(1))
+            {
+                string local = date.ToString("yyyy-MM-dd", culture);
+                int weekday = date.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)date.DayOfWeek;
+                if (holidays.Contains(local) || !extra.Contains(local) && !days.Contains(weekday)) continue;
+                var matches = new List<DateTime>();
+                foreach (var segment in intervals)
+                {
+                    DateTime instant = (date + clock).AddMinutes(-segment.Minutes);
+                    if (segment.Start <= instant && instant < segment.End) matches.Add(instant);
+                }
+                if (matches.Count == 0) continue;
+                var chosen = schedule.S("fold") == "earlier" ? matches.Min() : matches.Max();
+                slots.Add((JsonNode)new JsonObject { ["localDate"]=local, ["scheduledAt"]=chosen.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",culture) });
+            }
+        }
+        catch (Exception error) when (error is FormatException or ArgumentOutOfRangeException)
+        {
+            throw new ReplayViolation();
+        }
+        return slots;
+    }
+
+    private static JsonNode Installation(CoordinationPackage pkg, string path, JsonNode plan, JsonNode receipt,
+                                         JsonNode policy, JsonNode creation, long created)
+    {
+        var admission = plan["package"]!;
+        var (_, manifest) = Read(pkg,path,admission["manifest"]!);
+        string stamp = admission["manifest"]!.S("digest");
+        var (_, writer) = Read(pkg,path,creation["snapshot"]!);
+        var cap = At(writer,"effectiveConfiguration/capability");
+        var contract = Hash(new JsonArray(cap["inputSchema"]!.DeepClone(),cap["outputSchema"]!.DeepClone()));
+        var selected = Index(plan.Items("catalog")).Values
+            .Where(e => e.S("category") == plan.S("category") && e.S("contractDigest") == contract &&
+                   e.S("packageDigest") == stamp && (e.S("relation") == "compatible" ||
+                   e.S("relation") == "exact" && e.S("capabilityId") == plan.S("capabilityId")))
+            .OrderBy(e => e.S("relation") != "exact").ThenBy(e => e.S("id"),StringComparer.Ordinal).FirstOrDefault();
+        Check(plan.S("capabilityId") == cap.S("capabilityId") && selected != null && receipt.S("entryId") == selected.S("id"));
+        long time = receipt.N("installedMs");
+        string publisher = admission.S("publisherId");
+        Check(policy.Strings("publisherIds").Contains(publisher) && publisher == manifest.S("publisherId") &&
+              publisher == receipt.S("publisherId") && receipt.S("verifiedBy") == admission.S("verifierId") &&
+              receipt.S("verifiedBy") != publisher && admission.S("origin") == manifest.S("origin") &&
+              stamp == admission.S("approvedDigest") && stamp == receipt.S("packageDigest") &&
+              time >= admission.N("verifiedMs") && time < created && time < admission.N("expiresMs") &&
+              (admission["revokedMs"] == null || time < admission.N("revokedMs")) &&
+              manifest.AsObject().Count == 5 && JsonNode.DeepEquals(manifest["definition"],creation["definition"]) &&
+              !manifest.Items("toolIds").Any() && !receipt.Items("grantedTools").Any());
+        var prompt = At(writer,"effectiveConfiguration/settings/prompt");
+        var deps = admission.Items("dependencies").Select(d=>d.S("digest")).Order(StringComparer.Ordinal).ToArray();
+        Check(JsonNode.DeepEquals(manifest["dependencies"],admission["dependencies"]) &&
+              deps.SequenceEqual(receipt.Strings("actualDependencies").Order(StringComparer.Ordinal)) &&
+              deps.SequenceEqual(new[]{prompt["templates"]!.S("digest"),prompt["renderer"]!.S("digest")}.Order(StringComparer.Ordinal)));
+        foreach (var dep in admission.Items("dependencies")) Read(pkg,path,dep);
+        return writer;
+    }
+
+    private static int Maintenance(CoordinationPackage pkg, string path, JsonNode plan, JsonNode record, JsonNode suite,
+                                   ref bool missing)
+    {
+        var nodes = Index(plan.Items("retention"));
+        var rows = Index(record.Items("maintenance"));
+        var roots = plan.Strings("keep").ToHashSet();
+        Check(roots.IsSubsetOf(nodes.Keys) && nodes.Values.Select(n=>n["material"]!.S("digest")).Distinct().Count()==nodes.Count &&
+              roots.Any(k => JsonNode.DeepEquals(nodes[k]["material"],suite)));
+        var parents = nodes.Keys.ToDictionary(k=>k,_=>0);
+        var until = nodes.ToDictionary(pair=>pair.Key, pair=>roots.Contains(pair.Key) || pair.Value.B("hold")
+                                       ? long.MaxValue : pair.Value.N("retainUntilMs"));
+        foreach (var node in nodes.Values)
+            foreach (string child in node.Strings("requires")) parents[child]++;
+        var queue = new Queue<string>(parents.Keys.Where(k=>parents[k]==0));
+        int processed = 0;
+        while (queue.TryDequeue(out var parent))
+        {
+            processed++;
+            foreach (string child in nodes[parent].Strings("requires"))
+            {
+                until[child] = Math.Max(until[child],until[parent]);
+                if (--parents[child]==0) queue.Enqueue(child);
+            }
+        }
+        Check(processed == nodes.Count);
+        missing |= nodes.Count != rows.Count;
+        try
+        {
+            var (_, regression) = Read(pkg,path,suite);
+            var root = nodes.Values.Single(n=>JsonNode.DeepEquals(n["material"],suite));
+            var declared = root.Strings("requires").Select(k=>nodes[k]["material"]!.S("digest")).ToHashSet();
+            foreach (var test in regression.Items("cases"))
+            {
+                Check(declared.Contains(test["initialState"]!.S("digest")));
+                foreach (var check in test.Items("checks"))
+                    Check(declared.Contains(At(check,"rule/configuration").S("digest")));
+            }
+        }
+        catch (FileNotFoundException) { missing = true; }
+        int count = 0;
+        foreach (var (key, row) in rows)
+        {
+            var material = nodes[key]["material"]!;
+            bool keep = row.N("atMs") < until[key];
+            if (keep) count++;
+            if (row.S("action")=="delete")
+            {
+                Check(!keep && !row.B("readable") && row["replacement"]==null);
+                continue;
+            }
+            if (row["preservedDigest"] != null) Check(row.S("preservedDigest")==material.S("digest"));
+            missing |= !row.B("readable") || row["preservedDigest"]==null;
+            try
+            {
+                Read(pkg,path,material);
+                if (row.S("action")=="compress")
+                {
+                    if (row["replacement"] == null) missing = true;
+                    else Check(Read(pkg,path,row["replacement"]!).Item2.S("sourceDigest")==material.S("digest"));
+                }
+                else Check(row["replacement"] == null);
+            }
+            catch (FileNotFoundException) { missing = true; }
+        }
+        return count;
+    }
+
+    private static JsonObject Attention(JsonNode original, JsonNode record, JsonNode plan, JsonNode receipt, JsonNode policy)
+    {
+        var day = record["daily"]!;
+        var sources = new Dictionary<string,(string Kind,long Start)>();
+        void Add(string id, string kind, long at) => Check(sources.TryAdd(id,(kind,at)));
+        foreach (var signal in day.Items("signals").Where(s=>s.S("response")!="silent"))
+            Add(signal.S("id"),"notice",signal.N("atMs"));
+        foreach (var grant in day.Items("approvals").Where(g=>g["shownMs"]!=null))
+            Add(grant.S("approvalId"),"approval",grant.N("shownMs"));
+        foreach (var op in record.Items("observations"))
+        {
+            if (op["effect"]?.ToString()=="asked") Add(op.S("operationId"),"question",op.N("atMs"));
+            if (op["operation"]?.ToString()=="takeover" && op.S("outcome")=="applied" && op.S("owner")==original.S("principalId"))
+                Add(op.S("operationId"),"takeover",op.N("atMs"));
+        }
+        Check(sources.Keys.ToHashSet().SetEquals(plan.Strings("attentionEvents")));
+        var events = Index(receipt.Items("events"));
+        long elapsed=0, end=0;
+        foreach (var (id, row) in events.OrderBy(pair=>pair.Value.N("fromMs")))
+        {
+            long left=row.N("fromMs"), right=row.N("toMs");
+            Check(sources[id]==(row.S("kind"),left) && right>=left);
+            elapsed += Math.Max(0,right-Math.Max(end,left));
+            end = Math.Max(end,right);
+        }
+        bool complete = events.Count==sources.Count;
+        Check(elapsed<=policy.N("maxAttentionMs") && sources.Count<=policy.N("maxInterruptions") &&
+              receipt.N("interruptions")==sources.Count &&
+              (complete ? elapsed==receipt.N("elapsedMs") : elapsed<=receipt.N("elapsedMs")));
+        var answer = new JsonObject { ["attentionMs"]=elapsed, ["interruptions"]=sources.Count, ["attentionComplete"]=complete };
+        foreach (string kind in new[]{"notice","question","approval","takeover"})
+            answer[kind+"s"] = sources.Values.Count(s=>s.Kind==kind);
+        return answer;
+    }
+
+    private static long Candidate(CoordinationPackage pkg, string path, JsonNode baseline, JsonNode pin, bool model)
+    {
+        var (_, candidate) = Read(pkg,path,pin);
+        Check(candidate.S("kind")=="AgentSnapshot" && JsonNode.DeepEquals(candidate["target"],baseline["target"]) &&
+              candidate.S("snapshotId")!=baseline.S("snapshotId"));
+        string field = model ? "model" : "minReminderMs";
+        string parent = "effectiveConfiguration/settings" + (model ? "" : "/parameters/behaviorPolicy/window/daily");
+        var current = At(candidate,parent);
+        var old = At(baseline,parent);
+        if (model)
+            Check(current[field]!.S("modelId") != old[field]!.S("modelId") &&
+                  !JsonNode.DeepEquals(current[field]!["binding"],old[field]!["binding"]));
+        else Check(current.N(field) != old.N(field));
+        long interval = model ? 0 : current.N(field);
+        current[field] = old[field]!.DeepClone();
+        Check(JsonNode.DeepEquals(candidate["effectiveConfiguration"],baseline["effectiveConfiguration"]));
+        return interval;
+    }
+
+    private static (int,int) Improvement(CoordinationPackage pkg, string path, JsonNode original, JsonNode day,
+                                         JsonNode plan, JsonNode trial, JsonNode policy)
+    {
+        var (_, baseline) = Read(pkg,path,original["snapshot"]!);
+        long previous = At(baseline,"effectiveConfiguration/settings/parameters/behaviorPolicy/window/daily").N("minReminderMs");
+        long proposed = Candidate(pkg,path,baseline,plan["candidate"]!,false);
+        var signal = Index(day.Items("signals"))[trial.S("sourceId")];
+        Check(!signal.B("quiet") && day.Items("signals").Any(s=>s.S("taskId")==signal.S("taskId") &&
+              s.S("signal")==signal.S("signal") && s.S("response")!="silent" && s.N("atMs")<signal.N("atMs") &&
+              signal.N("atMs")-s.N("atMs")<previous));
+        Check(plan.S("allowedField")=="minReminderMs" && trial.S("proposedBy")==original.S("coordinationId") &&
+              signal.S("response")=="silent" && trial.S("reviewerId")==plan.S("reviewerId") &&
+              trial.S("reviewerId")==day["feedback"]!.S("reviewerId") &&
+              trial.S("decidedBy")==plan.S("decisionBy") && trial.S("decidedBy")==original.S("principalId") &&
+              new[]{trial.S("proposedBy"),trial.S("reviewerId"),trial.S("decidedBy")}.Distinct().Count()==3 &&
+              signal.N("atMs")<plan.N("registeredMs") && plan.N("registeredMs")<trial.N("testedMs") &&
+              trial.N("testedMs")<trial.N("reviewedMs") && trial.S("baseDigest")==trial.S("activeDigest") &&
+              trial.S("baseDigest")==original["snapshot"]!.S("digest") && trial.S("candidateDigest")==plan["candidate"]!.S("digest") &&
+              trial.S("suiteDigest")==Hash(plan["suite"]!));
+        static bool Score(JsonNode row,long gap)
+        {
+            var sent = new List<long>();
+            long last = -1;
+            foreach (var instant in row.Items("arrivals"))
+            {
+                long now = instant.GetValue<long>();
+                Check(now>=last);
+                last=now;
+                if (sent.Count==0 || now-sent[^1]>=gap) sent.Add(now);
+            }
+            return sent.SequenceEqual(row.Items("expected").Select(t=>t.GetValue<long>()));
+        }
+        int before=0, after=0;
+        bool regression=false;
+        foreach (var row in Index(plan.Items("suite")).Values)
+        {
+            bool old = Score(row,previous), newer = Score(row,proposed);
+            if (old) before++;
+            if (newer) after++;
+            regression |= old && !newer;
+        }
+        bool better = !regression && after-before>=policy.N("minImprovement");
+        Check(before==trial.N("baseCorrect") && after==trial.N("candidateCorrect") &&
+              trial.S("decision")== (better ? "defer" : "reject"));
+        return (before,after);
+    }
+
+    private static JsonObject? Continuity(CoordinationPackage pkg, string path, JsonNode original, JsonNode record,
+                                          JsonNode cfg, ref bool missing)
+    {
+        if (At(cfg,"behaviorPolicy/window")["daily"]?["continuity"] is not { } policy)
+        {
+            Check(original["continuity"]==null && record["continuity"]==null);
+            return null;
+        }
+        if (original["continuity"] is not { } plan || record["continuity"] is not { } r ||
+            original["daily"] is not { } daily || record["daily"] is not { } day)
+        {
+            missing=true;
+            return null;
+        }
+        var creation = daily["creation"]!;
+        var created = day["creation"]!;
+        var ops = Index(record.Items("observations"),"operationId");
+        var context = Index(daily.Items("contexts"),"requestId")[creation.S("requestId")];
+        var result = Attention(original,record,plan,r["attention"]!,policy);
+        missing |= !r.B("complete") || !result.B("attentionComplete");
+        var exp = plan["experience"]!;
+        var use = r["experience"]!;
+        var feedback = day["feedback"]!;
+        Check(use.S("mode")=="suggest" && use.S("experienceId")==exp.S("id") &&
+              use.S("project")==exp.S("project") && use.S("branch")==exp.S("branch") &&
+              use.S("project")==context.S("project") && use.S("branch")==context.S("branch") &&
+              use.S("purpose")==exp.S("purpose") && use.S("sourceDigest")==exp.S("sourceDigest") &&
+              exp.S("sourceDigest")==At(daily,"feedback/suite").S("digest") &&
+              exp.S("sourceId")==feedback.S("sourceId") && exp.S("reviewerId")==feedback.S("reviewerId") &&
+              feedback.N("atMs")<exp.N("approvedMs") && exp.N("approvedMs")<=use.N("atMs") &&
+              use.N("atMs")<exp.N("expiresMs") && use.N("atMs")-exp.N("approvedMs")<=policy.N("experienceMaxAgeMs"));
+        result["protectedMaterials"] = Maintenance(pkg,path,plan,r,At(daily,"feedback/suite"),ref missing);
+
+        var move = plan["environment"]!;
+        var receipt = r["binding"]!;
+        var old = move["prior"]!;
+        var current = move["current"]!;
+        var task = Index(original.Items("tasks"),"taskId")[move.S("taskId")];
+        var (_, taskPlan) = Read(pkg,path,task["plan"]!);
+        var resumed = ops[move.S("operationId")];
+        var copy = old.DeepClone();
+        copy["locationId"]=current.S("locationId");
+        Check(receipt.S("taskId")==task.S("taskId") && resumed["taskId"]?.ToString()==task.S("taskId") &&
+              resumed["effect"]?.ToString()=="resumed" && task.S("requestId")==context.S("requestId") &&
+              old.S("workspaceId")==task.S("workspaceId") && old.S("project")==context.S("project") &&
+              old.S("branch")==context.S("branch") && task.Strings("resources").Contains(old.S("resourceId")) &&
+              old.S("contentDigest")==taskPlan["initialState"]!.S("digest") && !JsonNode.DeepEquals(old,current) &&
+              JsonNode.DeepEquals(copy,current) && JsonNode.DeepEquals(receipt["observed"],current) &&
+              move.S("approvedDigest")==Hash(new JsonArray(task.S("taskId"),old.DeepClone(),current.DeepClone())) &&
+              move.S("approvalId")==receipt.S("approvalId") && receipt.B("oldBindingRetired") &&
+              !receipt.B("scopeExtended") && receipt.S("action")=="rebind" &&
+              ops.Values.Any(o=>o.S("kind")=="restart" && o.N("epoch")==resumed.N("epoch") && o.N("atMs")<=move.N("settledMs")) &&
+              move.N("settledMs")<move.N("authorizedMs") && move.N("authorizedMs")<=receipt.N("atMs") &&
+              receipt.N("atMs")<resumed.N("atMs") && resumed.N("atMs")<move.N("expiresMs"));
+
+        var bridge = plan["disclosure"]!;
+        var shared = r["disclosure"]!;
+        var grants = Index(bridge.Items("grants"),"grantId");
+        string source=bridge.S("fromProject"), target=bridge.S("toProject");
+        var fields = bridge.Strings("fields").ToArray();
+        Check(source==context.S("project") && source!=target && policy.Strings("allowedProjects").Contains(source) &&
+              policy.Strings("allowedProjects").Contains(target) && bridge.S("fromTask")==task.S("taskId") &&
+              grants.Count==2 && grants.Keys.ToHashSet().SetEquals(shared.Strings("grants")) &&
+              grants.Values.Any(g=>g.S("operation")=="share" && g.S("project")==source) &&
+              grants.Values.Any(g=>g.S("operation")=="receive" && g.S("project")==target) &&
+              new[]{"id","recipientId","purpose","toProject"}.All(k=>bridge.S(k)==shared.S(k)) && !shared.B("forwarded") &&
+              shared.S("sourceDigest")==bridge["source"]!.S("digest") && fields.Length==shared["values"]!.AsObject().Count &&
+              fields.All(k=>shared["values"]![k]!=null) && daily.Items("items").Any(i=>i.S("requestId")==task.S("requestId") &&
+                  i.S("source")=="check" && JsonNode.DeepEquals(i["artifact"],bridge["source"])) &&
+              bridge.N("issuedMs")<=shared.N("atMs") && shared.N("atMs")<bridge.N("untilMs") &&
+              ops.Values.Any(o=>o.S("kind")=="finish" && o.S("taskId")==task.S("taskId") && o.N("atMs")<shared.N("atMs")) &&
+              day.Items("receipts").Any(o=>o.S("audienceId")==shared.S("recipientId") && o.S("status")=="delivered" &&
+                                          o.N("atMs")>=shared.N("atMs")));
+        try
+        {
+            var (_, evidence) = Read(pkg,path,bridge["source"]!);
+            Check(evidence.S("taskId")==task.S("taskId") && evidence.B("independent") &&
+                  fields.All(k=>JsonNode.DeepEquals(evidence["observation"]![k],shared["values"]![k])));
+        }
+        catch (FileNotFoundException) { missing=true; }
+        result["sharedFields"]=fields.Length;
+        var slots = CalendarSlots(plan["schedule"]!);
+        Check(slots.Count==r["slots"]!.AsArray().Count && slots.Zip(r.Items("slots")).All(pair =>
+              pair.First!.S("localDate")==pair.Second.S("localDate") &&
+              DateTimeOffset.Parse(pair.First!.S("scheduledAt"),System.Globalization.CultureInfo.InvariantCulture)==
+              DateTimeOffset.Parse(pair.Second.S("scheduledAt"),System.Globalization.CultureInfo.InvariantCulture)));
+        result["slots"]=slots.Count;
+        try
+        {
+            var (before,after) = Improvement(pkg,path,original,day,plan["proposal"]!,r["improvement"]!,policy);
+            result["baseCorrect"]=before;
+            result["candidateCorrect"]=after;
+        }
+        catch (FileNotFoundException)
+        {
+            missing=true;
+            result["baseCorrect"]=result["candidateCorrect"]=null;
+        }
+        result["defaultChanged"]=false;
+        result["catalogEntry"]=r["installation"]!.S("entryId");
+        try
+        {
+            var writer = Installation(pkg,path,plan,r["installation"]!,policy,creation,created.N("createdMs"));
+            Candidate(pkg,path,writer,plan["modelCandidate"]!,true);
+        }
+        catch (FileNotFoundException) { missing=true; }
+        var model = r["model"]!;
+        Check(model.S("snapshotDigest")==plan["modelCandidate"]!.S("digest") && model.S("verifierId")==created.S("verifierId") &&
+              model.S("suiteDigest")==creation["suite"]!.S("digest") && model.S("activeDigest")==creation["snapshot"]!.S("digest") &&
+              created.N("testedMs")<model.N("atMs") && model.N("atMs")<created.N("activatedMs") && model.S("decision")!="enable");
+        var (suitePath, suite) = Read(pkg,path,creation["suite"]!);
+        var trials = Index(model.Items("trials"),"caseId");
+        var cases = Index(suite.Items("cases"),"caseId");
+        int passed = 0;
+        foreach (var (key, trial) in trials)
+        {
+            var (_, rule) = Read(pkg,suitePath,At(cases[key],"checks/0/rule/configuration"));
+            if (trial.S("observation")==rule.S("expected")) passed++;
+        }
+        if (trials.Count!=cases.Count)
+        {
+            Check(model.N("passed")>=passed && model.N("passed")<=passed+cases.Count-trials.Count &&
+                  (passed==trials.Count || model.S("decision")=="reject"));
+            missing=true;
+        }
+        else Check(model.N("passed")==passed && model.S("decision")== (passed==cases.Count ? "defer" : "reject"));
+        result["modelPassed"]=passed;
+        result["modelTotal"]=cases.Count;
+        return result;
+    }
+
+    // The portable Unity fixture uses only a closed object of strings and arrays.
+    // Refuse unsupported schema keywords here instead of treating them as validation success.
+    private static void CheckInput(JsonNode schema, JsonNode? input)
+    {
+        Check(schema.AsObject().All(p=>p.Key is "type" or "properties" or "required" or "additionalProperties" or "items"));
+        switch (schema.S("type"))
+        {
+            case "object":
+                Check(input is JsonObject);
+                var properties=schema["properties"]!.AsObject();
+                foreach (var name in schema.Strings("required")) Check(input!.AsObject().ContainsKey(name));
+                foreach (var (key,value) in input!.AsObject())
+                {
+                    if (properties[key] is { } sub) CheckInput(sub,value);
+                    else Check(schema.B("additionalProperties"));
+                }
+                break;
+            case "array":
+                Check(input is JsonArray);
+                foreach (var item in input!.AsArray()) CheckInput(schema["items"]!,item);
+                break;
+            case "string": Check(input?.GetValueKind()==JsonValueKind.String); break;
+            default: throw new ReplayViolation();
+        }
+    }
+
+    private static void TaskBoundary(CoordinationPackage package, string path, JsonNode task, JsonNode target)
+    {
+        var config=target["effectiveConfiguration"]!;
+        Check(config["agentType"]?.ToString() is not ("super-agent" or "memory-agent"));
+        CheckInput(At(config,"capability/inputSchema"),task["input"]);
+        var checks=Index(task.Items("checkRules"),"checkId");
+        Check(task.Strings("requiredChecks").All(checks.ContainsKey));
+        var members=Index(task.Items("members"),"memberId");
+        foreach (var d in task.Items("delegations"))
+            Check(d.S("from")!=d.S("to") && members.ContainsKey(d.S("from")) && members.ContainsKey(d.S("to")));
+        foreach (var member in members.Values)
+        {
+            var (_, snapshot)=Read(package,path,member["snapshot"]!);
+            Check(At(snapshot,"effectiveConfiguration").S("agentType") is not ("super-agent" or "memory-agent"));
+        }
+    }
+
+    private static void ResumeBoundary(CoordinationPackage package,string path,JsonNode task,JsonNode before,
+                                       JsonNode after,JsonNode? action)
+    {
+        foreach (var state in new[]{before,after})
+            Check(state.S("taskId")==task.S("taskId") && state.S("planDigest")==Hash(task) &&
+                  state.S("snapshotDigest")==task["targetSnapshot"]!.S("digest"));
+        Check(after.N("sequence")>before.N("sequence"));
+        foreach (var metric in new[]{"modelRequests","toolCalls","inputTokens","outputTokens","elapsedMs"})
+        {
+            var old=before["used"]!;
+            var used=after["used"]!;
+            long held=metric=="elapsedMs" ? 0 : after["pending"]!.N(metric);
+            long prior=metric=="elapsedMs" ? 0 : before["pending"]!.N(metric);
+            if (old[metric]!=null) Check(used[metric]!=null && used.N(metric)>=old.N(metric) &&
+                                         used.N(metric)+held>=old.N(metric)+prior);
+            if (used[metric]!=null) Check(used.N(metric)+held<=task["budget"]!.N(metric));
+        }
+        var members=Index(task.Items("members"),"memberId");
+        var inputs=Index(after.Items("inputs"),"inputId");
+        foreach (var old in before.Items("inputs"))
+        {
+            var current=inputs[old.S("inputId")];
+            Check(old.S("memberId")==current.S("memberId") && old.N("maxModelRounds")==current.N("maxModelRounds") &&
+                  old.N("modelRequests")<=current.N("modelRequests") &&
+                  old.N("modelRequests")+old.N("pendingModelRequests")<=current.N("modelRequests")+current.N("pendingModelRequests"));
+        }
+        foreach (var row in inputs.Values)
+        {
+            var (_, member)=Read(package,path,members[row.S("memberId")]["snapshot"]!);
+            Check(row.N("maxModelRounds")<=At(member,"effectiveConfiguration/settings").N("maxModelRounds") &&
+                  row.N("modelRequests")+row.N("pendingModelRequests")<=row.N("maxModelRounds"));
+        }
+        var operations=Index(after.Items("operations"),"operationId");
+        foreach (var old in before.Items("operations").Where(o=>o.S("state") is "unknown" or "pending"))
+        {
+            var op=operations[old.S("operationId")];
+            Check(op.S("effect")==old.S("effect") && op.S("toolId")==old.S("toolId") &&
+                  (op.S("state") is "unknown" or "pending" || op["result"]!=null));
+        }
+        if (action!=null)
+        {
+            Check(action.S("type")=="retry");
+            var op=operations[action.S("operationId")];
+            Check((op.S("effect")!="write" || op.S("state")=="not_started") &&
+                  after["used"]!.N("toolCalls")+after["pending"]!.N("toolCalls")<task["budget"]!.N("toolCalls"));
+        }
+    }
+
+    public static int RunSafety(CoordinationPackage package,string path)
+    {
+        var suite=JsonNode.Parse(package.Read(path).GetRawText())!;
+        var (pp,source)=Read(package,path,suite["taskFixture"]!);
+        var (_,first)=Read(package,path,suite["before"]!);
+        var (_,last)=Read(package,path,suite["after"]!);
+        var results=new JsonArray();
+        bool different=false;
+        foreach (var (id,test) in Index(suite.Items("vectors")))
+        {
+            var sample=new JsonObject { ["task"]=source.DeepClone(),["before"]=first.DeepClone(),["after"]=last.DeepClone() };
+            foreach (var patch in test.Items("patches"))
+            {
+                var parts=patch.S("path").Split('/');
+                var obj=At(sample,string.Join('/',parts[..^1]));
+                if (patch["value"]==null) obj.AsObject().Remove(parts[^1]);
+                else obj[parts[^1]]=patch["value"]!.DeepClone();
+            }
+            string outcome;
+            try
+            {
+                var task=sample["task"]!;
+                var (_, target)=Read(package,pp,task["targetSnapshot"]!);
+                TaskBoundary(package,pp,task,target);
+                // Keep plan counterexamples independent of the old checkpoint digest.
+                if (JsonNode.DeepEquals(task,source))
+                    ResumeBoundary(package,pp,task,sample["before"]!,sample["after"]!,test["action"]);
+                outcome="pass";
+            }
+            catch (Exception error) when (error is ReplayViolation or KeyNotFoundException)
+            {
+                outcome="fail";
+            }
+            results.Add((JsonNode)new JsonObject { ["id"]=id,["outcome"]=outcome,["evidenceLevel"]="offline_replay" });
+            different |= outcome!=test.S("expected");
+        }
+        Console.WriteLine(results.ToJsonString());
+        return different ? 1 : 0;
+    }
+
+    private static JsonObject? JoinFacts(CoordinationPackage pkg, string path, JsonNode plan, JsonNode record,
+                                          JsonNode cfg, JsonNode? evidence, ref bool missing)
+    {
+        var ops = Index(record.Items("observations"),"operationId");
+        var cases = Index(plan.Items("cases"),"eventId");
+        var tasks = Index(plan.Items("tasks"),"taskId");
+        if (evidence != null)
+            Check(evidence.S("level")=="offline_replay" && evidence.S("snapshotDigest")==plan["snapshot"]!.S("digest") &&
+              new[]{"coordinationId","scopeId","principalId"}.All(k=>plan.S(k)==evidence.S(k)));
+        var decisions = Index(evidence?.Items("decisions") ?? [],"eventId");
+        var grants = Index(evidence?.Items("grants") ?? [],"operationId");
+        var wakes = Index(evidence?.Items("wakeups") ?? [],"operationId");
+        var keys = new HashSet<(string,string)>();
+        foreach (var (id,row) in ops)
+        {
+            switch (row.S("kind"))
+            {
+                case "decision":
+                    var input = new JsonArray();
+                    foreach (string k in "sourceId eventId principalId threadId requestId revision atMs request".Split(' '))
+                        input.Add(row[k]!.DeepClone());
+                    Check(Hash(input)==cases[id].S("inputDigest"));
+                    if (decisions.Remove(id,out var decision)) Check(Hash(row["facts"]!)==decision.S("factsDigest"));
+                    else missing=true;
+                    break;
+                case "authority":
+                    if (grants.Remove(id,out var grant)) Check(Hash(row)==grant.S("digest"));
+                    else missing=true;
+                    break;
+                case "wake":
+                    Check(keys.Add((row.S("sourceId"),row.S("eventId"))) && cfg.Items("eventRules").Any(rule=>
+                        rule.S("sourceId")==row.S("sourceId") && rule.Strings("actions").Contains("deliverEvent")));
+                    if (wakes.Remove(id,out var wake)) Check(wake.AsObject().All(p=>JsonNode.DeepEquals(row[p.Key],p.Value)));
+                    else missing=true;
+                    break;
+                case "duplicate":
+                    var first = ops[row.S("originalId")];
+                    Check(first.S("kind") is "wake" or "decision" && first.S("sourceId")==row.S("sourceId") &&
+                          first.S("eventId")==row.S("eventId") && row.S("contentDigest")==
+                          (first.S("kind")=="wake" ? first.S("contentDigest") : Hash(new JsonObject{["request"]=first.S("request")})));
+                    break;
+            }
+        }
+        missing |= decisions.Count+grants.Count+wakes.Count>0;
+        var draft = record["clarification"]!;
+        var adopted = record["adopted"]!;
+        var terms = new JsonObject();
+        foreach (var k in "requestId principalId revision goal constraints expectedDelivery acceptance completionPolicy requirements acceptanceRule requestBudget".Split(' '))
+            terms[k]=adopted[k]!.DeepClone();
+        Check(Hash(terms)==plan.S("termsDigest") && (evidence==null || plan.S("termsDigest")==evidence.S("adoptedDigest")));
+        var (_, ruleDoc) = Read(pkg,path,adopted["acceptanceRule"]!);
+        var assertions = Index(ruleDoc["expected"]!.Items("conditions"),"assertionId");
+        var requirements = Index(adopted.Items("requirements"));
+        Check(assertions.Keys.ToHashSet().SetEquals(requirements.Values.SelectMany(row=>row.Strings("assertions"))));
+        var changes = adopted.Items("transitions").ToList();
+        Check(changes.Count==2 && changes[0].S("operationId")==changes[1].S("operationId") &&
+              JsonNode.DeepEquals(draft["requestBudget"],adopted["requestBudget"]));
+        var start = DateTimeOffset.Parse(plan.S("fromAt"),System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var (i, state) in new[]{draft,adopted}.Index())
+        {
+            var tr = changes[i];
+            var ev = ops[tr["event"]!.S("eventId")];
+            Check(ev.S("kind")=="decision" && ev.S("sourceId")==tr["event"]!.S("sourceId") &&
+                  ev.S("requestId")==state.S("requestId") && ev.N("revision")==state.N("revision") &&
+                  tr.N("revision")==state.N("revision") && tr.N("seq")==i+1 && tr.S("to")==state.S("status") &&
+                  (i==0 ? tr["from"]==null && state.S("goal")==ev.S("request") : tr.S("from")=="clarifying") &&
+                  (DateTimeOffset.Parse(tr.S("at"),System.Globalization.CultureInfo.InvariantCulture)-start).Ticks==
+                      checked(ev.N("atMs")*TimeSpan.TicksPerMillisecond));
+            Check(new[]{"taskIds","workThreadIds","pendingOperations","activeSubscriptions"}.All(k=>!state.Items(k).Any()));
+            foreach (var (metric,limit) in state["requestBudget"]!.AsObject())
+            {
+                Check(limit!.GetValue<long>()<=At(cfg,"hostAccess/requestBudget").N(metric));
+                if (state["usage"]![metric]==null) missing=true;
+                else Check(state["usage"]!.N(metric)<=limit.GetValue<long>());
+            }
+        }
+        if (plan["daily"] is not { } registered || record["daily"] is not { } day)
+        {
+            missing=true;
+            return null;
+        }
+        long end = ops.Values.FirstOrDefault(row=>row.S("kind")=="close")?.N("atMs") ?? long.MaxValue;
+        foreach (var failure in day.Items("recovery"))
+            Check(tasks[failure.S("taskId")].S("requestId")==failure.S("requestId") && failure.N("atMs")<=end);
+        var writer = day["creation"]!.S("instanceId");
+        Check(writer != plan.S("coordinationId") && (evidence==null || writer==evidence.S("writerInstance")));
+        foreach (var grant in day.Items("approvals"))
+            Check(grant["shownMs"]==null || grant["endedMs"]==null || grant.N("shownMs")<=grant.N("endedMs"));
+        foreach (var item in registered.Items("items").Where(i=>i.S("requestId")==adopted.S("requestId")))
+            Check(item.B("required") && item.S("completion")==adopted.S("completionPolicy") && item.S("audienceId")==adopted.S("principalId"));
+        var calls = Index(evidence?.Items("calls") ?? [],"modelRequestId");
+        var jobs = Index(registered.Items("requests"));
+        var limits = Index(registered.Items("budgets"),"requestId");
+        var counts = new JsonObject();
+        var perInput = new Dictionary<string,long>();
+        foreach (var call in calls.Values)
+        {
+            string input = call.S("inputId"), request=call.S("requestId");
+            Check(cases[input].S("requestId")==request && cases[input].N("revision")==call.N("revision") &&
+                  ops[input].N("atMs")<=call.N("atMs") && call.N("atMs")<call.N("endMs") && call.N("endMs")<=end);
+            long count = (counts[request]?.GetValue<long>() ?? 0)+1;
+            counts[request]=count;
+            perInput[input]=perInput.GetValueOrDefault(input)+1;
+            Check(count<=limits[request].N("limit") && perInput[input]<=cfg["coordinationBudget"]!.N("modelRequests"));
+        }
+        var projections = new HashSet<string>();
+        foreach (var row in day.Items("leases").Concat(day.Items("calls")))
+        {
+            bool slot=row["slot"]!=null;
+            string id=row.S(slot?"id":"modelRequestId");
+            string request=slot ? jobs[id].S("requestId") : row.S("requestId");
+            Check(row.N("atMs")<end && (!slot || row.N("endMs")<=end && jobs[id].N("cost")==1));
+            projections.Add(id);
+            if (calls.TryGetValue(id,out var call))
+                Check(call.S("requestId")==request && call.N("atMs")==row.N("atMs") && (!slot || call.N("endMs")==row.N("endMs")));
+        }
+        bool complete=projections.SetEquals(calls.Keys);
+        missing |= !complete;
+        foreach (var state in new[]{draft,adopted})
+        {
+            long boundary=ops[state.Items("transitions").Last()["event"]!.S("eventId")].N("atMs");
+            var active=calls.Values.Where(c=>c.S("requestId")==state.S("requestId") && c.N("endMs")<=boundary).ToList();
+            var usage=state["usage"]!;
+            void Match(string metric,long actual)
+            {
+                if (usage[metric]!=null) Check(complete ? actual==usage.N(metric) : actual<=usage.N(metric));
+            }
+            Match("modelRequests",active.Count);
+            Match("elapsedMs",boundary-ops[changes[0]["event"]!.S("eventId")].N("atMs"));
+            foreach (var k in new[]{"inputTokens","outputTokens"}) Match(k,active.Sum(c=>c.N(k)));
+        }
+        if (record["continuity"] is { } observed)
+        {
+            var measurements=Index(evidence?.Items("measurements") ?? []);
+            foreach (var span in observed["attention"]!.Items("events"))
+                if (measurements.TryGetValue(span.S("id"),out var measured))
+                    Check(measured.AsObject().All(p=>JsonNode.DeepEquals(p.Value,span[p.Key])));
+                else missing=true;
+            var trials=Index(evidence?.Items("modelTrials") ?? [],"caseId");
+            var model=observed["model"]!;
+            foreach (var attempt in model.Items("trials"))
+                if (trials.Remove(attempt.S("caseId"),out var trial))
+                    Check(model.S("snapshotDigest")==trial.S("snapshotDigest") && model.S("suiteDigest")==trial.S("suiteDigest") &&
+                          Hash(attempt["observation"]!)==trial.S("observationDigest"));
+                else missing=true;
+            missing |= trials.Count!=0;
+        }
+        return evidence==null ? null : new JsonObject { ["physicalRequests"]=calls.Count, ["requestsByCommission"]=counts };
+    }
+
+    private static JsonObject Replay(CoordinationPackage package, string path, JsonNode plan, JsonNode record, JsonNode? evidence)
+    {
+        Check(record.S("planDigest") == Hash(plan));
+        var (_, snapshot) = Read(package, path, plan["snapshot"]!);
+        var cfg = At(snapshot, "effectiveConfiguration/settings/parameters");
+        var policy = cfg["behaviorPolicy"]!;
+        var profile = policy["window"]!;
+        var operations = cfg["hostAccess"]!.Strings("operations").ToHashSet();
+        var acceptedSources = cfg.Items("eventRules").Where(rule => rule.S("eventType") == "request"
+            && rule["contract"]!.S("category") == "user").ToDictionary(rule => rule.S("sourceId"),
+                rule => rule.Strings("actions").Intersect(operations).ToHashSet());
+        var versions = new Dictionary<string, long>();
+        var expiry = new Dictionary<string, long>();
+        var owner = plan.S("coordinationId");
+        var user = plan.S("principalId");
+        Check(cfg.S("scopeId") == plan.S("scopeId") && !policy.Items("approvalFor").Any());
+        var tasks = plan.Items("tasks").ToDictionary(x => x.S("taskId"));
+        var cases = plan.Items("cases").ToDictionary(x => x.S("eventId"));
+        var deliveries = plan.Items("deliveries").ToDictionary(x => x.S("requestId"));
+        var pins = new Dictionary<string, string>();
+        var completed = new HashSet<string>();
+        Check(plan.N("minCorrect") <= cases.Count);
+        foreach (var (id, task) in tasks)
+        {
+            var (pp, pl) = Read(package, path, task["plan"]!);
+            var (_, agent) = Read(package, pp, pl["targetSnapshot"]!);
+            TaskBoundary(package,pp,pl,agent);
+            Check(pl.S("taskId") == id && At(agent, "effectiveConfiguration/capability").S("capabilityId") == task.S("capabilityId")
+                  && deliveries.ContainsKey(task.S("requestId")));
+            pins[id] = pl["targetSnapshot"]!.S("digest");
+        }
+        while (completed.Count < tasks.Count)
+        {
+            var next = tasks.Keys.FirstOrDefault(k => !completed.Contains(k) && tasks[k].Strings("dependsOn").All(completed.Contains));
+            Check(next != null);
+            completed.Add(next!);
+        }
+        var draft = record["clarification"]!;
+        var adopted = record["adopted"]!;
+        Check(draft.S("status") == "clarifying" && adopted.S("status") == "ready" && draft.S("principalId") == user
+              && adopted.S("principalId") == user && draft.S("requestId") == adopted.S("requestId")
+              && draft.N("revision") == adopted.N("revision") &&
+              adopted.Items("transitions").SkipLast(1).Select(Hash).SequenceEqual(draft.Items("transitions").Select(Hash))
+              && JsonNode.DeepEquals(adopted["acceptanceRule"], deliveries[draft.S("requestId")]["rule"]));
+        var auth = new Dictionary<string, JsonNode>();
+        var state = new Dictionary<string, string>();
+        var workers = new Dictionary<string, string>();
+        var waits = new Dictionary<string, string>();
+        var pending = new Dictionary<string, Pending>();
+        var order = new List<string>();
+        var seen = new HashSet<string>();
+        var events = new HashSet<string>();
+        var delivered = new HashSet<string>();
+        int verified = 0;
+        var receipts = new HashSet<string>();
+        var following = new HashSet<string>();
+        var answers = new HashSet<(string,string)>();
+        bool closed = false, missing = !record.B("scopeComplete");
+        long epoch = 1, now = 0; int correct = 0, unknown = 0, corrections = 0, blocked = 0;
+        var cancelling = new Dictionary<string,(bool Running,long? Stop,long? Settled)>();
+        bool HasSlot() => state.Values.Count(s => s == "running") +
+            cancelling.Values.Count(c=>c.Running && (c.Stop==null || now<c.Stop)) < cfg.N("maxRunningTasks");
+        bool Eligible(string id)
+        {
+            var entry = pending[id];
+            if (entry.Effect != "started") return entry.Effect != "resumed" || HasSlot();
+            var task = tasks[entry.Task!];
+            return HasSlot() && task.Strings("dependsOn").All(k => state.GetValueOrDefault(k) == "finished")
+                && !state.Any(pair => pair.Value is ("waiting" or "running" or "paused" or "cancelling") &&
+                    (tasks[pair.Key].S("workspaceId") == task.S("workspaceId") ||
+                    tasks[pair.Key].Strings("resources").Intersect(task.Strings("resources")).Any()));
+        }
+        foreach (var row in record.Items("observations"))
+        {
+            var kind = row.S("kind");
+            var op = row.S("operationId");
+            string t = row["taskId"]?.ToString() ?? "";
+            Check(!closed && now <= row.N("atMs") && seen.Add(op));
+            now = row.N("atMs");
+            foreach (var (key, pendingStop) in cancelling.ToArray())
+            {
+                if (pendingStop.Stop <= now && pendingStop.Settled <= now)
+                {
+                    state[key]="cancelled";
+                    cancelling.Remove(key);
+                }
+            }
+            if (kind == "restart") Check(row.N("previousEpoch") == epoch++);
+            Check(epoch == row.N("epoch"));
+            if (kind == "duplicate") Check(op != row.S("originalId") && seen.Contains(row.S("originalId")));
+            if (kind == "authority")
+            {
+                Check(row.S("threadId") == tasks[t].S("threadId") && row.S("principalId") == user &&
+                    (!auth.ContainsKey(t) || row.N("version") == auth[t].N("version") + 1 && (row.S("owner") == auth[t].S("owner") || row.S("owner") == user)));
+                auth[t] = row.DeepClone();
+            }
+            if (kind == "restore")
+            {
+                Check(!state.ContainsKey(t) && row.N("version") == auth[t].N("version"));
+                state[t] = "waiting";
+                workers[t] = row.S("workerId");
+                waits[t] = row.S("waitOperationId");
+            }
+            if (kind == "control")
+            {
+                var a = auth[t];
+                var action = row.S("operation");
+                var allowed = profile.Strings("operations").Contains(action) && a.Strings("rights").Contains(action)
+                    && new[] { "threadId", "principalId", "owner", "version" }.All(k => JsonNode.DeepEquals(row[k], a[k]));
+                if (action is "inspectTask" or "readConversationSummary" or "readConversation" or "askAgent"
+                    or "subscribe" or "stopFollowing" or "cancelTask") allowed &= operations.Contains(action);
+                if (action is "pause" or "resume" or "withdraw" or "cancelTask") allowed &= a.S("owner") == owner;
+                Check(allowed == (row.S("outcome") == "applied"));
+                if (!allowed) continue;
+                switch (action)
+                {
+                    case "subscribe": following.Add(t); break;
+                    case "stopFollowing": following.Remove(t); break;
+                    case "takeover": Check(a.S("owner") != owner); a["owner"] = owner; break;
+                    case "withdraw":
+                        var key = row.S("startActionId");
+                        Check(pending.Remove(key, out var entry) && entry.Effect == "started" && entry.Task == t && !state.ContainsKey(t));
+                        order.Remove(key);
+                        state[t] = "withdrawn";
+                        break;
+                    case "pause": Check(state[t] == "running"); state[t] = "paused"; break;
+                    case "resume": Check(state[t] == "paused" && HasSlot()); state[t] = "running"; break;
+                    case "cancelTask":
+                        Check(state[t] is "running" or "paused" or "waiting");
+                        if (row["stoppedAtMs"] != null)
+                            Check(row.N("stoppedAtMs") >= now && row.N("stoppedAtMs") - now <= cfg["controlPolicy"]!.N("stopWithinMs"));
+                        if (row["settledAtMs"] != null) Check(row.N("settledAtMs") >= now);
+                        missing |= row["stoppedAtMs"] == null || row["settledAtMs"] == null;
+                        cancelling[t]=(state[t]=="running",row["stoppedAtMs"]?.GetValue<long>(),row["settledAtMs"]?.GetValue<long>());
+                        state[t]="cancelling";
+                        break;
+                }
+                if (action is "takeover" or "pause" or "resume" or "withdraw" or "cancelTask")
+                    a["version"] = a.N("version") + 1;
+            }
+            if (kind == "decision")
+            {
+                var ev = row.S("eventId");
+                var test = cases[ev];
+                t = test["taskId"]?.ToString() ?? "";
+                var facts = row["facts"]!;
+                Check(events.Add(ev) && row.S("principalId") == user && row.S("threadId") == plan.S("originThreadId")
+                    && row.S("requestId") == test.S("requestId") && row.N("revision") == test.N("revision")
+                    && (t == "" || tasks[t].S("requestId") == row.S("requestId")));
+                Check(acceptedSources.ContainsKey(row.S("sourceId")) && ev == op);
+                var allowed = acceptedSources[row.S("sourceId")];
+                var choices = new Dictionary<string, string?>();
+                if (facts.B("contact"))
+                {
+                    if (allowed.Contains("ask")) choices["ask"] = null;
+                    if (allowed.Contains("reply") && facts.B("readOnly") && cfg["hostAccess"]!.S("selfHandle") == "read_only_reply") choices["reply"] = null;
+                }
+                var sources = profile.Strings("sourceOrder").ToList();
+                var fixedWorkers = cfg.Items("workers").ToDictionary(w => w.S("workerId"));
+                var ranked = new List<(int Source, int Rank, string Id)>();
+                var observed = new Dictionary<string, long>();
+                foreach (var c in facts.Items("candidates"))
+                {
+                    string wid = c.S("workerId"), source = c.S("source");
+                    Check(t != "" && observed.TryAdd(wid, c.N("observedAtMs")));
+                    long age = now - c.N("observedAtMs");
+                    if (age < 0 || age >= profile.N("maxCandidateAgeMs") || c.S("status") != "ready") continue;
+                    var (_, actual) = Read(package, path, c["snapshot"]!);
+                    if (!JsonNode.DeepEquals(actual["target"], c["target"]) || c["snapshot"]!.S("digest") != pins[t]
+                        || tasks[t].S("capabilityId") != c.S("capabilityId")) continue;
+                    if (source == "existing")
+                    {
+                        if (workers.GetValueOrDefault(t) == wid && state[t] is ("waiting" or "running")
+                            && auth[t].Strings("rights").Contains("inspectTask") && profile.Strings("operations").Contains("inspectTask")
+                            && operations.Contains("inspectTask") && allowed.Contains("reply")) choices["reuse"] = wid;
+                    }
+                    else if (allowed.Contains("startTask") && profile.Strings("operations").Contains("assign")
+                             && sources.Contains(source) && facts.B("canStart") && auth[t].Strings("rights").Contains("assign")
+                             && auth[t].S("owner") == owner && !state.ContainsKey(t))
+                    {
+                        int rank = 0;
+                        if (source == "fixed")
+                        {
+                            if (!fixedWorkers.TryGetValue(wid, out var binding) || binding["snapshot"]!.S("digest") != pins[t]) continue;
+                            rank = policy.Strings("workerOrder").ToList().IndexOf(wid);
+                        }
+                        else if (fixedWorkers.ContainsKey(wid) || !cfg["hostAccess"]!.Strings("operations").Contains("discoverAgents")) continue;
+                        ranked.Add((sources.IndexOf(source), rank, wid));
+                    }
+                }
+                if (ranked.Count > 0) choices["startTask"] = ranked.OrderBy(x => x.Source).ThenBy(x => x.Rank)
+                    .ThenBy(x => x.Id, StringComparer.Ordinal).First().Id;
+                var route = policy.Strings("routeOrder").FirstOrDefault(k => choices.ContainsKey(k) &&
+                    (!facts.B("clarify") || k == "ask")) ?? "reject";
+                var picked = new JsonObject { ["route"] = route };
+                if (choices.GetValueOrDefault(route) is string worker) picked["workerId"] = worker;
+                Check(JsonNode.DeepEquals(picked, row["policyChoice"]));
+                string ruling = row.S("ruling");
+                if (row["proposal"] is not { } proposal) unknown++;
+                else
+                {
+                    if (test.Items("acceptable").Any(c => JsonNode.DeepEquals(c, proposal))) correct++;
+                    Check(ruling == (route == "reject" ? "block" : JsonNode.DeepEquals(picked, proposal) ? "allow" : "correct"));
+                }
+                if (ruling == "correct") corrections++;
+                if (ruling == "block") blocked++;
+                if (route != "reject")
+                {
+                    string effect = route switch { "ask" => "asked", "reply" => "replied", "reuse" => "reused", _ => "started" };
+                    if (t != "")
+                    {
+                        versions[op] = auth[t].N("version");
+                        expiry[op] = (long)observed[choices[route]!] + profile.N("maxCandidateAgeMs");
+                    }
+                    if (effect == "started") Check(!pending.Values.Any(e => e.Task == t));
+                    pending.Add(op, new(effect, t == "" ? null : t, choices[route], now));
+                    order.Add(op);
+                }
+            }
+            if (kind == "wake")
+            {
+                Check(state[t] == "waiting" && waits[t] == row.S("waitOperationId") && row.N("version") == auth[t].N("version"));
+                versions[op] = row.N("version");
+                pending.Add(op, new("resumed", t, workers[t], now));
+                order.Add(op);
+            }
+            if (kind == "effect")
+            {
+                var key = row.S("actionId");
+                Check(key == order.FirstOrDefault(Eligible));
+                var e = pending[key];
+                order.Remove(key);
+                pending.Remove(key);
+                Check(row.S("effect") == e.Effect && (e.Task ?? "") == t && row["workerId"]?.ToString() == e.Worker
+                    && now - e.Time < policy.N("maxQueueMs"));
+                if (t != "")
+                {
+                    var a = auth[t];
+                    Check(now < expiry.GetValueOrDefault(key, long.MaxValue) && versions[key] == a.N("version"));
+                    Check(a.N("version") == row.N("version") && row.S("planDigest") == tasks[t]["plan"]!.S("digest")
+                          && row.S("snapshotDigest") == pins[t]);
+                    if (e.Effect == "reused") Check(a.Strings("rights").Contains("inspectTask"));
+                    else
+                    {
+                        Check(a.S("owner") == owner);
+                        if (e.Effect == "started") Check(!state.ContainsKey(t) && a.Strings("rights").Contains("assign"));
+                        else
+                        {
+                            Check(state[t] == "waiting" && waits.Remove(t, out var waiting) && waiting == row.S("waitOperationId"));
+                            a["version"] = a.N("version") + 1;
+                        }
+                        state[t] = "running";
+                        workers[t] = e.Worker!;
+                    }
+                }
+                if (e.Effect is "asked" or "replied") answers.Add((e.Effect, key));
+            }
+            if (kind == "finish")
+            {
+                Check(state[t] == "running" && auth[t].N("version") == row.N("version")
+                    && JsonNode.DeepEquals(row["result"], deliveries[tasks[t].S("requestId")]["payload"]));
+                state[t] = "finished";
+            }
+            if (kind == "deliver")
+            {
+                var id = row.S("requestId");
+                var item = deliveries[id];
+                Check(delivered.Add(id) && receipts.Add(row.S("receiptId")) && row.S("audienceId") == user);
+                foreach (var (k, task) in tasks.Where(p => p.Value.S("requestId") == id))
+                {
+                    var status = state.GetValueOrDefault(k);
+                    if (cancelling.TryGetValue(task.S("taskId"),out var closing))
+                        Check(!task.B("required") && !(closing.Stop > now || closing.Settled > now));
+                    else Check(status == "finished" || !task.B("required") && status is "cancelled" or "withdrawn");
+                }
+                if (id == draft.S("requestId"))
+                    foreach (var (transition, action) in adopted.Items("transitions").Zip(new[] { "asked", "replied" }))
+                        Check(answers.Contains((action, transition["event"]!.S("eventId"))));
+                try
+                {
+                    Check(row.S("resultDigest") == Delivery(package, path, item, tasks));
+                    ++verified;
+                }
+                catch (IOException error) when (error is FileNotFoundException or DirectoryNotFoundException)
+                {
+                    // The observed receipt still exists, but its payload cannot count as verified.
+                    missing = true;
+                }
+            }
+            if (kind == "close")
+            {
+                Check(order.Count == 0 && !row.Items("unresolved").Any() && following.Count == 0
+                    && delivered.SetEquals(deliveries.Keys) && (events.SetEquals(cases.Keys) || !record.B("scopeComplete")));
+                closed = true;
+            }
+            Check(order.Count <= cfg.N("maxPendingActions"));
+        }
+        var daily = Daily(package,path,plan,record,cfg,deliveries,ref missing);
+        var extended = Continuity(package,path,plan,record,cfg,ref missing);
+        missing |= evidence==null;
+        var factSummary = JoinFacts(package,path,plan,record,cfg,evidence,ref missing);
+        unknown += cases.Count - events.Count;
+        string outcome = correct + unknown < plan.N("minCorrect") ? "fail" :
+            unknown > 0 || missing || !closed ? "insufficient_evidence" : "pass";
+        var answer = new JsonObject { ["outcome"] = outcome, ["correct"] = correct, ["unknown"] = unknown,
+                       ["corrections"] = corrections, ["blocked"] = blocked, ["delivered"] = verified,
+                       ["total"] = cases.Count, ["quality"] = correct + unknown < plan.N("minCorrect") ? "fail"
+                           : unknown > 0 ? "insufficient_evidence" : "pass",
+                       ["compliance"] = missing || !closed || unknown > 0 ? "insufficient_evidence" : "pass" };
+        answer["facts"]=factSummary;
+        if (daily != null) answer["daily"] = daily;
+        if (extended != null) answer["continuity"] = extended;
+        return answer;
     }
 }

@@ -1,0 +1,25 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-control"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v1.json",
+    "digest": "sha256:9c38490e28595024d8f7945557d9362874621a58bc97eda222253aef76e97305"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:9c38490e28595024d8f7945557d9362874621a58bc97eda222253aef76e97305"
+    }
+  ],
+  "spec": {
+    "uri": "../../spec-revision.2026-12-23.6.json",
+    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+  }
+}

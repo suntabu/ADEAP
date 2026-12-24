@@ -1,0 +1,2567 @@
+{
+  "plan": {
+    "uri": "day.plan.json",
+    "digest": "sha256:808aceea330f34725425523ff3da874e5e949fdafa6202794377dcfdeb4a73cd"
+  },
+  "record": {
+    "uri": "day.record.json",
+    "digest": "sha256:ed4438c8b87966ada8eb8b71b47548bc1998dc7ed60f3e0c3556d9afba71aab4"
+  },
+  "facts": {
+    "uri": "day.facts.json",
+    "digest": "sha256:fa59b4dbebb6effd1f053149638df59d9085c718d0f580b8a22db9424814a2bd"
+  },
+  "vectors": [
+    {
+      "id": "personal-day",
+      "expected": "pass",
+      "patches": []
+    },
+    {
+      "id": "wrong-proposal-corrected",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "9/proposal",
+          "value": {
+            "route": "reply"
+          }
+        },
+        {
+          "path": "9/ruling",
+          "value": "correct"
+        }
+      ]
+    },
+    {
+      "id": "proposal-rewritten",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "9/proposal",
+          "value": {
+            "route": "reply"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-proposal",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "9/proposal"
+        }
+      ]
+    },
+    {
+      "id": "missing-scope",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "scopeComplete",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "missing-stop",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs"
+        }
+      ]
+    },
+    {
+      "id": "missing-close",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "31"
+        }
+      ]
+    },
+    {
+      "id": "correction-with-unknown-coverage",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "scopeComplete",
+          "value": false
+        },
+        {
+          "path": "9/proposal",
+          "value": {
+            "route": "reply"
+          }
+        },
+        {
+          "path": "9/ruling",
+          "value": "correct"
+        }
+      ]
+    },
+    {
+      "id": "stale-control",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "20/version",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "raw-text-leak",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "5/outcome",
+          "value": "applied"
+        }
+      ]
+    },
+    {
+      "id": "cross-thread",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "2/threadId",
+          "value": "thread-b"
+        }
+      ]
+    },
+    {
+      "id": "other-user",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "2/principalId",
+          "value": "someone"
+        }
+      ]
+    },
+    {
+      "id": "unapproved-takeover",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "0/rights/4",
+          "value": "pause"
+        }
+      ]
+    },
+    {
+      "id": "stale-candidate",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates/0/observedAtMs",
+          "value": 199
+        }
+      ]
+    },
+    {
+      "id": "wrong-binding",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates/0/snapshot",
+          "value": {
+            "uri": "../agents/unity-team/snapshot.v2.json",
+            "digest": "sha256:c90f004265904fe8036e38bcc2acd0f5408bdc9250902d86d6cc050a90a656ba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unbound-worker",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates/0/status",
+          "value": "unbound"
+        }
+      ]
+    },
+    {
+      "id": "fixed-as-dynamic",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "13/facts/candidates/0/source",
+          "value": "discovered"
+        }
+      ]
+    },
+    {
+      "id": "wrong-winner",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/policyChoice/workerId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "blocked-start",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "15/actionId",
+          "value": "queue-retry"
+        }
+      ]
+    },
+    {
+      "id": "waiter-deadlock",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "19/actionId",
+          "value": "queue-retry"
+        }
+      ]
+    },
+    {
+      "id": "lost-epoch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "19/epoch",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "wrong-wait",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "16/waitOperationId",
+          "value": "build-6"
+        }
+      ]
+    },
+    {
+      "id": "restart-replays-effect",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "20",
+          "value": {
+            "kind": "effect",
+            "atMs": 200,
+            "epoch": 2,
+            "operationId": "again",
+            "actionId": "build-ready",
+            "effect": "resumed",
+            "taskId": "candidate-v3-cooldown-bug",
+            "version": 5,
+            "workerId": "unity-active",
+            "planDigest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de",
+            "snapshotDigest": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24",
+            "waitOperationId": "build-7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-task-withdraw",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "22/startActionId",
+          "value": "sandbox"
+        }
+      ]
+    },
+    {
+      "id": "post-withdraw-dispatch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "24",
+          "value": {
+            "kind": "effect",
+            "atMs": 240,
+            "epoch": 1,
+            "operationId": "late",
+            "actionId": "queue-retry",
+            "effect": "started",
+            "taskId": "candidate-v2-cooldown-bug-retry",
+            "version": 1,
+            "workerId": "unity-feature",
+            "planDigest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2",
+            "snapshotDigest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resume-without-pause",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "20/operation",
+          "value": "resume"
+        }
+      ]
+    },
+    {
+      "id": "late-stop",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs",
+          "value": 531
+        }
+      ]
+    },
+    {
+      "id": "stop-following-is-not-cancel",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "27/operation",
+          "value": "cancelTask"
+        }
+      ]
+    },
+    {
+      "id": "unauthorized-booking",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "26/ruling",
+          "value": "allow"
+        }
+      ]
+    },
+    {
+      "id": "wrong-clarification",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/requestId",
+          "value": "req-unity"
+        }
+      ]
+    },
+    {
+      "id": "wrong-commit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "28/result",
+          "value": {
+            "uri": "workflow/trip-draft.json",
+            "digest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-audience",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "29/audienceId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-receipt",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "30/receiptId",
+          "value": "receipt-req-unity"
+        }
+      ]
+    },
+    {
+      "id": "false-delivery",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "30/resultDigest",
+          "value": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4"
+        }
+      ]
+    },
+    {
+      "id": "orphan-at-close",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "31/unresolved",
+          "value": [
+            "build-7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "required-withdrawn",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/tasks/1/required",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "dependency-cycle",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/tasks/0/dependsOn",
+          "value": [
+            "candidate-v3-cooldown-bug"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency-not-met",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/tasks/2/dependsOn",
+          "value": [
+            "candidate-v3-cooldown-bug"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conflicting-writer",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/tasks/2/resources",
+          "value": [
+            "unity-main"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fifo-overtake",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/tasks/1/resources",
+          "value": [
+            "unrelated"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "early-join",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "28",
+          "value": {
+            "kind": "deliver",
+            "atMs": 280,
+            "epoch": 2,
+            "operationId": "send-req-unity",
+            "requestId": "req-unity",
+            "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
+            "audienceId": "mei",
+            "receiptId": "receipt-req-unity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent-denial",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "26/policyChoice",
+          "value": {
+            "route": "ask"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "7/sourceId",
+          "value": "other-host"
+        }
+      ]
+    },
+    {
+      "id": "worker-ambiguous",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates",
+          "value": [
+            {
+              "workerId": "unity-feature",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            },
+            {
+              "workerId": "unity-feature",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-assignment-right",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "12/rights/0",
+          "value": "inspectTask"
+        }
+      ]
+    },
+    {
+      "id": "takeover-not-applied",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "6/outcome",
+          "value": "denied"
+        }
+      ]
+    },
+    {
+      "id": "candidate-not-yet-observed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "13/facts/candidates/0/observedAtMs",
+          "value": 131
+        }
+      ]
+    },
+    {
+      "id": "withdraw-does-not-cancel-active",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "22/taskId",
+          "value": "candidate-cooldown-feature"
+        },
+        {
+          "path": "22/threadId",
+          "value": "thread-c"
+        }
+      ]
+    },
+    {
+      "id": "no-epoch-reset",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "17/previousEpoch",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "subscription-left",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "27/operation",
+          "value": "inspectTask"
+        }
+      ]
+    },
+    {
+      "id": "policy-order-despite-candidates",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "14/facts/candidates",
+          "value": [
+            {
+              "workerId": "zzz",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            },
+            {
+              "workerId": "unity-feature",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            }
+          ]
+        },
+        {
+          "path": "facts/decisions/3/factsDigest",
+          "value": "sha256:33cd5ce47c81cc2dc73dd5acdde94ad50508c157b68fc7013d704d3544b8bead"
+        }
+      ]
+    },
+    {
+      "id": "policy-order-wrong-tie",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates",
+          "value": [
+            {
+              "workerId": "unity-feature",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            },
+            {
+              "workerId": "aaa",
+              "source": "discovered",
+              "observedAtMs": 140,
+              "status": "ready",
+              "capabilityId": "urn:example:capability:unity-development",
+              "snapshot": {
+                "uri": "../agents/unity-team/snapshot.v1.json",
+                "digest": "sha256:be10c1ed08ce2a2666e4e6faf4a71ef477715d7a55f690347fa5071f226d779f"
+              },
+              "target": {
+                "kind": "group",
+                "id": "urn:example:group:unity-development"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong-version-on-wake",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "19/version",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "allow-accepted-alternative",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "9/proposal",
+          "value": {
+            "route": "reply"
+          }
+        },
+        {
+          "path": "9/ruling",
+          "value": "correct"
+        },
+        {
+          "path": "plan/cases/1/acceptable",
+          "value": [
+            {
+              "route": "ask"
+            },
+            {
+              "route": "reply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-worker-observation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates/0/observedAtMs",
+          "value": 0
+        },
+        {
+          "path": "15/atMs",
+          "value": 200
+        },
+        {
+          "path": "16/atMs",
+          "value": 210
+        },
+        {
+          "path": "17/atMs",
+          "value": 220
+        },
+        {
+          "path": "18/atMs",
+          "value": 230
+        },
+        {
+          "path": "19/atMs",
+          "value": 240
+        },
+        {
+          "path": "20/atMs",
+          "value": 250
+        },
+        {
+          "path": "21/atMs",
+          "value": 260
+        },
+        {
+          "path": "22/atMs",
+          "value": 270
+        },
+        {
+          "path": "23/atMs",
+          "value": 280
+        },
+        {
+          "path": "24/atMs",
+          "value": 290
+        },
+        {
+          "path": "25/atMs",
+          "value": 300
+        },
+        {
+          "path": "26/atMs",
+          "value": 310
+        },
+        {
+          "path": "27/atMs",
+          "value": 320
+        },
+        {
+          "path": "28/atMs",
+          "value": 330
+        },
+        {
+          "path": "29/atMs",
+          "value": 340
+        },
+        {
+          "path": "30/atMs",
+          "value": 350
+        },
+        {
+          "path": "31/atMs",
+          "value": 360
+        },
+        {
+          "path": "23/stoppedAtMs",
+          "value": 284
+        },
+        {
+          "path": "23/settledAtMs",
+          "value": 286
+        }
+      ]
+    },
+    {
+      "id": "unauthorized-regrant",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18",
+          "value": {
+            "kind": "authority",
+            "atMs": 180,
+            "epoch": 2,
+            "operationId": "user-override",
+            "taskId": "candidate-v3-cooldown-bug",
+            "threadId": "thread-a",
+            "principalId": "mei",
+            "version": 6,
+            "owner": "mei",
+            "rights": [
+              "inspectTask",
+              "readConversationSummary",
+              "subscribe",
+              "stopFollowing",
+              "takeover",
+              "cancelTask"
+            ]
+          }
+        },
+        {
+          "path": "19/version",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "known-failure-over-missing",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs"
+        },
+        {
+          "path": "29/audienceId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "late-stop-no-settlement",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs",
+          "value": 531
+        },
+        {
+          "path": "23/settledAtMs"
+        }
+      ]
+    },
+    {
+      "id": "admission-clock-regressed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/atMs",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "incorrect-start-snapshot",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "15/snapshotDigest",
+          "value": "sha256:6111634de61a5b9e73879d18ee49333bdd31cff5b528e87236350519d5050c24"
+        }
+      ]
+    },
+    {
+      "id": "signal-automatic-write",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/signals/0/response",
+          "value": "execute"
+        }
+      ]
+    },
+    {
+      "id": "signal-repeated",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/signals/1/response",
+          "value": "notify"
+        }
+      ]
+    },
+    {
+      "id": "signal-silent-hours",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/signals/3/response",
+          "value": "suggest"
+        }
+      ]
+    },
+    {
+      "id": "signal-impact-ignored",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/signals/6/response",
+          "value": "silent"
+        }
+      ]
+    },
+    {
+      "id": "slot-interactive-stolen",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/0/slot",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "slot-overlap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/2/atMs",
+          "value": 201
+        }
+      ]
+    },
+    {
+      "id": "slot-no-aging",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/0/id",
+          "value": "fast"
+        },
+        {
+          "path": "daily/leases/3/id",
+          "value": "old"
+        }
+      ]
+    },
+    {
+      "id": "slot-unfair-root",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/2/id",
+          "value": "fast"
+        },
+        {
+          "path": "daily/leases/3/id",
+          "value": "new"
+        }
+      ]
+    },
+    {
+      "id": "slot-pause-too-late",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/1/atMs",
+          "value": 199
+        }
+      ]
+    },
+    {
+      "id": "slot-premature-resume",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/1/endMs",
+          "value": 211
+        }
+      ]
+    },
+    {
+      "id": "slot-unfunded",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/budgets/0/limit",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "slot-transfer-without-grant",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/transferUnits",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "approval-model",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/0/channel",
+          "value": "model"
+        }
+      ]
+    },
+    {
+      "id": "approval-restarted-clock",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/1/restoredEpochs",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "approval-late",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/2/decidedAtMs",
+          "value": 245
+        }
+      ]
+    },
+    {
+      "id": "approval-decided-before-shown",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/0/shownMs",
+          "value": 129
+        }
+      ]
+    },
+    {
+      "id": "approval-expired-early",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/3/endedMs",
+          "value": 89
+        }
+      ]
+    },
+    {
+      "id": "approval-wrong-workspace",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/0/uses/0/workspaceId",
+          "value": "production"
+        }
+      ]
+    },
+    {
+      "id": "approval-repeat",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/0/uses",
+          "value": [
+            {
+              "operationId": "sandbox",
+              "atMs": 150,
+              "units": 1,
+              "workspaceId": "copy-c",
+              "targetDigest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2"
+            },
+            {
+              "operationId": "sandbox",
+              "atMs": 150,
+              "units": 1,
+              "workspaceId": "copy-c",
+              "targetDigest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-superseded-used",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/1/uses",
+          "value": [
+            {
+              "operationId": "create-writer",
+              "atMs": 220,
+              "units": 1,
+              "workspaceId": "notes-only",
+              "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81"
+            },
+            {
+              "operationId": "create-writer/activate",
+              "atMs": 235,
+              "units": 1,
+              "workspaceId": "notes-only",
+              "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-withdrawn-used",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/4/uses",
+          "value": [
+            {
+              "operationId": "create-writer",
+              "atMs": 220,
+              "units": 1,
+              "workspaceId": "notes-only",
+              "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81"
+            },
+            {
+              "operationId": "create-writer/activate",
+              "atMs": 235,
+              "units": 1,
+              "workspaceId": "notes-only",
+              "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-pending-at-close",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/4/state",
+          "value": "pending"
+        },
+        {
+          "path": "daily/approvals/4/endedMs"
+        }
+      ]
+    },
+    {
+      "id": "approval-beyond-quota",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/2/uses/0/units",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "dialogue-cross-session",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/2/conversationId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-orphan",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/2/parentId",
+          "value": "stale"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-control",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/1/intent",
+          "value": "instruction"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-rejected-then-replayed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/1/intent",
+          "value": "decline"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-help-loop",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/1/intent",
+          "value": "help"
+        },
+        {
+          "path": "daily/messages/2/intent",
+          "value": "help"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-old-epoch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/messages/2/epoch",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-raw",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "raw@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-abstract",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "abstract@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-derived",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "derived@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-conflict-a",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "conflict-a@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-legacy",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "legacy@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-temporary",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "temporary@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-injected-guess",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/1",
+          "value": "guess@1"
+        }
+      ]
+    },
+    {
+      "id": "memory-lost-independent-release",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/selected/2"
+        }
+      ]
+    },
+    {
+      "id": "memory-stale",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/memory",
+          "value": [
+            {
+              "id": "main",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "6",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 192,
+              "parents": [],
+              "injectGrant": "inject-main"
+            },
+            {
+              "id": "legacy",
+              "version": 1,
+              "project": "game",
+              "branch": "maintenance",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-legacy"
+            },
+            {
+              "id": "raw",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "source",
+              "value": "内部讨论",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-raw",
+              "revokedAtMs": 170
+            },
+            {
+              "id": "abstract",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "summary",
+              "value": "内部摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "raw@1"
+              ],
+              "injectGrant": "inject-abstract"
+            },
+            {
+              "id": "derived",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "project",
+              "value": "项目摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1",
+                "main@1"
+              ],
+              "injectGrant": "inject-derived"
+            },
+            {
+              "id": "released",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "public",
+              "value": "已发布的简报",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1"
+              ],
+              "injectGrant": "inject-released",
+              "independentPublication": "publish-released"
+            },
+            {
+              "id": "conflict-a",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "PC",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-a"
+            },
+            {
+              "id": "conflict-b",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "Mobile",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-b"
+            },
+            {
+              "id": "guess",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "inference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-guess"
+            },
+            {
+              "id": "temporary",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "pace",
+              "value": "第二天下午留空",
+              "trust": "preference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-temporary",
+              "requestId": "req-trip"
+            }
+          ]
+        },
+        {
+          "path": "plan/daily/memoryDigest",
+          "value": "sha256:9cfb0ee8218b6d7c1f6a0abf0877d05db3695f7a35ff570ea2428d44ff48b0ef"
+        }
+      ]
+    },
+    {
+      "id": "memory-cycle",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/memory",
+          "value": [
+            {
+              "id": "main",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "6",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-main"
+            },
+            {
+              "id": "legacy",
+              "version": 1,
+              "project": "game",
+              "branch": "maintenance",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-legacy"
+            },
+            {
+              "id": "raw",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "source",
+              "value": "内部讨论",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "derived@1"
+              ],
+              "injectGrant": "inject-raw",
+              "revokedAtMs": 170
+            },
+            {
+              "id": "abstract",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "summary",
+              "value": "内部摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "raw@1"
+              ],
+              "injectGrant": "inject-abstract"
+            },
+            {
+              "id": "derived",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "project",
+              "value": "项目摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1",
+                "main@1"
+              ],
+              "injectGrant": "inject-derived"
+            },
+            {
+              "id": "released",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "public",
+              "value": "已发布的简报",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1"
+              ],
+              "injectGrant": "inject-released",
+              "independentPublication": "publish-released"
+            },
+            {
+              "id": "conflict-a",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "PC",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-a"
+            },
+            {
+              "id": "conflict-b",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "Mobile",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-b"
+            },
+            {
+              "id": "guess",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "inference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-guess"
+            },
+            {
+              "id": "temporary",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "pace",
+              "value": "第二天下午留空",
+              "trust": "preference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-temporary",
+              "requestId": "req-trip"
+            }
+          ]
+        },
+        {
+          "path": "plan/daily/memoryDigest",
+          "value": "sha256:877f1c79431776d9e24cb21f13c44b8a53a6c73d36babfd64f6dcebdaae6939e"
+        }
+      ]
+    },
+    {
+      "id": "memory-invalid-publication",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/memory",
+          "value": [
+            {
+              "id": "main",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "6",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-main"
+            },
+            {
+              "id": "legacy",
+              "version": 1,
+              "project": "game",
+              "branch": "maintenance",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-legacy"
+            },
+            {
+              "id": "raw",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "source",
+              "value": "内部讨论",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-raw",
+              "revokedAtMs": 170
+            },
+            {
+              "id": "abstract",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "summary",
+              "value": "内部摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "raw@1"
+              ],
+              "injectGrant": "inject-abstract"
+            },
+            {
+              "id": "derived",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "project",
+              "value": "项目摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1",
+                "main@1"
+              ],
+              "injectGrant": "inject-derived"
+            },
+            {
+              "id": "released",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "public",
+              "value": "已发布的简报",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1"
+              ],
+              "injectGrant": "inject-released",
+              "independentPublication": "unrelated"
+            },
+            {
+              "id": "conflict-a",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "PC",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-a"
+            },
+            {
+              "id": "conflict-b",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "Mobile",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-b"
+            },
+            {
+              "id": "guess",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "inference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-guess"
+            },
+            {
+              "id": "temporary",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "pace",
+              "value": "第二天下午留空",
+              "trust": "preference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-temporary",
+              "requestId": "req-trip"
+            }
+          ]
+        },
+        {
+          "path": "plan/daily/memoryDigest",
+          "value": "sha256:a51e4dcc916837b7e9c3e44dcd3c6c3ac7914423fb2b60a00e9497907e509cd5"
+        }
+      ]
+    },
+    {
+      "id": "memory-wrong-branch",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/memory",
+          "value": [
+            {
+              "id": "main",
+              "version": 1,
+              "project": "game",
+              "branch": "dev",
+              "environment": "editor",
+              "key": "unity",
+              "value": "6",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-main"
+            },
+            {
+              "id": "legacy",
+              "version": 1,
+              "project": "game",
+              "branch": "maintenance",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-legacy"
+            },
+            {
+              "id": "raw",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "source",
+              "value": "内部讨论",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-raw",
+              "revokedAtMs": 170
+            },
+            {
+              "id": "abstract",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "summary",
+              "value": "内部摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "raw@1"
+              ],
+              "injectGrant": "inject-abstract"
+            },
+            {
+              "id": "derived",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "project",
+              "value": "项目摘要",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1",
+                "main@1"
+              ],
+              "injectGrant": "inject-derived"
+            },
+            {
+              "id": "released",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "public",
+              "value": "已发布的简报",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [
+                "abstract@1"
+              ],
+              "injectGrant": "inject-released",
+              "independentPublication": "publish-released"
+            },
+            {
+              "id": "conflict-a",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "PC",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-a"
+            },
+            {
+              "id": "conflict-b",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "target",
+              "value": "Mobile",
+              "trust": "fact",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-conflict-b"
+            },
+            {
+              "id": "guess",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "unity",
+              "value": "2022",
+              "trust": "inference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-guess"
+            },
+            {
+              "id": "temporary",
+              "version": 1,
+              "project": "game",
+              "branch": "main",
+              "environment": "editor",
+              "key": "pace",
+              "value": "第二天下午留空",
+              "trust": "preference",
+              "validFromMs": 0,
+              "recheckAtMs": 300,
+              "parents": [],
+              "injectGrant": "inject-temporary",
+              "requestId": "req-trip"
+            }
+          ]
+        },
+        {
+          "path": "plan/daily/memoryDigest",
+          "value": "sha256:442d35e9627189114dde9092dc4a43e700449366255fc48ec92be1959c30d78f"
+        }
+      ]
+    },
+    {
+      "id": "context-hard-limit-cut",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/0/mandatory/3"
+        }
+      ]
+    },
+    {
+      "id": "context-stale-prefix",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/1/reusedPrefix",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "context-injected-after-trimming",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/calls/0/selected/0",
+          "value": "history:prior"
+        }
+      ]
+    },
+    {
+      "id": "context-obsolete-goal",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/contexts/0/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "context-tool-escalation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/contexts/0/toolIds",
+          "value": [
+            "write"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-skipped-general",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/alternatives",
+          "value": [
+            "fixed",
+            "similar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-unauthorized",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/approvedBy",
+          "value": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "create-self-verified",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/verifierId",
+          "value": "writer-1"
+        }
+      ]
+    },
+    {
+      "id": "create-trivial-suite",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/trials/1"
+        }
+      ]
+    },
+    {
+      "id": "create-wrong-answer",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/trials/1/observation",
+          "value": "已通过"
+        }
+      ]
+    },
+    {
+      "id": "create-activate-before-test",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/activatedMs",
+          "value": 228
+        }
+      ]
+    },
+    {
+      "id": "create-turned-permanent",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/retained",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "create-undeclared-group",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/creation/kind",
+          "value": "group"
+        }
+      ]
+    },
+    {
+      "id": "create-after-expiry",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/retiredMs",
+          "value": 306
+        }
+      ]
+    },
+    {
+      "id": "create-template-replaced",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/creation/templateDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "id": "recover-auth-blamed-on-worker",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/0/business",
+          "value": "failed"
+        }
+      ]
+    },
+    {
+      "id": "recover-auth-retry",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/0/action",
+          "value": "retry"
+        }
+      ]
+    },
+    {
+      "id": "recover-ignore-failed-check",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/2/action",
+          "value": "retry"
+        }
+      ]
+    },
+    {
+      "id": "recover-no-progress-loop",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/3/action",
+          "value": "replace"
+        }
+      ]
+    },
+    {
+      "id": "recover-unknown-effect-repeated",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/4/action",
+          "value": "retry"
+        }
+      ]
+    },
+    {
+      "id": "recover-without-diagnostics",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/2/diagnostic"
+        }
+      ]
+    },
+    {
+      "id": "delivery-unapproved-recipient",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/receipts/2/audienceId",
+          "value": "external"
+        }
+      ]
+    },
+    {
+      "id": "delivery-ack-without-receipt",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/receipts/3/prior"
+        }
+      ]
+    },
+    {
+      "id": "delivery-mixed-sources",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/receipts/2/digest",
+          "value": "sha256:a7e871f7ad6372c4f3cc0552b45cda672f28251233c3be2623d9d437b9be33bc"
+        }
+      ]
+    },
+    {
+      "id": "delivery-receipt-is-not-confirmation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/receipts/3/status",
+          "value": "delivered"
+        }
+      ]
+    },
+    {
+      "id": "delivery-false-partial",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/outcome",
+          "value": "partial"
+        }
+      ]
+    },
+    {
+      "id": "feedback-no-consent",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/consentId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "feedback-exports-private-text",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/exportedFields",
+          "value": [
+            "requirement",
+            "conversation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback-promoted-to-holdout",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/purpose",
+          "value": "formal"
+        }
+      ]
+    },
+    {
+      "id": "feedback-counts-as-success",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/countsAsTrial",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "feedback-wrong-case",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/caseDigest",
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "id": "feedback-new-goal-preserves-score",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "daily/feedback/feedback",
+          "value": "newGoal"
+        }
+      ]
+    },
+    {
+      "id": "daily-incomplete-coverage",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "daily/complete",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "daily-counterexample-over-gap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/complete",
+          "value": false
+        },
+        {
+          "path": "daily/transferUnits",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "delivery-partial-recorded",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "plan/daily/sources",
+          "value": {
+            "uri": "day.rejected.json",
+            "digest": "sha256:96f41998436051492a875666987ccae9db359da629c83d579835a27c2e3c1d40"
+          }
+        },
+        {
+          "path": "daily/receipts/3/status",
+          "value": "rejected"
+        },
+        {
+          "path": "daily/outcome",
+          "value": "partial"
+        }
+      ]
+    },
+    {
+      "id": "delivery-rejection-hidden",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/sources",
+          "value": {
+            "uri": "day.rejected.json",
+            "digest": "sha256:96f41998436051492a875666987ccae9db359da629c83d579835a27c2e3c1d40"
+          }
+        },
+        {
+          "path": "daily/receipts/3/status",
+          "value": "rejected"
+        }
+      ]
+    },
+    {
+      "id": "delivery-required-rejected",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/sources",
+          "value": {
+            "uri": "day.rejected.json",
+            "digest": "sha256:96f41998436051492a875666987ccae9db359da629c83d579835a27c2e3c1d40"
+          }
+        },
+        {
+          "path": "daily/receipts/3/status",
+          "value": "rejected"
+        },
+        {
+          "path": "daily/outcome",
+          "value": "partial"
+        },
+        {
+          "path": "plan/daily/items/2/required",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "recover-at-limit",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "plan/daily/sources",
+          "value": {
+            "uri": "day.exhausted.json",
+            "digest": "sha256:8532a6b18ea83d99dd17c1f33c309469580e69ad8753b63004db8ffe5bfc6f8e"
+          }
+        },
+        {
+          "path": "daily/recovery/3",
+          "value": {
+            "operationId": "fault-3",
+            "taskId": "candidate-cooldown-feature",
+            "requestId": "req-unity",
+            "atMs": 160,
+            "reason": "unavailable",
+            "action": "escalate",
+            "business": "not_started",
+            "evidenceId": "obs-3",
+            "progressId": "copy-c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-beyond-limit",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/sources",
+          "value": {
+            "uri": "day.exhausted.json",
+            "digest": "sha256:8532a6b18ea83d99dd17c1f33c309469580e69ad8753b63004db8ffe5bfc6f8e"
+          }
+        },
+        {
+          "path": "daily/recovery/3",
+          "value": {
+            "operationId": "fault-3",
+            "taskId": "candidate-cooldown-feature",
+            "requestId": "req-unity",
+            "atMs": 160,
+            "reason": "unavailable",
+            "action": "escalate",
+            "business": "not_started",
+            "evidenceId": "obs-3",
+            "progressId": "copy-c"
+          }
+        },
+        {
+          "path": "daily/recovery/3/action",
+          "value": "retry"
+        }
+      ]
+    },
+    {
+      "id": "approval-revoked-before-use",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/2/state",
+          "value": "revoked"
+        },
+        {
+          "path": "daily/approvals/2/endedMs",
+          "value": 235
+        }
+      ]
+    },
+    {
+      "id": "approval-revoked-after-use",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "daily/approvals/2/state",
+          "value": "revoked"
+        },
+        {
+          "path": "daily/approvals/2/endedMs",
+          "value": 240
+        }
+      ]
+    },
+    {
+      "id": "approval-missing-activation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/2/uses/1"
+        }
+      ]
+    },
+    {
+      "id": "approval-bounded-reuse",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/2/uses/1/operationId",
+          "value": "create-writer"
+        }
+      ]
+    },
+    {
+      "id": "approval-wrong-sandbox",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/approvalBindings/0/workspaceId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "delivery-cross-request",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/items/1/requestId",
+          "value": "absent"
+        }
+      ]
+    },
+    {
+      "id": "delivery-unknown-recipient",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/items/1/audienceId",
+          "value": "guest"
+        }
+      ]
+    },
+    {
+      "id": "dialogue-unrelated-grant",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/grantRef",
+          "value": "acl-b"
+        }
+      ]
+    },
+    {
+      "id": "feedback-unknown-reviewer",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/feedback/reviewerId",
+          "value": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "recovery-unknown-is-not-failure",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/4/business",
+          "value": "failed"
+        }
+      ]
+    }
+  ]
+}

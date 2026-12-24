@@ -1,6 +1,6 @@
 {
   "classification": "synthetic",
   "producerId": "urn:example:registry:standing-unity-fixture",
-  "planDigest": "sha256:b601dd9d04a33e12d7b9024c385843420944a6de3437041f563add959a31391c",
+  "planDigest": "sha256:70a79a0c48030101bae6792ba1a9acb3b468e37f86f071b51740e2829c5d2d14",
   "lockedAt": "2026-11-27T06:50:00Z"
 }

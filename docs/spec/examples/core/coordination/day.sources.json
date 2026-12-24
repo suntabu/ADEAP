@@ -1,0 +1,96 @@
+{
+  "grants": [
+    {
+      "id": "inject-main",
+      "requestId": "req-unity",
+      "memoryRef": "main@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-legacy",
+      "requestId": "req-unity",
+      "memoryRef": "legacy@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-raw",
+      "requestId": "req-unity",
+      "memoryRef": "raw@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-abstract",
+      "requestId": "req-unity",
+      "memoryRef": "abstract@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-derived",
+      "requestId": "req-unity",
+      "memoryRef": "derived@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-released",
+      "requestId": "req-unity",
+      "memoryRef": "released@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-conflict-a",
+      "requestId": "req-unity",
+      "memoryRef": "conflict-a@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-conflict-b",
+      "requestId": "req-unity",
+      "memoryRef": "conflict-b@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "inject-guess",
+      "requestId": "req-unity",
+      "memoryRef": "guess@1",
+      "operation": "inject",
+      "untilMs": 310
+    },
+    {
+      "id": "publish-released",
+      "requestId": "req-unity",
+      "memoryRef": "released@1",
+      "operation": "publish",
+      "untilMs": 310
+    }
+  ],
+  "signals": [
+    "build-ready",
+    "effect-build-ready",
+    "grant-note",
+    "open-project",
+    "progress",
+    "queue-retry",
+    "withdraw"
+  ],
+  "rawDigest": "sha256:8b73dd4e3c6c5484d483230a0a5123bfc7b75d6e670b399f0b60b73e32de6aca",
+  "reviewerId": "qa",
+  "approvalIds": [
+    "grant-c",
+    "grant-note"
+  ],
+  "consentId": "export-clean",
+  "verifiedCases": [
+    "expiry",
+    "unverified"
+  ],
+  "sourceDigest": "sha256:738d6f5b289330995f16e6d320378da2985a082b8456580a3974089b1cfe96b5",
+  "createdBy": "host"
+}

@@ -1,0 +1,5 @@
+{
+  "type": "summary",
+  "sourceDigest": "sha256:5bc7c4857a9ae4e8443a9fbdc69e492d487a36bbfb10eef5c195ebfd6e2d8dd0",
+  "text": "构建状态需区分已启动和已通过。"
+}

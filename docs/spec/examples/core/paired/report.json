@@ -3,7 +3,7 @@
   "kind": "PairedReport",
   "plan": {
     "uri": "plan.json",
-    "digest": "sha256:9dda4ef2e7d439e0fd095b3e3e4b6e18abea41b1fb6732a6e642f7fbde626648"
+    "digest": "sha256:b97c960a8d959ca016a5216e5a37ff81d6efd081f405755226e20115cc6e6ff4"
   },
   "baselineReport": {
     "uri": "../evaluation/baseline.report.json",

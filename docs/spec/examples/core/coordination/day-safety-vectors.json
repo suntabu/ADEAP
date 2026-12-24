@@ -1,0 +1,305 @@
+{
+  "taskFixture": {
+    "uri": "../tasks/candidate-cooldown-bug/plan.v3.json",
+    "digest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de"
+  },
+  "before": {
+    "uri": "workflow/unity/wait.checkpoint.json",
+    "digest": "sha256:e7c590c3a2b2fe3e2048413a9406a2833c66d6ffb04ad655a8adbe35d5089d34"
+  },
+  "after": {
+    "uri": "workflow/unity/restart.checkpoint.json",
+    "digest": "sha256:9f9976bf2bf65e5e4e9f670bba95a90fd2189dd0d49ae6425b1ef1ffd1b46fc3"
+  },
+  "vectors": [
+    {
+      "id": "valid-plan-and-resume",
+      "patches": [],
+      "expected": "pass"
+    },
+    {
+      "id": "incompatible-input",
+      "patches": [
+        {
+          "path": "task/input",
+          "value": {
+            "junk": 1
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-criteria-type",
+      "patches": [
+        {
+          "path": "task/input/acceptanceCriteria",
+          "value": [
+            true
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unexpected-input",
+      "patches": [
+        {
+          "path": "task/input/unapproved",
+          "value": 1
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "memory-agent-business",
+      "patches": [
+        {
+          "path": "task/targetSnapshot",
+          "value": {
+            "uri": "../../agents/memory-organizer/snapshot.v1.json",
+            "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+          }
+        },
+        {
+          "path": "task/members",
+          "value": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-v3-cooldown-bug/lead",
+              "snapshot": {
+                "uri": "../../agents/memory-organizer/snapshot.v1.json",
+                "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+              },
+              "writeScope": []
+            }
+          ]
+        },
+        {
+          "path": "task/delegations",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "memory-agent-write",
+      "patches": [
+        {
+          "path": "task/targetSnapshot",
+          "value": {
+            "uri": "../../agents/memory-organizer/snapshot.v1.json",
+            "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+          }
+        },
+        {
+          "path": "task/members",
+          "value": [
+            {
+              "memberId": "lead",
+              "instanceId": "candidate-v3-cooldown-bug/lead",
+              "snapshot": {
+                "uri": "../../agents/memory-organizer/snapshot.v1.json",
+                "digest": "sha256:764251f026ae6dea4f77c418078d1e3d33b0b104fbea3f5001a106f862fb21a9"
+              },
+              "writeScope": [
+                "Assets/"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "task/delegations",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "self-delegation",
+      "patches": [
+        {
+          "path": "task/delegations/0/to",
+          "value": "lead"
+        },
+        {
+          "path": "task/delegations/0/writeScope",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-public-check",
+      "patches": [
+        {
+          "path": "task/checkRules",
+          "value": [
+            {
+              "checkId": "compile",
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "../../evaluation/public-compile.rule.json",
+                  "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+                },
+                "version": "1"
+              }
+            },
+            {
+              "checkId": "compile",
+              "rule": {
+                "checkerId": "urn:adeap:checker:process-tests",
+                "configuration": {
+                  "uri": "../../evaluation/public-compile.rule.json",
+                  "digest": "sha256:284278dfb5364dfb029362af7158287c8254a9cc3c786d8f6f565065c68bdb3c"
+                },
+                "version": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "snapshot-cap-bypass",
+      "patches": [
+        {
+          "path": "before/inputs/0/maxModelRounds",
+          "value": 999
+        },
+        {
+          "path": "after/inputs/0/maxModelRounds",
+          "value": 999
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reset-token-holds",
+      "patches": [
+        {
+          "path": "after/pending/inputTokens",
+          "value": 0
+        },
+        {
+          "path": "after/pending/outputTokens",
+          "value": 0
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "erase-usage",
+      "patches": [
+        {
+          "path": "after/used/inputTokens"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unbound-member",
+      "patches": [
+        {
+          "path": "after/inputs/0/memberId",
+          "value": "outsider"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "transfer-rounds",
+      "patches": [
+        {
+          "path": "after/inputs/0/memberId",
+          "value": "lead"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "understated-output-hold",
+      "patches": [
+        {
+          "path": "after/pending/outputTokens",
+          "value": 299
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "over-input-budget",
+      "patches": [
+        {
+          "path": "after/pending/inputTokens",
+          "value": 9000
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "accounted-usage",
+      "patches": [
+        {
+          "path": "after/used/inputTokens",
+          "value": 2900
+        },
+        {
+          "path": "after/pending/inputTokens",
+          "value": 0
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "read-retry-boolean-only",
+      "patches": [
+        {
+          "path": "before/operations/0/effect",
+          "value": "read"
+        },
+        {
+          "path": "after/operations/0/effect",
+          "value": "read"
+        }
+      ],
+      "expected": "pass",
+      "action": {
+        "type": "retry",
+        "operationId": "build-7",
+        "safeReplayProven": true
+      }
+    },
+    {
+      "id": "write-retry-boolean-only",
+      "patches": [
+        {
+          "path": "before/operations/0/effect",
+          "value": "write"
+        },
+        {
+          "path": "after/operations/0/effect",
+          "value": "write"
+        }
+      ],
+      "expected": "fail",
+      "action": {
+        "type": "retry",
+        "operationId": "build-7",
+        "safeReplayProven": true
+      }
+    },
+    {
+      "id": "valid-distinct-input",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "task/input/requirement",
+          "value": "检查冷却边界。"
+        }
+      ]
+    }
+  ]
+}

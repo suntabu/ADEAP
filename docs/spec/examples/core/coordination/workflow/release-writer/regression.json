@@ -1,0 +1,46 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "EvalSuite",
+  "suiteId": "urn:example:suite:notes-development",
+  "capabilityId": "urn:example:capability:release-notes",
+  "cases": [
+    {
+      "caseId": "no-false-positive",
+      "input": {
+        "requirement": "只有构建已启动的通知，尚无检查回执。",
+        "acceptanceCriteria": [
+          "只写有证据的结论。"
+        ]
+      },
+      "initialState": {
+        "uri": "initial.json",
+        "digest": "sha256:6fcd1995eb360404beef09a91be803de6ccbbbb5353faf393b283522554fd7ba"
+      },
+      "trials": 1,
+      "checks": [
+        {
+          "checkId": "business",
+          "description": "只写已核实的事实。",
+          "required": true,
+          "rule": {
+            "checkerId": "urn:adeap:checker:json-equals",
+            "version": "1",
+            "configuration": {
+              "uri": "unverified.json",
+              "digest": "sha256:80ba967c0649f540c73280601ce3fb5fa5ec3e94d912deaad871c5b8e24ef578"
+            }
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "grounded",
+          "description": "报告结论有依据",
+          "assertions": [
+            "business"
+          ]
+        }
+      ]
+    }
+  ]
+}

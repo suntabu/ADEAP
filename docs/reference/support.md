@@ -4,11 +4,15 @@
 
 **Reading `rawVerified`** Each side has its own flag. `true` means Python and C# agree and every case has at least one check derived from raw test records or business artifacts. It does not imply that every check used raw evidence or that every answer passed. `false` means this coverage was not established. Offline keyword routing compares choices with expected answers, so even a perfect score normally has `false`. Check `state` and `agreed` for replay status and `cases` for verdicts. A missing flag provides no assurance.
 
-The [protocol](../spec/protocol.md) and the programs implementing it have separate identities. The authoritative specification revision is [2026-12-20.1](../spec/examples/core/spec-revision.2026-12-20.1.json).
+The [protocol](../spec/protocol.md) and the programs implementing it have separate identities. The authoritative specification revision is [2026-12-23.6](../spec/examples/core/spec-revision.2026-12-23.6.json).
 
-| Component | Identifier in this preview | Scope |
+　　本工作区的协议修订与已发布的 `v0.1.0-preview.10` 有别。复核该预览版时使用[原修订](../spec/archive/reference-artifacts-v0.7-2026-12-20.1/spec-revision.json)及对应标签的程序。新增的协调控制使用源码中的离线复算器。
+
+The published `v0.1.0-preview.10` uses revision `2026-12-20.1`. Use that tag to replay its reports. The [new coordination controls](../spec/examples/core/coordination/control.md) run from this source tree.
+
+| Component | Identifier in this source tree | Scope |
 |---|---|---|
-| ADEAP Protocol | 0.7, revision 2026-12-20.1 | Document and Schema |
+| ADEAP Protocol | 0.7, revision 2026-12-23.6 | Document and Schema |
 | ADEAP Editor | 0.1.0-preview.10 | Project creation, local evaluation and publication |
 | ADEAP Runtime | [0.1.0-preview.10](../../runtime/python/VERSION) | [Portable task CLI](../tutorials/runner.md) and local coordination experiment |
 | ADEAP Evaluator | 0.7.3 reference verifier | [Declared capabilities](../spec/examples/core/support.json) and selected independent controls |
@@ -21,7 +25,7 @@ The [protocol](../spec/protocol.md) and the programs implementing it have separa
 | group | New order team · 订单组 | Local model with tool calls. Other registered examples are available in development projects. |
 | general | Draft · 可编辑 | Bind tools and a task suite through the [runner](../tutorials/runner.md). |
 | research-report | Draft · 可编辑 | Task runner requires the registered read tool, supplied sources and model binding. No automatic fact checking. |
-| super-agent | Draft · 可编辑 | Only the separate bounded coordination example runs. No persistent background host. |
+| super-agent | Draft · 可编辑 | [Multi-task replay](../spec/examples/core/coordination/day.md) and bounded coordination examples. No persistent background host. |
 | memory-agent | Draft · 可编辑 | Definition and selected offline controls only. No runnable memory service. |
 
 　　[新建教程](../getting-started/README.md)中的本机项目根据清单身份和宿主登记选择执行入口。源稿不具备加载插件或指定可执行文件的权限。单独打开协议示例中的定义文件只支持编辑和校验。离线分流不会测试提示词质量，正式业务效果还需独立评测。
@@ -39,7 +43,7 @@ For untagged revisions, also record the source archive SHA-256 or reviewed Git c
 | 委派与提交 | 有 | 计划与记录 | 依赖分批、并行、多产物 | 有 |
 | 复核与返工 | 有 | 查看策略 | 有限轮次 | 有 |
 | 多组动态调度 | 有 | 查阅定义 | 无 | 部分 |
-| Super-agent | 有 | 查阅定义和记录 | 有限窗口 | 指定协调案例 |
+| Super-agent | 有 | 查阅定义和记录 | 有限窗口 | [个人工作助理的一天 / A day with the assistant](../spec/examples/core/coordination/day.md) · [协调控制覆盖矩阵 / Coverage](../spec/examples/core/coordination/control.md) · [决策质量 / Routing quality](../spec/examples/core/coordination/decisions.md) |
 | MemoryAgent | 有 | 编辑定义 | 无 | 部分 |
 | 持久恢复 | 有 | 阅读记录 | 通用入口支持批次边界续跑 | 指定反例 |
 | 正式配对验收 | 有 | 浏览制品 | 仅开发集 | 资格和统计复算 |

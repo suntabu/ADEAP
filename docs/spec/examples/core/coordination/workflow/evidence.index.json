@@ -308,7 +308,7 @@
       },
       "checkpoint": {
         "uri": "unity/wait.checkpoint.json",
-        "digest": "sha256:ce2aeedd5b442ec56151033563a3c3ea8a1525a87d723e29e4e0d98795650cf0"
+        "digest": "sha256:e7c590c3a2b2fe3e2048413a9406a2833c66d6ffb04ad655a8adbe35d5089d34"
       },
       "taskVersion": 2,
       "coordinationId": "workflow-assistant-entry",
@@ -338,7 +338,7 @@
       ],
       "checkpoint": {
         "uri": "unity/restart.checkpoint.json",
-        "digest": "sha256:ea51b4389818758c0cba0c071cbb8965e965f427bb774e06462b4db89fe3d049"
+        "digest": "sha256:9f9976bf2bf65e5e4e9f670bba95a90fd2189dd0d49ae6425b1ef1ffd1b46fc3"
       },
       "taskVersion": 2,
       "coordinationId": "workflow-assistant-entry",

@@ -145,9 +145,9 @@ def verify(run, locked_digest):
     expect(plan["profile"] == evidence["profile"] == PROFILE and plan["windowId"] == evidence["windowId"]
            and registration["planDigest"] == evidence["planDigest"] == locked_digest, "evidence_digest_mismatch")
     spec = plan["spec"]
-    expect(spec["revision"] == "2026-12-20.1"
-           and spec["normativeDocumentDigest"] == "sha256:15a1cc79800ad406f2e1de6271724f0485ef854fa81bf3d70a1e775f7a419449"
-           and spec["schemaDigest"] == "sha256:7dfb660fd6fa51f0f574f1858742b670b350ddbfc9f4fe9f6bd2e56496665543"
+    expect(spec["revision"] == "2026-12-23.6"
+           and spec["normativeDocumentDigest"] == "sha256:f9d0e6823b634122b432b84322cc1aae1af2a82e052a34d1b62d650b93518fe1"
+           and spec["schemaDigest"] == "sha256:2f2958e1ad2101f3fad49dd524a8e87aea5d1c5b3011a62c56dbdf1900ae9047"
            and checksum((run / "spec/protocol.md").read_bytes()) == spec["normativeDocumentDigest"]
            and checksum(rfc8785.dumps(json.loads((run / "spec/protocol.schema.json").read_bytes()))) == spec["schemaDigest"],
            "evidence_digest_mismatch")

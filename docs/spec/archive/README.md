@@ -4,6 +4,7 @@
 
 | 内容 | 保留范围 |
 | --- | --- |
+| [v0.7 修订 2026-12-20.1](reference-artifacts-v0.7-2026-12-20.1/spec-revision.json) | 保留原始[正文](reference-artifacts-v0.7-2026-12-20.1/protocol.md)和 [Schema](reference-artifacts-v0.7-2026-12-20.1/schemas/protocol.schema.json)。完整旧示例和程序见 Git 标签 `v0.1.0-preview.10`。 |
 | [v0.7 修订 2026-11-27.3](reference-artifacts-v0.7-2026-11-27.3/spec-revision.json) | 保留当时的[正文](reference-artifacts-v0.7-2026-11-27.3/protocol.md)、[Schema](reference-artifacts-v0.7-2026-11-27.3/schemas/protocol.schema.json)和[示例](reference-artifacts-v0.7-2026-11-27.3/examples/core/README.md)。[原窗口复算器](../../../tests/fixtures/archive/adeap-live-window-2026-11-27.3/)只复核旧登记条件。 |
 | [v0.7 修订 2026-11-27.2](reference-artifacts-v0.7-2026-11-27.2/spec-revision.json) | 原始[正文](reference-artifacts-v0.7-2026-11-27.2/protocol.md)、[Schema](reference-artifacts-v0.7-2026-11-27.2/schemas/protocol.schema.json)和当时配对、运行保障示例的引用闭包。用于对照新修订的离线复算。 |
 | [v0.7 修订 2026-11-27.1](reference-artifacts-v0.7-2026-11-27.1/spec-revision.json) | 保留[正文](reference-artifacts-v0.7-2026-11-27.1/protocol.md)及 [Schema](reference-artifacts-v0.7-2026-11-27.1/protocol.schema.json) 的原始字节，供定时 Unity 及登记示例按原修订复算。 |

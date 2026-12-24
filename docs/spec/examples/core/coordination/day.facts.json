@@ -1,0 +1,181 @@
+{
+  "level": "offline_replay",
+  "coordinationId": "assistant",
+  "principalId": "mei",
+  "scopeId": "personal-workspace",
+  "snapshotDigest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3",
+  "decisions": [
+    {
+      "eventId": "progress",
+      "factsDigest": "sha256:21b57d3b74f9b377fcc7a158922b5372256d89b7ca677d25d760594db860428b"
+    },
+    {
+      "eventId": "trip-intent",
+      "factsDigest": "sha256:cf578921a104a0005211f958894ea764dae3295a88226d1107d151aa31b06f5b"
+    },
+    {
+      "eventId": "queue-retry",
+      "factsDigest": "sha256:145c566dee93893080c5768e32c3c98352fcd09372963fa5613657b5a6931022"
+    },
+    {
+      "eventId": "sandbox",
+      "factsDigest": "sha256:d266244a3872ebf97e10f955b250144b65d5010fdc7dee2586bb58c8d8999a2a"
+    },
+    {
+      "eventId": "trip-answer",
+      "factsDigest": "sha256:bf2c10fb8db9d4840295803b8814586d52a37dd52ceece4ac32b99225bb58d63"
+    },
+    {
+      "eventId": "book",
+      "factsDigest": "sha256:7f9d61dcae80230090dda75cd7444f20e0362bb7488bfa342a45f22cc36c789d"
+    }
+  ],
+  "grants": [
+    {
+      "operationId": "acl-a",
+      "digest": "sha256:08bf2e2ef69486a57b24e3bbec18b8b115ab4e9e6c165df86dd146f381b046de"
+    },
+    {
+      "operationId": "acl-b",
+      "digest": "sha256:f7a4d4eb97e073f1919070aef7dd90082b379269ea9e5d82f6a2e995e67e09c4"
+    },
+    {
+      "operationId": "acl-c",
+      "digest": "sha256:bb3b840471a392c57bb7a5a13f8cc39dc156d80662be002b04cead79a18198c4"
+    }
+  ],
+  "calls": [
+    {
+      "modelRequestId": "context-0",
+      "requestId": "req-unity",
+      "revision": 1,
+      "inputId": "progress",
+      "atMs": 105,
+      "endMs": 107,
+      "inputTokens": 100,
+      "outputTokens": 20
+    },
+    {
+      "modelRequestId": "context-1",
+      "requestId": "req-unity",
+      "revision": 1,
+      "inputId": "progress",
+      "atMs": 192,
+      "endMs": 194,
+      "inputTokens": 100,
+      "outputTokens": 20
+    },
+    {
+      "modelRequestId": "old",
+      "requestId": "req-unity",
+      "revision": 1,
+      "inputId": "sandbox",
+      "atMs": 196,
+      "endMs": 202,
+      "inputTokens": 100,
+      "outputTokens": 20
+    },
+    {
+      "modelRequestId": "chat",
+      "requestId": "req-trip",
+      "revision": 1,
+      "inputId": "trip-intent",
+      "atMs": 200,
+      "endMs": 209,
+      "inputTokens": 100,
+      "outputTokens": 20
+    },
+    {
+      "modelRequestId": "new",
+      "requestId": "req-unity",
+      "revision": 1,
+      "inputId": "sandbox",
+      "atMs": 202,
+      "endMs": 211,
+      "inputTokens": 100,
+      "outputTokens": 20
+    },
+    {
+      "modelRequestId": "fast",
+      "requestId": "req-trip",
+      "revision": 1,
+      "inputId": "trip-intent",
+      "atMs": 211,
+      "endMs": 214,
+      "inputTokens": 100,
+      "outputTokens": 20
+    }
+  ],
+  "wakeups": [
+    {
+      "operationId": "build-ready",
+      "taskId": "candidate-v3-cooldown-bug",
+      "sourceId": "unity-build",
+      "eventId": "build-event-7",
+      "contentDigest": "sha256:45352e2d8e6afcd921387df3af3262099307ebbcb666df1fd305992d7ecd35de"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "signal-0",
+      "fromMs": 55,
+      "toMs": 59
+    },
+    {
+      "id": "signal-2",
+      "fromMs": 75,
+      "toMs": 79
+    },
+    {
+      "id": "effect-trip-intent",
+      "fromMs": 100,
+      "toMs": 105
+    },
+    {
+      "id": "cancelled",
+      "fromMs": 103,
+      "toMs": 107
+    },
+    {
+      "id": "grant-c",
+      "fromMs": 124,
+      "toMs": 128
+    },
+    {
+      "id": "grant-note",
+      "fromMs": 182,
+      "toMs": 188
+    },
+    {
+      "id": "signal-4",
+      "fromMs": 186,
+      "toMs": 190
+    },
+    {
+      "id": "signal-5",
+      "fromMs": 188,
+      "toMs": 192
+    },
+    {
+      "id": "signal-6",
+      "fromMs": 192,
+      "toMs": 196
+    }
+  ],
+  "modelTrials": [
+    {
+      "caseId": "expiry",
+      "snapshotDigest": "sha256:793d6e0eabe181ff05237c237a7d397220bf66d7bce56a2b601f940470319e75",
+      "suiteDigest": "sha256:197f56ef4f8e81df0ee40a3936e4f529faaa7058f70a6208de34337411739e25",
+      "observationDigest": "sha256:69b81f0f683c19a0966f7ab1fed9e70275d9619b994c75ceb0965414a6b616ae"
+    },
+    {
+      "caseId": "unverified",
+      "snapshotDigest": "sha256:793d6e0eabe181ff05237c237a7d397220bf66d7bce56a2b601f940470319e75",
+      "suiteDigest": "sha256:197f56ef4f8e81df0ee40a3936e4f529faaa7058f70a6208de34337411739e25",
+      "observationDigest": "sha256:ec66ce46446d42c2bd4f0336b752a89c0acf85ee3b3e9f4c8cf49ed15b6adb75"
+    }
+  ],
+  "writerInstance": "writer-1",
+  "adoptedDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc"
+}

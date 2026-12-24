@@ -23,7 +23,8 @@
       "inputId": "cooldown-edit",
       "maxModelRounds": 6,
       "modelRequests": 2,
-      "pendingModelRequests": 1
+      "pendingModelRequests": 1,
+      "memberId": "developer"
     }
   ],
   "operations": [

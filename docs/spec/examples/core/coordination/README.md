@@ -1,5 +1,11 @@
 # Unity 本地协调示例
 
+　　从[个人工作助理的一天](day.md)开始，查看跨会话接管、追问、候选选择、并行、撤回、重启和分别交付。
+
+　　[同一批请求，两种协调策略](decisions.md)展示审批、资源排队与决策质量的逐题对比。
+
+　　查看[执行权、事件契约、取消时限和验收覆盖矩阵](control.md)。新示例沿用 v2 开发组，原有 v3 组内协调示例如下。
+
 　　Unity 组 v3 固定协调器 v2。协调器使用 `binding: "owner-group"`，协调记录的 `ownerGroupSnapshot` 与任务计划的 `targetSnapshot` 都指向组 v3。[Unity 组入口](../agents/unity-team/agent.manifest.json) · [协调器 v2](../agents/unity-coordinator/snapshot.v2.json) · [宿主协作示例](host/README.md)
 
 　　A 等待第 7 次构建时，B 在序号 13 启动，序号 14 记录进展。复算将该进展与执行方观测及产物字节核对。[任务 A](../tasks/candidate-cooldown-bug/plan.v3.json) · [任务 B](../tasks/candidate-cooldown-feature/plan.v3.json) · [执行方观测](evidence/unity-team-v3-b-progress.json) · [产物](../tasks/candidate-cooldown-feature/Assets/Cooldown.json) · [组内协调记录](records/unity-team-v3-overlap.json) · [独立协调器 v1 示例](records/unity-overlap-restart-and-cancel.json)

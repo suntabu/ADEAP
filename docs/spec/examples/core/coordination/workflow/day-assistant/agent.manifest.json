@@ -1,0 +1,33 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:day-assistant"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v3.json",
+    "digest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:b2c9373f59d46bb363e472891d173ac9bb70349c78b7e077130840036bdd80f9"
+    },
+    {
+      "uri": "snapshot.v2.json",
+      "digest": "sha256:3dae741a94536ef6aa525690d156b7b1236bff4a3bf9db757b5c2d5eb2ff33e7"
+    },
+    {
+      "uri": "snapshot.v3.json",
+      "digest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3"
+    }
+  ],
+  "spec": {
+    "uri": "../../../spec-revision.2026-12-23.6.json",
+    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+  }
+}

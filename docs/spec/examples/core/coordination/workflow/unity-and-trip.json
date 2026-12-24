@@ -1353,13 +1353,13 @@
       "previousStatus": "active",
       "checkpoint": {
         "uri": "unity/wait.checkpoint.json",
-        "digest": "sha256:ce2aeedd5b442ec56151033563a3c3ea8a1525a87d723e29e4e0d98795650cf0"
+        "digest": "sha256:e7c590c3a2b2fe3e2048413a9406a2833c66d6ffb04ad655a8adbe35d5089d34"
       },
       "recovery": {
         "at": "2026-11-27T07:00:01.800Z",
         "checkpoint": {
           "uri": "unity/restart.checkpoint.json",
-          "digest": "sha256:ea51b4389818758c0cba0c071cbb8965e965f427bb774e06462b4db89fe3d049"
+          "digest": "sha256:9f9976bf2bf65e5e4e9f670bba95a90fd2189dd0d49ae6425b1ef1ffd1b46fc3"
         },
         "observationRef": "host-restarted",
         "requestUsage": {
@@ -1519,10 +1519,10 @@
   ],
   "evidenceIndex": {
     "uri": "evidence.index.json",
-    "digest": "sha256:aa938c220ac6eb0a486e6d39d12923c24a2a9e89fadeb17a177785ef7cf809d4"
+    "digest": "sha256:89893a7d0b8ba0fa540c92baacc6e628384de078db38ed8e2f43264761d4efd1"
   },
   "spec": {
-    "uri": "../../spec-revision.2026-12-20.1.json",
-    "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+    "uri": "../../spec-revision.2026-12-23.6.json",
+    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
   }
 }

@@ -13,7 +13,7 @@ public sealed class AdeapDocumentValidatorTests
     [InlineData("agents/memory-organizer/snapshot.v1.json", "AgentSnapshot")]
     [InlineData("coordination/workflow/coordinator/agent.definition.json", "AgentDefinition")]
     [InlineData("coordination/workflow/coordinator/snapshot.v1.json", "AgentSnapshot")]
-    [InlineData("spec-revision.2026-12-20.1.json", "SpecRevision")]
+    [InlineData("spec-revision.2026-12-23.6.json", "SpecRevision")]
     [InlineData("agents/solo/agent.definition.json", "AgentDefinition")]
     [InlineData("agents/unity-team/agent.definition.json", "AgentGroupDefinition")]
     [InlineData("agents/solo/agent.manifest.json", "AgentManifest")]
@@ -44,7 +44,7 @@ public sealed class AdeapDocumentValidatorTests
     [InlineData("coordination/workflow/coordinator/agent.definition.json", "/parameters/workflow")]
     [InlineData("coordination/workflow/coordinator/snapshot.v1.json", "/effectiveConfiguration/settings/parameters/workflow")]
     [InlineData("agents/lead/agent.manifest.json", "/spec")]
-    [InlineData("spec-revision.2026-12-20.1.json", "/schemaDigest")]
+    [InlineData("spec-revision.2026-12-23.6.json", "/schemaDigest")]
     public void Current_sections_are_navigable(string file, string pointer)
     {
         Assert.Contains(AdeapProtocolOutline.Build(ReadExample(file)), section => section.Pointer == pointer);
@@ -53,7 +53,7 @@ public sealed class AdeapDocumentValidatorTests
     [Fact]
     public void Embedded_schema_has_the_synced_protocol_digest()
     {
-        string spec = ReadExample("spec-revision.2026-12-20.1.json");
+        string spec = ReadExample("spec-revision.2026-12-23.6.json");
         Assert.Equal(AdeapJsonDigest.Compute(spec), AdeapDocumentValidator.SpecDigest);
         string protocolDigest = JsonNode.Parse(spec)!["schemaDigest"]!.GetValue<string>();
 

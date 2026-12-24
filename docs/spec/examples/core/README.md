@@ -1,6 +1,10 @@
 # ADEAP 本地核心示例
 
-　　[本次修订](spec-revision.2026-12-20.1.json)为 `2026-12-20.1`。打开 Agent 时，沿入口的 `spec` 核对正文与 Schema。验收时，从登记或计划找到同一修订，沿 `requirements` 找到每项硬要求的检查依据。
+　　[本次修订](spec-revision.2026-12-23.6.json)为 `2026-12-23.6`。打开 Agent 时，沿入口的 `spec` 核对正文与 Schema。验收时，从登记或计划找到同一修订，沿 `requirements` 找到每项硬要求的检查依据。
+
+　　先看[个人工作助理的一天](coordination/day.md)，从已有会话接手、澄清意图到并发执行、重启和交付。
+
+　　检查 Super-agent 如何接管、调度和停止任务，见 [Unity 协调控制及中英文验收矩阵](coordination/control.md)。评估策略改动见[决策质量对照](coordination/decisions.md)。
 
 　　同一套 Unity 开发组演示修 Bug 和加功能。冷却需求放在任务与套件中，组配置可复用。示例回执、用量和配对结果均为合成数据。[协议正文](../../protocol.md)
 

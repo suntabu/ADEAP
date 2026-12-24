@@ -1,0 +1,8 @@
+{
+  "templates": [
+    {
+      "templateId": "release-note",
+      "content": "根据提供的证据写简短改动说明。没有实际检查结果时回答待核实。"
+    }
+  ]
+}

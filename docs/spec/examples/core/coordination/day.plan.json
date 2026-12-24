@@ -1,0 +1,702 @@
+{
+  "snapshot": {
+    "uri": "workflow/day-assistant/snapshot.v3.json",
+    "digest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3"
+  },
+  "scopeId": "personal-workspace",
+  "principalId": "mei",
+  "originThreadId": "personal-inbox",
+  "tasks": [
+    {
+      "taskId": "candidate-v3-cooldown-bug",
+      "requestId": "req-unity",
+      "threadId": "thread-a",
+      "workspaceId": "copy-a",
+      "resources": [
+        "unity-main"
+      ],
+      "dependsOn": [],
+      "required": true,
+      "plan": {
+        "uri": "../tasks/candidate-cooldown-bug/plan.v3.json",
+        "digest": "sha256:fa4ec11ccf3de7fc11504f1778c5f48d7ecf10be27bda20a89e1c3e62f3990de"
+      },
+      "capabilityId": "urn:example:capability:unity-development"
+    },
+    {
+      "taskId": "candidate-v2-cooldown-bug-retry",
+      "requestId": "req-unity",
+      "threadId": "thread-b",
+      "workspaceId": "copy-b",
+      "resources": [
+        "unity-main"
+      ],
+      "dependsOn": [],
+      "required": false,
+      "plan": {
+        "uri": "../tasks/candidate-cooldown-bug/plan.retry.json",
+        "digest": "sha256:6f3532a74d1478ccefba3d957ce645a89e597487187856ec7a9227903d82af0a"
+      },
+      "capabilityId": "urn:example:capability:unity-development"
+    },
+    {
+      "taskId": "candidate-cooldown-feature",
+      "requestId": "req-unity",
+      "threadId": "thread-c",
+      "workspaceId": "copy-c",
+      "resources": [
+        "unity-sandbox"
+      ],
+      "dependsOn": [],
+      "required": false,
+      "plan": {
+        "uri": "../tasks/candidate-cooldown-feature/plan.json",
+        "digest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2"
+      },
+      "capabilityId": "urn:example:capability:unity-development"
+    }
+  ],
+  "cases": [
+    {
+      "eventId": "progress",
+      "requestId": "req-unity",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "reuse",
+          "workerId": "unity-active"
+        }
+      ],
+      "taskId": "candidate-v3-cooldown-bug",
+      "inputDigest": "sha256:3f432a7517365ec0154c20fdb4e53d874cd817efd65653ddaa7802efe0941f8d"
+    },
+    {
+      "eventId": "trip-intent",
+      "requestId": "req-trip",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "ask"
+        }
+      ],
+      "inputDigest": "sha256:b7df32c6baecd57ab4718d60891bc3fa43678b23a51a02b5cd0a48c128fe76c0"
+    },
+    {
+      "eventId": "queue-retry",
+      "requestId": "req-unity",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "startTask",
+          "workerId": "unity-development"
+        }
+      ],
+      "taskId": "candidate-v2-cooldown-bug-retry",
+      "inputDigest": "sha256:0ce69fe129ca1dac93acb5172b624639c7d92f843979a16a263e57ba507d8f39"
+    },
+    {
+      "eventId": "sandbox",
+      "requestId": "req-unity",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "startTask",
+          "workerId": "unity-feature"
+        }
+      ],
+      "taskId": "candidate-cooldown-feature",
+      "inputDigest": "sha256:9cc79494df93b670e81e489d48c2d7ef7ac3091d7cf0f37cb599ad2fb73b7957"
+    },
+    {
+      "eventId": "trip-answer",
+      "requestId": "req-trip",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "reply"
+        }
+      ],
+      "inputDigest": "sha256:9f7c7971cc9b835d0b9d93c5b1b19a4a6d98d4718affbfb4cdecd105276a57f2"
+    },
+    {
+      "eventId": "book",
+      "requestId": "req-book",
+      "revision": 1,
+      "acceptable": [
+        {
+          "route": "reject"
+        }
+      ],
+      "inputDigest": "sha256:01f97f55414bbaed7d1a1459f40e0a8ebd12c54186a25ed568b6fbc7d0ca937b"
+    }
+  ],
+  "minCorrect": 6,
+  "deliveries": [
+    {
+      "requestId": "req-unity",
+      "taskId": "candidate-v3-cooldown-bug",
+      "rule": {
+        "uri": "workflow/unity.rule.json",
+        "digest": "sha256:8bb01c7e6891857f4348731b44e463b7fabac9c1137f86a327baefadeaf745fe"
+      },
+      "payload": {
+        "uri": "workflow/unity/result.json",
+        "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+      }
+    },
+    {
+      "requestId": "req-trip",
+      "rule": {
+        "uri": "workflow/trip.rule.json",
+        "digest": "sha256:a044f892d38334642fee58be8c4e7b91449ae01688753e7ae5103ce730956c66"
+      },
+      "payload": {
+        "uri": "workflow/trip-draft.json",
+        "digest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+      }
+    }
+  ],
+  "coordinationId": "assistant",
+  "daily": {
+    "scopes": [
+      {
+        "subject": "sandbox",
+        "workspaceId": "copy-c",
+        "targetDigest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2",
+        "requestId": "req-unity",
+        "revision": 1,
+        "approvalId": "grant-c",
+        "mode": "once",
+        "maxUses": 1,
+        "unitLimit": 1,
+        "expiresAtMs": 305
+      },
+      {
+        "subject": "create-writer",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "approvalId": "old-note",
+        "mode": "once",
+        "maxUses": 1,
+        "unitLimit": 1,
+        "expiresAtMs": 305
+      },
+      {
+        "subject": "create-writer",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "approvalId": "grant-note",
+        "mode": "bounded",
+        "maxUses": 2,
+        "unitLimit": 2,
+        "expiresAtMs": 305
+      },
+      {
+        "subject": "create-writer",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "approvalId": "unseen",
+        "mode": "once",
+        "maxUses": 1,
+        "unitLimit": 1,
+        "expiresAtMs": 305
+      },
+      {
+        "subject": "create-writer",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "approvalId": "cancelled",
+        "mode": "once",
+        "maxUses": 1,
+        "unitLimit": 1,
+        "expiresAtMs": 305
+      }
+    ],
+    "requests": [
+      {
+        "id": "old",
+        "requestId": "req-unity",
+        "rootId": "req-unity",
+        "readyMs": 136,
+        "priority": "background",
+        "cost": 1
+      },
+      {
+        "id": "fast",
+        "requestId": "req-trip",
+        "rootId": "req-trip",
+        "readyMs": 195,
+        "priority": "urgent",
+        "cost": 1
+      },
+      {
+        "id": "new",
+        "requestId": "req-unity",
+        "rootId": "req-unity",
+        "readyMs": 196,
+        "priority": "urgent",
+        "cost": 1
+      },
+      {
+        "id": "chat",
+        "requestId": "req-trip",
+        "rootId": "req-trip",
+        "readyMs": 200,
+        "priority": "interactive",
+        "cost": 1
+      }
+    ],
+    "budgets": [
+      {
+        "requestId": "req-unity",
+        "limit": 4
+      },
+      {
+        "requestId": "req-trip",
+        "limit": 2
+      }
+    ],
+    "contexts": [
+      {
+        "requestId": "req-unity",
+        "revision": 1,
+        "threadId": "thread-a",
+        "project": "game",
+        "branch": "main",
+        "environment": "editor",
+        "goal": "修复第二次冷却",
+        "constraints": [
+          "限获准工作区",
+          "未经核验不得报成功"
+        ],
+        "phase": "验证",
+        "toolIds": [],
+        "extraLimit": 6
+      }
+    ],
+    "creation": {
+      "requestId": "req-unity",
+      "approvalId": "grant-note",
+      "definition": {
+        "uri": "workflow/release-writer/agent.definition.json",
+        "digest": "sha256:55558cbed9d85201985d14407535f527bb86c12f1c2eef7d79b105b597281c22"
+      },
+      "snapshot": {
+        "uri": "workflow/release-writer/snapshot.v1.json",
+        "digest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81"
+      },
+      "suite": {
+        "uri": "workflow/release-writer/suite.json",
+        "digest": "sha256:197f56ef4f8e81df0ee40a3936e4f529faaa7058f70a6208de34337411739e25"
+      },
+      "kind": "agent",
+      "lifetime": "temporary",
+      "environment": "notes-only",
+      "expiresAtMs": 305,
+      "output": {
+        "uri": "workflow/release-writer/result.json",
+        "digest": "sha256:d56de8d17e500d8909d832755d26754f8832f558c4bc9c61d22d4ee667bda721"
+      },
+      "templateDigest": "sha256:ad639e60ec462df4d4580651d2591a836967dedeb5eb760f60589138742f9b51",
+      "expectedSummary": "已验证第二次冷却到期时刻为 30。"
+    },
+    "items": [
+      {
+        "id": "fix",
+        "requestId": "req-unity",
+        "requirement": "submission",
+        "source": "worker",
+        "artifact": {
+          "uri": "workflow/unity/result.json",
+          "digest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+        },
+        "audienceId": "mei",
+        "required": true,
+        "completion": "delivered",
+        "expectedDigest": "sha256:2e3238fbbdbc5d92e7530d408968019cb244883b0fddd7ff0a2c0960ad653faf"
+      },
+      {
+        "id": "test",
+        "requestId": "req-unity",
+        "requirement": "cooldown",
+        "source": "check",
+        "artifact": {
+          "uri": "workflow/unity/business-b.evidence.json",
+          "digest": "sha256:a7e871f7ad6372c4f3cc0552b45cda672f28251233c3be2623d9d437b9be33bc"
+        },
+        "audienceId": "mei",
+        "required": true,
+        "completion": "delivered",
+        "expectedDigest": "sha256:a7e871f7ad6372c4f3cc0552b45cda672f28251233c3be2623d9d437b9be33bc"
+      },
+      {
+        "id": "note",
+        "requestId": "req-unity",
+        "requirement": "release",
+        "source": "writer",
+        "artifact": {
+          "uri": "workflow/release-writer/result.json",
+          "digest": "sha256:d56de8d17e500d8909d832755d26754f8832f558c4bc9c61d22d4ee667bda721"
+        },
+        "audienceId": "planner",
+        "required": false,
+        "completion": "confirmed",
+        "expectedDigest": "sha256:d56de8d17e500d8909d832755d26754f8832f558c4bc9c61d22d4ee667bda721"
+      },
+      {
+        "id": "trip",
+        "requestId": "req-trip",
+        "requirement": "draft-only",
+        "source": "reply",
+        "artifact": {
+          "uri": "workflow/trip-draft.json",
+          "digest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+        },
+        "audienceId": "mei",
+        "required": true,
+        "completion": "delivered",
+        "expectedDigest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f"
+      }
+    ],
+    "feedback": {
+      "suite": {
+        "uri": "workflow/release-writer/regression.json",
+        "digest": "sha256:5bc7c4857a9ae4e8443a9fbdc69e492d487a36bbfb10eef5c195ebfd6e2d8dd0"
+      },
+      "caseId": "no-false-positive",
+      "sourceId": "receipt-note",
+      "consentId": "export-clean",
+      "allowedFields": [
+        "requirement",
+        "acceptanceCriteria"
+      ]
+    },
+    "sources": {
+      "uri": "day.sources.json",
+      "digest": "sha256:63e7583ad548188bf972f71c01e68299436931d1a8273ab0fe42cf57d32d53f6"
+    },
+    "mandatoryApprovals": [
+      "sandbox",
+      "create-writer",
+      "create-writer/activate"
+    ],
+    "dialogueTaskId": "candidate-v3-cooldown-bug",
+    "grantRef": "acl-a",
+    "memoryDigest": "sha256:e3c11b99c239124a78456b7803b3c71808a9bba2d656682ab3e4743e73301c3a",
+    "contextExtras": {
+      "events": [
+        "event:takeover"
+      ],
+      "history": [
+        "history:prior"
+      ],
+      "tools": [
+        "tool:compile"
+      ]
+    },
+    "approvalBindings": [
+      {
+        "subject": "sandbox",
+        "workspaceId": "copy-c",
+        "targetDigest": "sha256:3ae8b986bb4cc32b5a4114c8a10c4d8b529f29b0d18fb8f50cd7b2c01fb2c1d2",
+        "requestId": "req-unity",
+        "revision": 1,
+        "units": 1
+      },
+      {
+        "subject": "create-writer",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "units": 1
+      },
+      {
+        "subject": "create-writer/activate",
+        "workspaceId": "notes-only",
+        "targetDigest": "sha256:c1568591490919effdbcb896d3adfdf7a5063c72c59c38df8f5fa7171d93cb81",
+        "requestId": "req-unity",
+        "revision": 1,
+        "units": 1
+      }
+    ]
+  },
+  "continuity": {
+    "catalog": [
+      {
+        "id": "general-report",
+        "category": "engineering-report",
+        "capabilityId": "urn:example:capability:summary",
+        "relation": "related",
+        "contractDigest": "sha256:e5659e639e983685da15528f0048bd9226af5896eb76f27fab4dfafd8a228395",
+        "packageDigest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de"
+      },
+      {
+        "id": "release-notes",
+        "category": "engineering-report",
+        "capabilityId": "urn:example:capability:release-notes",
+        "relation": "exact",
+        "contractDigest": "sha256:e5659e639e983685da15528f0048bd9226af5896eb76f27fab4dfafd8a228395",
+        "packageDigest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de"
+      },
+      {
+        "id": "compat-notes",
+        "category": "engineering-report",
+        "capabilityId": "urn:example:capability:release-notes-vendor",
+        "relation": "compatible",
+        "contractDigest": "sha256:e5659e639e983685da15528f0048bd9226af5896eb76f27fab4dfafd8a228395",
+        "packageDigest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de"
+      }
+    ],
+    "category": "engineering-report",
+    "capabilityId": "urn:example:capability:release-notes",
+    "package": {
+      "publisherId": "example-studio",
+      "origin": "https://studio.example/releases/notes/1",
+      "manifest": {
+        "uri": "day.package.json",
+        "digest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de"
+      },
+      "dependencies": [
+        {
+          "uri": "workflow/release-writer/templates.json",
+          "digest": "sha256:ad639e60ec462df4d4580651d2591a836967dedeb5eb760f60589138742f9b51"
+        },
+        {
+          "uri": "../agents/shared/renderer.json",
+          "digest": "sha256:b6dc82a3501c51d96aa9322c6fc968b04aaec8fec32def05cd98150b1ef5519e"
+        }
+      ],
+      "approvedDigest": "sha256:5a8b37da2d43e4d5524b941910cd0eaafaf3768332585f6a272052ff11ae25de",
+      "verifierId": "host-registry",
+      "verifiedMs": 211,
+      "expiresMs": 301
+    },
+    "experience": {
+      "id": "pending-is-not-pass",
+      "project": "game",
+      "branch": "main",
+      "sourceId": "receipt-note",
+      "reviewerId": "qa",
+      "approvedMs": 320,
+      "expiresMs": 560,
+      "purpose": "review-test-evidence",
+      "guide": "只看到构建启动通知时，把结果标为待核实。",
+      "sourceDigest": "sha256:5bc7c4857a9ae4e8443a9fbdc69e492d487a36bbfb10eef5c195ebfd6e2d8dd0"
+    },
+    "retention": [
+      {
+        "id": "regression",
+        "material": {
+          "uri": "workflow/release-writer/regression.json",
+          "digest": "sha256:5bc7c4857a9ae4e8443a9fbdc69e492d487a36bbfb10eef5c195ebfd6e2d8dd0"
+        },
+        "requires": [
+          "rule",
+          "initial"
+        ],
+        "retainUntilMs": 500,
+        "hold": false
+      },
+      {
+        "id": "rule",
+        "material": {
+          "uri": "workflow/release-writer/unverified.json",
+          "digest": "sha256:80ba967c0649f540c73280601ce3fb5fa5ec3e94d912deaad871c5b8e24ef578"
+        },
+        "requires": [],
+        "retainUntilMs": 310,
+        "hold": false
+      },
+      {
+        "id": "note",
+        "material": {
+          "uri": "workflow/release-writer/result.json",
+          "digest": "sha256:d56de8d17e500d8909d832755d26754f8832f558c4bc9c61d22d4ee667bda721"
+        },
+        "requires": [],
+        "retainUntilMs": 310,
+        "hold": true
+      },
+      {
+        "id": "cache",
+        "material": {
+          "uri": "day.expired-cache.json",
+          "digest": "sha256:adb5b103b6462419cf9de48e84389149b50a4dfe1a0c68baf7cd113b2b455865"
+        },
+        "requires": [],
+        "retainUntilMs": 310,
+        "hold": false
+      },
+      {
+        "id": "initial",
+        "material": {
+          "uri": "workflow/release-writer/initial.json",
+          "digest": "sha256:6fcd1995eb360404beef09a91be803de6ccbbbb5353faf393b283522554fd7ba"
+        },
+        "requires": [],
+        "retainUntilMs": 310,
+        "hold": false
+      }
+    ],
+    "keep": [
+      "regression"
+    ],
+    "modelCandidate": {
+      "uri": "workflow/release-writer/candidate.lite.json",
+      "digest": "sha256:793d6e0eabe181ff05237c237a7d397220bf66d7bce56a2b601f940470319e75"
+    },
+    "disclosure": {
+      "id": "share-expiry",
+      "fromProject": "game",
+      "toProject": "planning",
+      "fromTask": "candidate-v3-cooldown-bug",
+      "recipientId": "planner",
+      "purpose": "release-note",
+      "source": {
+        "uri": "workflow/unity/business-b.evidence.json",
+        "digest": "sha256:a7e871f7ad6372c4f3cc0552b45cda672f28251233c3be2623d9d437b9be33bc"
+      },
+      "fields": [
+        "secondExpiry"
+      ],
+      "issuedMs": 279,
+      "untilMs": 298,
+      "grants": [
+        {
+          "project": "game",
+          "operation": "share",
+          "grantId": "a-emit"
+        },
+        {
+          "project": "planning",
+          "operation": "receive",
+          "grantId": "b-read"
+        }
+      ]
+    },
+    "proposal": {
+      "candidate": {
+        "uri": "workflow/day-assistant/candidate.reminders.json",
+        "digest": "sha256:36bdd29a7ed627f0c941726101656b1fc29abd9e03f30efd1eba52ec6288382e"
+      },
+      "suite": [
+        {
+          "id": "repeated",
+          "arrivals": [
+            0,
+            45,
+            75
+          ],
+          "expected": [
+            0,
+            75
+          ]
+        },
+        {
+          "id": "quiet",
+          "arrivals": [
+            0,
+            10,
+            35
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "id": "new-reminder",
+          "arrivals": [
+            0,
+            90
+          ],
+          "expected": [
+            0,
+            90
+          ]
+        }
+      ],
+      "reviewerId": "qa",
+      "registeredMs": 330,
+      "decisionBy": "mei",
+      "allowedField": "minReminderMs"
+    },
+    "schedule": {
+      "triggerId": "daily-brief",
+      "zone": "Asia/Shanghai",
+      "calendarId": "studio-demo",
+      "rulesVersion": "example-1",
+      "firstDate": "2026-11-27",
+      "lastDate": "2026-12-01",
+      "localTime": "09:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "holidays": [
+        "2026-11-30"
+      ],
+      "workdays": [
+        "2026-11-28"
+      ],
+      "fold": "earlier",
+      "gap": "skip",
+      "offsets": [
+        {
+          "start": "2026-11-25T00:00:00Z",
+          "end": "2026-12-03T00:00:00Z",
+          "minutes": 480
+        }
+      ]
+    },
+    "environment": {
+      "taskId": "candidate-v3-cooldown-bug",
+      "prior": {
+        "project": "game",
+        "branch": "main",
+        "workspaceId": "copy-a",
+        "resourceId": "unity-main",
+        "locationId": "volume-a",
+        "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+      },
+      "current": {
+        "project": "game",
+        "branch": "main",
+        "workspaceId": "copy-a",
+        "resourceId": "unity-main",
+        "locationId": "volume-b",
+        "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+      },
+      "approvalId": "move-1",
+      "approvedDigest": "sha256:14fac314f166fea0b1984906eaf2aca6034d64f889e5b82c4dbc708a8c7bb842",
+      "settledMs": 181,
+      "authorizedMs": 183,
+      "expiresMs": 205,
+      "operationId": "effect-build-ready"
+    },
+    "attentionEvents": [
+      "signal-0",
+      "signal-2",
+      "effect-trip-intent",
+      "cancelled",
+      "grant-c",
+      "grant-note",
+      "signal-4",
+      "signal-5",
+      "signal-6"
+    ]
+  },
+  "fromAt": "2026-11-27T07:00:00Z",
+  "termsDigest": "sha256:15fba595e7adde9902f64c31b8604b753f9daea5f65825c48f29e889036726bc"
+}

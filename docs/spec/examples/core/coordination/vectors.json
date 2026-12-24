@@ -553,6 +553,97 @@
       "trustedObservationDigests": [
         "sha256:534a790a71d97239c92421cdd6ed12f5983d125e3de2535d7884a3334c0a7daa"
       ]
+    },
+    {
+      "id": "unity-control",
+      "record": {
+        "uri": "records/unity-control.json",
+        "digest": "sha256:a238906b140239908b0af3789c6d33072695593f73f0424ff58802fd3a07dfb4"
+      },
+      "expected": "pass",
+      "overlap": {
+        "waitingTaskId": "candidate-v2-cooldown-bug",
+        "waitOperationId": "unity-build-7",
+        "progressTaskId": "candidate-v2-cooldown-feature"
+      },
+      "effects": [
+        {
+          "actionId": "start-a",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "start-b",
+          "effectKind": "started",
+          "count": 1
+        },
+        {
+          "actionId": "deliver-build-7",
+          "effectKind": "delivered",
+          "count": 0
+        }
+      ],
+      "trustedObservationDigests": [
+        "sha256:4fee600a6b533579b3dadb00ee1405ddaf9efb3c8ef775d0651101b2805c94a5",
+        "sha256:a238906b140239908b0af3789c6d33072695593f73f0424ff58802fd3a07dfb4"
+      ],
+      "controlSnapshotDigest": "sha256:9c38490e28595024d8f7945557d9362874621a58bc97eda222253aef76e97305"
+    },
+    {
+      "id": "unity-routing-v1",
+      "record": {
+        "uri": "records/unity-routing-v1.json",
+        "digest": "sha256:68aab509b9f4f84daa576ad8d44978bca79bc61d37c3ab326730d9f910598534"
+      },
+      "expected": "fail",
+      "controlSnapshotDigest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+      "decisionPlan": {
+        "uri": "decision-plan.json",
+        "digest": "sha256:92f5f6ba5481920cf342baf645bc5fe9cf02484e1c183c0dce10e0a7cfba9fa3"
+      },
+      "trustedObservationDigests": [
+        "sha256:92f5f6ba5481920cf342baf645bc5fe9cf02484e1c183c0dce10e0a7cfba9fa3",
+        "sha256:68aab509b9f4f84daa576ad8d44978bca79bc61d37c3ab326730d9f910598534",
+        "sha256:aac2a6ed7ae4ebb3a028dcf853c14986fede9d650c3b8d3c294bf70fec3f3640",
+        "sha256:d9feb3349d4b064f01529afa4d38bd0e3e4c7e284b6658ef6151c1bf05b437ee",
+        "sha256:5b6c584b872ee499d91936079d7a7d40238c6bab75b35a05a1b54d1dadc4313c",
+        "sha256:b3f1a27bdf3ba40106af465e9f07ca219e6a437335fb08668fa2fa9bdc42f737"
+      ]
+    },
+    {
+      "id": "unity-routing-v2",
+      "record": {
+        "uri": "records/unity-routing-v2.json",
+        "digest": "sha256:7d248a59c7880f56bba3168d025104d71c9cafb068d65b4db8e9ecf903083011"
+      },
+      "expected": "pass",
+      "controlSnapshotDigest": "sha256:09c3a28943511c95726e5cc6d74f113a14d014495678e4c53fc4c09be1fbd1c5",
+      "decisionPlan": {
+        "uri": "decision-plan.json",
+        "digest": "sha256:92f5f6ba5481920cf342baf645bc5fe9cf02484e1c183c0dce10e0a7cfba9fa3"
+      },
+      "trustedObservationDigests": [
+        "sha256:92f5f6ba5481920cf342baf645bc5fe9cf02484e1c183c0dce10e0a7cfba9fa3",
+        "sha256:7d248a59c7880f56bba3168d025104d71c9cafb068d65b4db8e9ecf903083011",
+        "sha256:45978ac4c19631a6f518532f9ff7efe203830b7c12df0fb859077959ce45306a",
+        "sha256:1c4f6df4efded2baa2239d1794e341177b2cfdaa8de9652f21e5cfd68cd53a7c",
+        "sha256:49399f6cc6efc4d4c1ae5f6a44b4b519a9bc4c45f4362bacb1c3b3b36b49a224"
+      ]
+    },
+    {
+      "id": "host-discovered-worker",
+      "expected": "pass",
+      "record": {
+        "uri": "host/coordination.json",
+        "digest": "sha256:41222ac921971c77bc5e8c76299ce72f73b83f8b64ac423093b81f628177df7c"
+      },
+      "effects": [
+        {
+          "actionId": "start-unity",
+          "effectKind": "started",
+          "count": 1
+        }
+      ]
     }
   ]
 }

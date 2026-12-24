@@ -2,7 +2,7 @@
   "title": "Unity 冷却与杭州行程：独立诊断，按返工额度对照",
   "group": "agents/unity-team",
   "coordinator": "coordination/workflow/coordinator",
-  "spec": "spec-revision.2026-12-20.1.json",
+  "spec": "spec-revision.2026-12-23.6.json",
   "profiles": {
     "deny": 0,
     "allow": 2

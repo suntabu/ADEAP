@@ -2,7 +2,7 @@
   "title": "正向集成对照：已由人定位时间戳窄化，验证执行与复核",
   "group": "agents/unity-team",
   "coordinator": "coordination/workflow/coordinator",
-  "spec": "spec-revision.2026-12-20.1.json",
+  "spec": "spec-revision.2026-12-23.6.json",
   "profiles": {
     "deny": 0,
     "allow": 2

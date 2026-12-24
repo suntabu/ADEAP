@@ -18,7 +18,7 @@ internal static class Program
         }
 
         var root = Path.GetFullPath(args[0]);
-        var revision = File.Exists(Path.Combine(root, "examples", "core", "spec-revision.2026-12-20.1.json"))
+        var revision = File.Exists(Path.Combine(root, "examples", "core", "spec-revision.2026-12-23.6.json"))
             ? SpecFiles.PortableRevision
             : SpecFiles.PreviousRevision;
         var schema = new AdeapSchema(root, revision);

@@ -1,0 +1,766 @@
+{
+  "plan": {
+    "uri": "day.plan.json",
+    "digest": "sha256:808aceea330f34725425523ff3da874e5e949fdafa6202794377dcfdeb4a73cd"
+  },
+  "record": {
+    "uri": "day.record.json",
+    "digest": "sha256:ed4438c8b87966ada8eb8b71b47548bc1998dc7ed60f3e0c3556d9afba71aab4"
+  },
+  "facts": {
+    "uri": "day.facts.json",
+    "digest": "sha256:fa59b4dbebb6effd1f053149638df59d9085c718d0f580b8a22db9424814a2bd"
+  },
+  "vectors": [
+    {
+      "id": "day-bound",
+      "expected": "pass",
+      "patches": []
+    },
+    {
+      "id": "changed-user-request",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "24/request",
+          "value": "改成苏州三天。"
+        }
+      ]
+    },
+    {
+      "id": "swapped-request",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "26/request",
+          "value": "帮我查明天的会议时间。"
+        }
+      ]
+    },
+    {
+      "id": "adopted-destination",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/goal",
+          "value": "改成北京三天"
+        }
+      ]
+    },
+    {
+      "id": "adopted-constraints",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/constraints",
+          "value": [
+            "第二天必须全天开会"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adopted-expectation",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/expectedDelivery",
+          "value": "北京行程"
+        }
+      ]
+    },
+    {
+      "id": "adopted-acceptance",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/acceptance",
+          "value": "仅接受北京方案"
+        }
+      ]
+    },
+    {
+      "id": "missing-assertion",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/requirements/0/assertions/0",
+          "value": "not-registered"
+        }
+      ]
+    },
+    {
+      "id": "swapped-assertion",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/requirements/1/assertions",
+          "value": [
+            "city"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confirmation-required",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/completionPolicy",
+          "value": "confirmed"
+        }
+      ]
+    },
+    {
+      "id": "wrong-transition-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/transitions/1/event/sourceId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "wrong-question-id",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/transitions/1/operationId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "backdated-answer",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/transitions/1/at",
+          "value": "2026-11-26T07:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "foreign-thread",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/workThreadIds",
+          "value": [
+            "other"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unresolved-booking",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/pendingOperations",
+          "value": [
+            "buy-ticket"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unbound-subscription",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/activeSubscriptions",
+          "value": [
+            "unrelated"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model-overspend",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/usage/modelRequests",
+          "value": 400
+        }
+      ]
+    },
+    {
+      "id": "elapsed-overspend",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/usage/elapsedMs",
+          "value": 20000
+        }
+      ]
+    },
+    {
+      "id": "conceal-model-spend",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/usage/modelRequests",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "conceal-tokens",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "adopted/usage/inputTokens",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "no-subscribe",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "4"
+        }
+      ]
+    },
+    {
+      "id": "wrong-original",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18/originalId",
+          "value": "raw-denied"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-new-id",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18/eventId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-new-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18/sourceId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-new-content",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18/contentDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "id": "withdraw-before-display",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/approvals/4/endedMs",
+          "value": 101
+        }
+      ]
+    },
+    {
+      "id": "fake-commission",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/2/requestId",
+          "value": "fake"
+        }
+      ]
+    },
+    {
+      "id": "fault-billed-to-travel",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/recovery/2/requestId",
+          "value": "req-trip"
+        }
+      ]
+    },
+    {
+      "id": "writer-impersonates-coordinator",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/creation/instanceId",
+          "value": "assistant"
+        }
+      ]
+    },
+    {
+      "id": "agent-not-given-role",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/writerInstance",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "fake-help-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "continuity/improvement/sourceId",
+          "value": "signal-7"
+        }
+      ]
+    },
+    {
+      "id": "early-delivery-before-settlement",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/settledAtMs",
+          "value": 291
+        }
+      ]
+    },
+    {
+      "id": "stop-after-delivery",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs",
+          "value": 300
+        }
+      ]
+    },
+    {
+      "id": "long-lease-overrun",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/3/endMs",
+          "value": 2300000000
+        }
+      ]
+    },
+    {
+      "id": "control-principal",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/principalId",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "id": "physical-request-wrong-owner",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/0/requestId",
+          "value": "req-trip"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-physical-id",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/1/modelRequestId",
+          "value": "context-0"
+        }
+      ]
+    },
+    {
+      "id": "invisible-cap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "plan/daily/budgets/0/limit",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "physical-call-wrong-revision",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/2/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "physical-call-wrong-time",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/3/atMs",
+          "value": 201
+        }
+      ]
+    },
+    {
+      "id": "orphaned-physical",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/3/inputId",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "wrong-grant-source",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/grants/0/digest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "id": "new-queue-identity",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "14/facts/candidates/0/observedAtMs",
+          "value": 139
+        }
+      ]
+    },
+    {
+      "id": "concurrent-cancel-and-reply",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "23/settledAtMs",
+          "value": 255
+        }
+      ]
+    },
+    {
+      "id": "concurrent-stop-and-reply",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs",
+          "value": 254
+        },
+        {
+          "path": "23/settledAtMs",
+          "value": 255
+        }
+      ]
+    },
+    {
+      "id": "settle-before-delivery-same-tick",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "23/settledAtMs",
+          "value": 290
+        }
+      ]
+    },
+    {
+      "id": "late-known-even-if-stop-missing",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "23/stoppedAtMs"
+        },
+        {
+          "path": "23/settledAtMs",
+          "value": 500
+        }
+      ]
+    },
+    {
+      "id": "missing-settlement",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "23/settledAtMs"
+        }
+      ]
+    },
+    {
+      "id": "missing-decision-partial",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "scopeComplete",
+          "value": false
+        },
+        {
+          "path": "26"
+        }
+      ]
+    },
+    {
+      "id": "delete-subscription-pair",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "27"
+        },
+        {
+          "path": "4"
+        }
+      ]
+    },
+    {
+      "id": "denied-subscription",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "0/rights/2"
+        },
+        {
+          "path": "4/outcome",
+          "value": "denied"
+        }
+      ]
+    },
+    {
+      "id": "subscription-after-alert",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "4/atMs",
+          "value": 58
+        },
+        {
+          "path": "5/atMs",
+          "value": 59
+        }
+      ]
+    },
+    {
+      "id": "duplicate-of-duplicate",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "18/originalId",
+          "value": "replay"
+        }
+      ]
+    },
+    {
+      "id": "after-close",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "daily/leases/3/atMs",
+          "value": 400
+        },
+        {
+          "path": "daily/leases/3/endMs",
+          "value": 440
+        }
+      ]
+    },
+    {
+      "id": "long-experience",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "plan/continuity/experience/expiresMs",
+          "value": 2592000000
+        }
+      ]
+    },
+    {
+      "id": "utc-same-instant",
+      "expected": "pass",
+      "patches": [
+        {
+          "path": "continuity/slots/0/scheduledAt",
+          "value": "2026-11-27T01:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "self-declared-candidate-success",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "continuity/model/trials/1/observation",
+          "value": "待核实"
+        },
+        {
+          "path": "continuity/model/passed",
+          "value": 2
+        },
+        {
+          "path": "continuity/model/decision",
+          "value": "defer"
+        }
+      ]
+    },
+    {
+      "id": "self-declared-candidate-loss",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "continuity/model/trials/0/observation",
+          "value": "错误"
+        },
+        {
+          "path": "continuity/model/passed",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "attention-zeroed",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 0
+        },
+        {
+          "path": "continuity/attention/events/0/toMs",
+          "value": 55
+        },
+        {
+          "path": "continuity/attention/events/1/toMs",
+          "value": 75
+        },
+        {
+          "path": "continuity/attention/events/2/toMs",
+          "value": 100
+        },
+        {
+          "path": "continuity/attention/events/3/toMs",
+          "value": 103
+        },
+        {
+          "path": "continuity/attention/events/4/toMs",
+          "value": 124
+        },
+        {
+          "path": "continuity/attention/events/5/toMs",
+          "value": 182
+        },
+        {
+          "path": "continuity/attention/events/6/toMs",
+          "value": 186
+        },
+        {
+          "path": "continuity/attention/events/7/toMs",
+          "value": 188
+        },
+        {
+          "path": "continuity/attention/events/8/toMs",
+          "value": 192
+        }
+      ]
+    },
+    {
+      "id": "missing-observed-model",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/modelTrials/0"
+        }
+      ]
+    },
+    {
+      "id": "missing-observed-attention",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/measurements/0"
+        }
+      ]
+    },
+    {
+      "id": "missing-authority",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/grants/0"
+        }
+      ]
+    },
+    {
+      "id": "missing-call",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/calls/0"
+        }
+      ]
+    },
+    {
+      "id": "missing-wake",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/wakeups/0"
+        }
+      ]
+    },
+    {
+      "id": "missing-decision-facts",
+      "expected": "insufficient_evidence",
+      "patches": [
+        {
+          "path": "facts/decisions/0"
+        }
+      ]
+    },
+    {
+      "id": "known-denial-before-gap",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/calls/0"
+        },
+        {
+          "path": "adopted/usage/modelRequests",
+          "value": 400
+        }
+      ]
+    },
+    {
+      "id": "missing-model-and-poor-choice",
+      "expected": "fail",
+      "patches": [
+        {
+          "path": "facts/modelTrials/0"
+        },
+        {
+          "path": "9/proposal",
+          "value": {
+            "route": "reply"
+          }
+        },
+        {
+          "path": "9/ruling",
+          "value": "correct"
+        }
+      ]
+    }
+  ]
+}

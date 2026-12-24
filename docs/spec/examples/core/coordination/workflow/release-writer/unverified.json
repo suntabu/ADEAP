@@ -1,0 +1,5 @@
+{
+  "pointer": "/observation/summary",
+  "op": "equals",
+  "expected": "待核实"
+}

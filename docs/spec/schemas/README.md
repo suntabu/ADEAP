@@ -1,8 +1,16 @@
 # ADEAP v0.7 Schema 使用说明
 
-　　当前修订为 [2026-12-20.1](../examples/core/spec-revision.2026-12-20.1.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
+　　当前修订为 [2026-12-23.6](../examples/core/spec-revision.2026-12-23.6.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
 
 　　JSON Schema 2020-12 定义 28 类协议文档和辅助结构。引用一致性、权限、证据来源和验收结论按协议正文核对。[Schema](protocol.schema.json) · [协议正文](../protocol.md) · [核心示例](../examples/core/README.md) · [历史资料](../archive/README.md)
+
+　　[个人工作助理的一天](../examples/core/coordination/day.md)用 `WindowVectorSet` 分别引用计划、记录和[独立观测](../examples/core/coordination/day.facts.json)。`CoordinationWindowPlan` 以 `inputDigest` 和 `termsDigest` 固定输入和确认条款。`CoordinationWindow` 保存待核对的运行记录。`facts` 指向的 `WindowFacts` 提供独立登记的授权、事件和物理调用等观测，仅供离线复算。见[协议 §4.9.5](../protocol.md#495-同一事实只记一次)。
+
+　　[计划与恢复用例](../examples/core/coordination/day-safety-vectors.json)引用同一任务和两个 `TaskCheckpoint`。按 `inputs[].memberId` 核对每个成员的轮次，按在途请求的 `inputTokens` 和 `outputTokens` 核对预留。
+
+　　日常策略位于 `behaviorPolicy.window.daily`。计划与记录的 `daily` 分别采用 `DailyPlan`、`DailyObservations`。证据索引按 `DailySources` 校验。未作决定的审批用 `ApprovalHistory`，不要虚构 `HumanApproval`。查看[完整流程和分项验收](../examples/core/coordination/day.md)。
+
+　　跨工作日的可选策略位于 `behaviorPolicy.window.daily.continuity`。窗口计划和观测的 `continuity` 分别按 `ContinuityPlan` 和 `ContinuityObservations` 校验。启用后缺任一侧，复算时记缺证。两个[候选快照](../examples/core/coordination/day.md#37-同一天的另外十个判断)都按 `AgentSnapshot` 校验，列入候选不改变默认快照。
 
 ## 1. 选择要校验的文档
 
@@ -19,6 +27,8 @@
 | 配置 | 形状与引用 |
 | --- | --- |
 | 快照 | `AgentSnapshot` 内嵌可独立校验的 `EffectiveConfiguration`，可选 `sourceArchive`。快照摘要按整份文档计算，运行配置摘要按内嵌配置计算。 |
+| 协调决策 | `behaviorPolicy` 固定偏好与门槛，`CoordinationDecisionPlan` 独立登记选路条件及答案。按 `decisionEvidence` 和 `HumanApproval` 核实观测，输出 `CoordinationDecisionScore`。[示例](../examples/core/coordination/decisions.md) |
+| 协调控制 | `SuperAgentParameters.controlPolicy` 固定调度和停止时限，各 `eventRules[].contract` 固定来源类别、正文与重投期。快照保留相同限制。[Unity 示例](../examples/core/coordination/control.md)用 `CoordinationRecord.control` 关联执行权、时点、资源、操作和停机证据。 |
 | 组成员 | `AgentDraftLink` 核对成员 `agentId`，`DraftLocation` 核对入口 `target`。组快照用 `memberId`、`agentId` 和带摘要的 `snapshot` 固定成员，装载时核对目标身份。组内权限与可选分工 `role` 配在组定义中。 |
 | 复核与返工 | 可选的 `policy.execution` 使用 `GroupExecutionSettings` 和 `ReservedBudget`。组内复核属于工作流门槛，公开业务检查写入任务计划。[Unity 组 v2](../examples/core/agents/unity-team/snapshot.v2.json) |
 | 协调 | 定义与快照声明协调策略。`CoordinationRecord` 关联快照、任务计划、授权和效果。执行者可预先固定快照、随所属组启用或在动态派发时锁定。[协调规则](../protocol.md#310-super-agent-协调与恢复) · [宿主协作](../protocol.md#311-宿主范围内的协作) |

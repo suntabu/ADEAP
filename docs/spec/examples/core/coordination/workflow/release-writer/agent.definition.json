@@ -1,0 +1,66 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentDefinition",
+  "agentId": "urn:example:agent:temporary-release-writer",
+  "name": "本次交付说明撰写员",
+  "agentType": "general",
+  "capability": {
+    "capabilityId": "urn:example:capability:release-notes",
+    "description": "根据获准的测试事实生成面向策划的简短说明。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "requirement",
+        "acceptanceCriteria"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "responsibilities": [
+    {
+      "responsibilityId": "explain",
+      "description": "只说明已验证的改动，未核实的结果明确标记。"
+    }
+  ],
+  "model": {
+    "modelId": "urn:example:model:local-strong",
+    "parameters": {
+      "temperature": 0,
+      "reasoningEffort": "high",
+      "maxOutputTokens": 2000
+    }
+  },
+  "prompt": {
+    "rendererId": "urn:example:renderer:local-core",
+    "templateIds": [
+      "release-note"
+    ],
+    "maxInputTokens": 10000
+  },
+  "tools": [],
+  "maxModelRounds": 6,
+  "parameters": {}
+}

@@ -1,0 +1,5 @@
+{
+  "pointer": "/observation/summary",
+  "op": "equals",
+  "expected": "已验证第二次冷却到期时刻为 30。"
+}

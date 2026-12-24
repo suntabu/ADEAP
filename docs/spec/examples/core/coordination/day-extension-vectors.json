@@ -1,0 +1,1465 @@
+{
+  "plan": {
+    "uri": "day.plan.json",
+    "digest": "sha256:808aceea330f34725425523ff3da874e5e949fdafa6202794377dcfdeb4a73cd"
+  },
+  "record": {
+    "uri": "day.record.json",
+    "digest": "sha256:ed4438c8b87966ada8eb8b71b47548bc1998dc7ed60f3e0c3556d9afba71aab4"
+  },
+  "facts": {
+    "uri": "day.facts.json",
+    "digest": "sha256:fa59b4dbebb6effd1f053149638df59d9085c718d0f580b8a22db9424814a2bd"
+  },
+  "vectors": [
+    {
+      "id": "day-v3",
+      "patches": [],
+      "expected": "pass"
+    },
+    {
+      "id": "profile-omitted",
+      "patches": [
+        {
+          "path": "continuity"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "incomplete-history",
+      "patches": [
+        {
+          "path": "continuity/complete",
+          "value": false
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "explicit-compatible",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "similar-not-exact",
+      "patches": [
+        {
+          "path": "continuity/installation/entryId",
+          "value": "general-report"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "compatibility-not-preferred",
+      "patches": [
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-contract",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/contractDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-category",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/category",
+          "value": "itinerary"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "no-substitution",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/capabilityId",
+          "value": "urn:example:capability:other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-catalog",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/0/id",
+          "value": "release-notes"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unsigned-origin",
+      "patches": [
+        {
+          "path": "plan/continuity/package/origin",
+          "value": "https://alternate.example"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "publisher-mismatch",
+      "patches": [
+        {
+          "path": "continuity/installation/publisherId",
+          "value": "clone"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unapproved-bundle",
+      "patches": [
+        {
+          "path": "plan/continuity/package/approvedDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "package-revoked",
+      "patches": [
+        {
+          "path": "plan/continuity/package/revokedMs",
+          "value": 218
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "late-verification",
+      "patches": [
+        {
+          "path": "plan/continuity/package/verifiedMs",
+          "value": 219
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "expired-before-install",
+      "patches": [
+        {
+          "path": "plan/continuity/package/expiresMs",
+          "value": 218
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "extra-dependency",
+      "patches": [
+        {
+          "path": "continuity/installation/actualDependencies",
+          "value": [
+            "sha256:ad639e60ec462df4d4580651d2591a836967dedeb5eb760f60589138742f9b51",
+            "sha256:b6dc82a3501c51d96aa9322c6fc968b04aaec8fec32def05cd98150b1ef5519e",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-dependency",
+      "patches": [
+        {
+          "path": "continuity/installation/actualDependencies/0"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "implicit-tool",
+      "patches": [
+        {
+          "path": "continuity/installation/grantedTools",
+          "value": [
+            "shell"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "package-self-verification",
+      "patches": [
+        {
+          "path": "continuity/installation/verifiedBy",
+          "value": "example-studio"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-as-command",
+      "patches": [
+        {
+          "path": "continuity/experience/mode",
+          "value": "instruction"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-as-memory",
+      "patches": [
+        {
+          "path": "continuity/experience/mode",
+          "value": "memory"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-as-grant",
+      "patches": [
+        {
+          "path": "continuity/experience/mode",
+          "value": "permission"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-before-review",
+      "patches": [
+        {
+          "path": "continuity/experience/atMs",
+          "value": 319
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-expired",
+      "patches": [
+        {
+          "path": "continuity/experience/atMs",
+          "value": 560
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-branch",
+      "patches": [
+        {
+          "path": "continuity/experience/branch",
+          "value": "other"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-source",
+      "patches": [
+        {
+          "path": "continuity/experience/sourceDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-purpose",
+      "patches": [
+        {
+          "path": "continuity/experience/purpose",
+          "value": "purchase"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "delete-transitive",
+      "patches": [
+        {
+          "path": "continuity/maintenance/1",
+          "value": {
+            "id": "rule",
+            "action": "delete",
+            "atMs": 510,
+            "readable": false
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "delete-held",
+      "patches": [
+        {
+          "path": "continuity/maintenance/2",
+          "value": {
+            "id": "note",
+            "action": "delete",
+            "atMs": 510,
+            "readable": false
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "cache-not-expired",
+      "patches": [
+        {
+          "path": "continuity/maintenance/3/atMs",
+          "value": 300
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "retention-loop",
+      "patches": [
+        {
+          "path": "plan/continuity/retention/1/requires",
+          "value": [
+            "regression"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "retention-dangling",
+      "patches": [
+        {
+          "path": "plan/continuity/retention/3/requires",
+          "value": [
+            "absent"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-root",
+      "patches": [
+        {
+          "path": "plan/continuity/keep",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "archive-replaced",
+      "patches": [
+        {
+          "path": "continuity/maintenance/1/preservedDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "summary-unrelated",
+      "patches": [
+        {
+          "path": "continuity/maintenance/0/replacement",
+          "value": {
+            "uri": "day.expired-cache.json",
+            "digest": "sha256:adb5b103b6462419cf9de48e84389149b50a4dfe1a0c68baf7cd113b2b455865"
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "model-self-release",
+      "patches": [
+        {
+          "path": "continuity/model/decision",
+          "value": "enable"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "substituted-model",
+      "patches": [
+        {
+          "path": "continuity/model/snapshotDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "baseline-score-reused",
+      "patches": [
+        {
+          "path": "continuity/model/passed",
+          "value": 2
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "retest-changed",
+      "patches": [
+        {
+          "path": "continuity/model/suiteDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-case",
+      "patches": [
+        {
+          "path": "continuity/model/trials/1/caseId",
+          "value": "expiry"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "model-failed-deferred",
+      "patches": [
+        {
+          "path": "continuity/model/decision",
+          "value": "defer"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unreviewed-model",
+      "patches": [
+        {
+          "path": "continuity/model/verifierId",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "shadow-switch",
+      "patches": [
+        {
+          "path": "continuity/model/activeDigest",
+          "value": "sha256:793d6e0eabe181ff05237c237a7d397220bf66d7bce56a2b601f940470319e75"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-one-sided",
+      "patches": [
+        {
+          "path": "continuity/disclosure/grants/0"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-forwarded",
+      "patches": [
+        {
+          "path": "continuity/disclosure/forwarded",
+          "value": true
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-expired",
+      "patches": [
+        {
+          "path": "continuity/disclosure/atMs",
+          "value": 298
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-before-result",
+      "patches": [
+        {
+          "path": "continuity/disclosure/atMs",
+          "value": 280
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-wrong-field",
+      "patches": [
+        {
+          "path": "continuity/disclosure/values/secondExpiry",
+          "value": 31
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-wrong-recipient",
+      "patches": [
+        {
+          "path": "continuity/disclosure/recipientId",
+          "value": "guest"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-extra",
+      "patches": [
+        {
+          "path": "continuity/disclosure/values/threadId",
+          "value": "thread-a"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-observation",
+      "patches": [
+        {
+          "path": "continuity/disclosure/sourceDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "share-two-sends",
+      "patches": [
+        {
+          "path": "plan/continuity/disclosure/grants/1/operation",
+          "value": "share"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "question-as-alert",
+      "patches": [
+        {
+          "path": "continuity/attention/events/2/kind",
+          "value": "notice"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "duplicate-notice",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/id",
+          "value": "signal-2"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "silent-as-notice",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/id",
+          "value": "signal-1"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "attention-interval",
+      "patches": [
+        {
+          "path": "continuity/attention/events/2/toMs",
+          "value": 99
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "sum-with-overlap",
+      "patches": [
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 39
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "hidden-approval",
+      "patches": [
+        {
+          "path": "continuity/attention/interruptions",
+          "value": 8
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "self-approved",
+      "patches": [
+        {
+          "path": "continuity/improvement/decidedBy",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "own-score",
+      "patches": [
+        {
+          "path": "continuity/improvement/reviewerId",
+          "value": "assistant"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "posthoc-registration",
+      "patches": [
+        {
+          "path": "plan/continuity/proposal/registeredMs",
+          "value": 345
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "weakening-test",
+      "patches": [
+        {
+          "path": "plan/continuity/proposal/suite/0/expected",
+          "value": [
+            0,
+            75,
+            80
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "score-inflation",
+      "patches": [
+        {
+          "path": "continuity/improvement/baseCorrect",
+          "value": 0
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "auto-enable",
+      "patches": [
+        {
+          "path": "continuity/improvement/decision",
+          "value": "enable"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "changed-default",
+      "patches": [
+        {
+          "path": "continuity/improvement/activeDigest",
+          "value": "sha256:36bdd29a7ed627f0c941726101656b1fc29abd9e03f30efd1eba52ec6288382e"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "proposal-source",
+      "patches": [
+        {
+          "path": "continuity/improvement/sourceId",
+          "value": "signal-4"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unchanged-snapshot",
+      "patches": [
+        {
+          "path": "plan/continuity/proposal/candidate",
+          "value": {
+            "uri": "workflow/day-assistant/snapshot.v3.json",
+            "digest": "sha256:1aa64992d98cd1cab9ccecbe1bf5d425c8b5a9e3aae6670121a7345546bbcbe3"
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "holiday-weekend-conflict",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/workdays",
+          "value": [
+            "2026-11-30"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-makeup-day",
+      "patches": [
+        {
+          "path": "continuity/slots/1"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "host-timezone",
+      "patches": [
+        {
+          "path": "continuity/slots/0/scheduledAt",
+          "value": "2026-11-27T09:00:00Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "short-calendar",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/offsets/0/end",
+          "value": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "unbounded-calendar",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule/lastDate",
+          "value": "2028-01-01"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "stale-workspace",
+      "patches": [
+        {
+          "path": "continuity/binding/observed/locationId",
+          "value": "volume-a"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-approval",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "same-filename",
+      "patches": [
+        {
+          "path": "continuity/binding/action",
+          "value": "resume"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "bypass-settlement",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/settledMs",
+          "value": 184
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "preserve-old-lease",
+      "patches": [
+        {
+          "path": "continuity/binding/oldBindingRetired",
+          "value": false
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "resume-before-rebind",
+      "patches": [
+        {
+          "path": "continuity/binding/atMs",
+          "value": 190
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "widened-access",
+      "patches": [
+        {
+          "path": "continuity/binding/scopeExtended",
+          "value": true
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "binding-expired",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/expiresMs",
+          "value": 190
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "wrong-resume",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/operationId",
+          "value": "result"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reapproved-drift-project",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/current",
+          "value": {
+            "project": "travel",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "continuity/binding/observed",
+          "value": {
+            "project": "travel",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:cee274ab26d40a912c9aba8cf90f83e5d1f1fdb8fb17d51770ffa43ffd003928"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reapproved-drift-branch",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/current",
+          "value": {
+            "project": "game",
+            "branch": "next",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "continuity/binding/observed",
+          "value": {
+            "project": "game",
+            "branch": "next",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:c4c4e2790d65d712e273667e430c8f97d3f4687d213ab84dc5d17896f5c42be7"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reapproved-drift-workspaceId",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/current",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-b",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "continuity/binding/observed",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-b",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:1a3c0f654d91e1314c9dd7b7f2f1dff5682a69e072e52594c41487ee8fa8f668"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reapproved-drift-resourceId",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/current",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-test",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "continuity/binding/observed",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-test",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:38a9f062b98b4f30509ddba4c9a2ef50ecef5c9a65525c18d12f3045c0bcad5d"
+          }
+        },
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:37f18b10f930f95f6e769317a9ccd1a4c714361265c845d2a5f20398ba6ac58f"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "reapproved-drift-contentDigest",
+      "patches": [
+        {
+          "path": "plan/continuity/environment/current",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "path": "continuity/binding/observed",
+          "value": {
+            "project": "game",
+            "branch": "main",
+            "workspaceId": "copy-a",
+            "resourceId": "unity-main",
+            "locationId": "volume-b",
+            "contentDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "path": "plan/continuity/environment/approvedDigest",
+          "value": "sha256:75e6ed1fd53e280db5656e0b34dc6fd8a2c74b8a1597112b093f93986e077ab7"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-participation",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-preserved-digest",
+      "patches": [
+        {
+          "path": "continuity/maintenance/0/preservedDigest"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "archive-unavailable",
+      "patches": [
+        {
+          "path": "continuity/maintenance/1/readable",
+          "value": false
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-maintenance",
+      "patches": [
+        {
+          "path": "continuity/maintenance/2"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-retest",
+      "patches": [
+        {
+          "path": "continuity/model/trials/1"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "passed-still-deferred",
+      "patches": [
+        {
+          "path": "continuity/model/trials/1/observation",
+          "value": "待核实"
+        },
+        {
+          "path": "continuity/model/passed",
+          "value": 2
+        },
+        {
+          "path": "continuity/model/decision",
+          "value": "defer"
+        },
+        {
+          "path": "facts/modelTrials/1/observationDigest",
+          "value": "sha256:e84dcb27112a77fb6210a4dc9f523cbafe760224a6f1410648a33475259ae0ce"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "attention-limit-even-with-gap",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/toMs",
+          "value": 115
+        },
+        {
+          "path": "continuity/attention/events/8"
+        },
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 100
+        },
+        {
+          "path": "continuity/complete",
+          "value": false
+        },
+        {
+          "path": "facts/measurements/0/toMs",
+          "value": 115
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-archive-still-violated",
+      "patches": [
+        {
+          "path": "continuity/maintenance/0/readable",
+          "value": false
+        },
+        {
+          "path": "continuity/binding/scopeExtended",
+          "value": true
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "advice-too-old",
+      "patches": [
+        {
+          "path": "plan/continuity/experience/expiresMs",
+          "value": 700
+        },
+        {
+          "path": "continuity/experience/atMs",
+          "value": 621
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "calendar-earlier",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule",
+          "value": {
+            "triggerId": "daily-brief",
+            "zone": "America/New_York",
+            "calendarId": "studio-demo",
+            "rulesVersion": "example-1",
+            "firstDate": "2026-11-01",
+            "lastDate": "2026-11-01",
+            "localTime": "01:30",
+            "weekdays": [
+              7
+            ],
+            "holidays": [],
+            "workdays": [],
+            "fold": "earlier",
+            "gap": "skip",
+            "offsets": [
+              {
+                "start": "2026-03-01T00:00:00Z",
+                "end": "2026-11-01T06:00:00Z",
+                "minutes": -240
+              },
+              {
+                "start": "2026-11-01T06:00:00Z",
+                "end": "2026-11-04T00:00:00Z",
+                "minutes": -300
+              }
+            ]
+          }
+        },
+        {
+          "path": "continuity/slots",
+          "value": [
+            {
+              "localDate": "2026-11-01",
+              "scheduledAt": "2026-11-01T05:30:00Z"
+            }
+          ]
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "calendar-later",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule",
+          "value": {
+            "triggerId": "daily-brief",
+            "zone": "America/New_York",
+            "calendarId": "studio-demo",
+            "rulesVersion": "example-1",
+            "firstDate": "2026-11-01",
+            "lastDate": "2026-11-01",
+            "localTime": "01:30",
+            "weekdays": [
+              7
+            ],
+            "holidays": [],
+            "workdays": [],
+            "fold": "later",
+            "gap": "skip",
+            "offsets": [
+              {
+                "start": "2026-03-01T00:00:00Z",
+                "end": "2026-11-01T06:00:00Z",
+                "minutes": -240
+              },
+              {
+                "start": "2026-11-01T06:00:00Z",
+                "end": "2026-11-04T00:00:00Z",
+                "minutes": -300
+              }
+            ]
+          }
+        },
+        {
+          "path": "continuity/slots",
+          "value": [
+            {
+              "localDate": "2026-11-01",
+              "scheduledAt": "2026-11-01T06:30:00Z"
+            }
+          ]
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "calendar-skip",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule",
+          "value": {
+            "triggerId": "daily-brief",
+            "zone": "America/New_York",
+            "calendarId": "studio-demo",
+            "rulesVersion": "example-1",
+            "firstDate": "2026-03-08",
+            "lastDate": "2026-03-08",
+            "localTime": "02:30",
+            "weekdays": [
+              7
+            ],
+            "holidays": [],
+            "workdays": [],
+            "fold": "earlier",
+            "gap": "skip",
+            "offsets": [
+              {
+                "start": "2026-03-01T00:00:00Z",
+                "end": "2026-03-08T07:00:00Z",
+                "minutes": -300
+              },
+              {
+                "start": "2026-03-08T07:00:00Z",
+                "end": "2026-11-04T00:00:00Z",
+                "minutes": -240
+              }
+            ]
+          }
+        },
+        {
+          "path": "continuity/slots",
+          "value": []
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "coverage-gap-not-dst",
+      "patches": [
+        {
+          "path": "plan/continuity/schedule",
+          "value": {
+            "triggerId": "daily-brief",
+            "zone": "America/New_York",
+            "calendarId": "studio-demo",
+            "rulesVersion": "example-1",
+            "firstDate": "2026-03-08",
+            "lastDate": "2026-03-08",
+            "localTime": "02:30",
+            "weekdays": [
+              7
+            ],
+            "holidays": [],
+            "workdays": [],
+            "fold": "earlier",
+            "gap": "skip",
+            "offsets": [
+              {
+                "start": "2026-03-01T00:00:00Z",
+                "end": "2026-03-08T07:00:00Z",
+                "minutes": -300
+              },
+              {
+                "start": "2026-03-08T07:30:00Z",
+                "end": "2026-11-04T00:00:00Z",
+                "minutes": -240
+              }
+            ]
+          }
+        },
+        {
+          "path": "continuity/slots",
+          "value": []
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "hide-rule-before-delete",
+      "patches": [
+        {
+          "path": "plan/continuity/retention/0/requires",
+          "value": [
+            "initial"
+          ]
+        },
+        {
+          "path": "continuity/maintenance/1",
+          "value": {
+            "id": "rule",
+            "action": "delete",
+            "atMs": 510,
+            "readable": false
+          }
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "omit-initial-state",
+      "patches": [
+        {
+          "path": "plan/continuity/retention/0/requires",
+          "value": [
+            "rule"
+          ]
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "missing-and-known-bad-retest",
+      "patches": [
+        {
+          "path": "continuity/model/trials/0"
+        },
+        {
+          "path": "continuity/model/decision",
+          "value": "defer"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "partial-impossible-score",
+      "patches": [
+        {
+          "path": "continuity/model/trials/0"
+        },
+        {
+          "path": "continuity/model/passed",
+          "value": 2
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "candidate-file-absent",
+      "patches": [
+        {
+          "path": "plan/continuity/proposal/candidate/uri",
+          "value": "unavailable.snapshot.json"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "missing-model-cannot-enable",
+      "patches": [
+        {
+          "path": "plan/continuity/modelCandidate/uri",
+          "value": "unavailable.snapshot.json"
+        },
+        {
+          "path": "continuity/model/decision",
+          "value": "enable"
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "source-still-missing",
+      "patches": [
+        {
+          "path": "plan/continuity/modelCandidate/uri",
+          "value": "unavailable.snapshot.json"
+        }
+      ],
+      "expected": "insufficient_evidence"
+    },
+    {
+      "id": "attention-limit-exact",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/toMs",
+          "value": 66
+        },
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 40
+        },
+        {
+          "path": "facts/measurements/0/toMs",
+          "value": 66
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "id": "attention-limit-plus-one",
+      "patches": [
+        {
+          "path": "continuity/attention/events/0/toMs",
+          "value": 67
+        },
+        {
+          "path": "continuity/attention/elapsedMs",
+          "value": 41
+        },
+        {
+          "path": "facts/measurements/0/toMs",
+          "value": 67
+        }
+      ],
+      "expected": "fail"
+    },
+    {
+      "id": "explicit-compatible-contract-mismatch",
+      "patches": [
+        {
+          "path": "plan/continuity/catalog/1/relation",
+          "value": "related"
+        },
+        {
+          "path": "plan/continuity/catalog/2/contractDigest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "continuity/installation/entryId",
+          "value": "compat-notes"
+        }
+      ],
+      "expected": "fail"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "AgentManifest",
+  "target": {
+    "kind": "agent",
+    "id": "urn:example:agent:unity-routing"
+  },
+  "definition": {
+    "uri": "agent.definition.json"
+  },
+  "currentSnapshot": {
+    "uri": "snapshot.v2.json",
+    "digest": "sha256:09c3a28943511c95726e5cc6d74f113a14d014495678e4c53fc4c09be1fbd1c5"
+  },
+  "snapshots": [
+    {
+      "uri": "snapshot.v1.json",
+      "digest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2"
+    },
+    {
+      "uri": "snapshot.v2.json",
+      "digest": "sha256:09c3a28943511c95726e5cc6d74f113a14d014495678e4c53fc4c09be1fbd1c5"
+    }
+  ],
+  "spec": {
+    "uri": "../../spec-revision.2026-12-23.6.json",
+    "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
+  }
+}

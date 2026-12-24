@@ -425,7 +425,7 @@
       ]
     },
     {
-      "id": "proven-idempotent-replay-can-proceed",
+      "id": "boolean-is-not-idempotency-proof",
       "check": "checkpoint",
       "source": "core/tasks/candidate-cooldown-bug/waiting.checkpoint.json",
       "action": {
@@ -435,8 +435,8 @@
       },
       "plan": "core/tasks/candidate-cooldown-bug/plan.json",
       "expected": [
-        "pass",
-        "checkpoint_valid"
+        "invalid",
+        "unknown_write_must_be_reconciled"
       ]
     },
     {
@@ -3835,8 +3835,8 @@
           ],
           "checkers": [],
           "spec": {
-            "uri": "spec-revision.2026-12-20.1.json",
-            "digest": "sha256:8e4f43424baf1144884d5955ec03cc21885369c99d8128084419c30a2d957629"
+            "uri": "spec-revision.2026-12-23.6.json",
+            "digest": "sha256:3a288463e6ea170273e47b0f2be965b96a10e617e32e5c8644755062cce2a0be"
           }
         }
       },
@@ -4720,7 +4720,7 @@
       "fixture": "formal-paired-trusted",
       "mutations": [
         {
-          "file": "core/spec-revision.2026-12-20.1.json",
+          "file": "core/spec-revision.2026-12-23.6.json",
           "pointer": "/normativeDocumentDigest",
           "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         }
@@ -4736,7 +4736,7 @@
       "fixture": "single-registered",
       "mutations": [
         {
-          "file": "core/spec-revision.2026-12-20.1.json",
+          "file": "core/spec-revision.2026-12-23.6.json",
           "pointer": "/normativeDocumentDigest",
           "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         }

@@ -58,7 +58,7 @@ python -m venv .venv
 
 | 目录 | 用途 |
 |---|---|
-| [协议正文](docs/spec/protocol.md) · [Schema](docs/spec/schemas/README.md) | 修订 2026-12-20.1。正文、Schema 和修订记录由本仓库统一维护 |
+| [协议正文](docs/spec/protocol.md) · [Schema](docs/spec/schemas/README.md) | 修订 2026-12-23.6。正文、Schema 和修订记录由本仓库统一维护 |
 | [协议示例](docs/spec/examples/core/README.md) | Agent、组、快照、任务、记忆、协调、运行保障及配对验收 |
 | [编辑器](editor/README.md) | 独立的桌面应用和测试工程，直接嵌入协议目录的 Schema |
 | [运行器](runtime/python/README.md) | 从 manifest 和绑定配置生成快照、派发任务，保存模型请求和工具回执 |

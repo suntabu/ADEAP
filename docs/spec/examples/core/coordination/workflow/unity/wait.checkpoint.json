@@ -14,14 +14,17 @@
   },
   "pending": {
     "modelRequests": 1,
-    "toolCalls": 1
+    "toolCalls": 1,
+    "inputTokens": 900,
+    "outputTokens": 300
   },
   "inputs": [
     {
       "inputId": "cooldown-fix",
       "maxModelRounds": 6,
       "modelRequests": 2,
-      "pendingModelRequests": 1
+      "pendingModelRequests": 1,
+      "memberId": "developer"
     }
   ],
   "operations": [

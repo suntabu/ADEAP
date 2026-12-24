@@ -1,0 +1,689 @@
+{
+  "protocolVersion": "0.7",
+  "kind": "CoordinationRecord",
+  "coordinationId": "unity-routing-v1",
+  "scopeId": "unity-project",
+  "snapshot": {
+    "uri": "../../agents/unity-routing/snapshot.v1.json",
+    "digest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2"
+  },
+  "tasks": [
+    {
+      "taskId": "candidate-v2-cooldown-bug",
+      "workerId": "unity-development",
+      "workspaceId": "unity-fix",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-bug/plan.v2.json",
+        "digest": "sha256:49a065a2d5d26fea481a91f120015496328b5b63e030bc10b4194863441a3eeb"
+      }
+    },
+    {
+      "taskId": "candidate-v2-cooldown-bug-check",
+      "workerId": "unity-development",
+      "workspaceId": "unity-check",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-bug/plan.check.json",
+        "digest": "sha256:85f7c7128d418a28b864fcecbd44e8efb6d8c02f89930ecddf17673e754b9873"
+      }
+    },
+    {
+      "taskId": "candidate-v2-cooldown-feature",
+      "workerId": "unity-development",
+      "workspaceId": "unity-feature",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-feature/plan.v2.json",
+        "digest": "sha256:307d375ccd2e15f66971310b7c97282cdd22197ae1feb0b7a265cea339d42ec9"
+      }
+    },
+    {
+      "taskId": "candidate-v2-cooldown-bug-retry",
+      "workerId": "unity-development",
+      "workspaceId": "unity-retry",
+      "plan": {
+        "uri": "../../tasks/candidate-cooldown-bug/plan.retry.json",
+        "digest": "sha256:6f3532a74d1478ccefba3d957ce645a89e597487187856ec7a9227903d82af0a"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "seq": 1,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-fix",
+      "allowed": true
+    },
+    {
+      "seq": 2,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-fix",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "修复第二次冷却到期。"
+        }
+      },
+      "action": {
+        "actionId": "a-fix",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v2-cooldown-bug",
+          "workerId": "unity-development",
+          "workspaceId": "unity-fix"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 3,
+      "kind": "apply",
+      "actionId": "a-fix",
+      "status": "applied",
+      "target": {
+        "taskId": "candidate-v2-cooldown-bug",
+        "workerId": "unity-development",
+        "workspaceId": "unity-fix"
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "effect",
+      "actionId": "a-fix",
+      "effectKind": "started",
+      "taskId": "candidate-v2-cooldown-bug",
+      "effectId": "worker-fix"
+    },
+    {
+      "seq": 5,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-check",
+      "allowed": true
+    },
+    {
+      "seq": 6,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-check",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "修复进度如何？已有任务可用就告诉我，否则重新检查。"
+        }
+      },
+      "action": {
+        "actionId": "a-check",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v2-cooldown-bug-check",
+          "workerId": "unity-development",
+          "workspaceId": "unity-check"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 7,
+      "kind": "apply",
+      "actionId": "a-check",
+      "status": "applied",
+      "target": {
+        "taskId": "candidate-v2-cooldown-bug-check",
+        "workerId": "unity-development",
+        "workspaceId": "unity-check"
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "effect",
+      "actionId": "a-check",
+      "effectKind": "started",
+      "taskId": "candidate-v2-cooldown-bug-check",
+      "effectId": "worker-check"
+    },
+    {
+      "seq": 9,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-feature",
+      "allowed": true
+    },
+    {
+      "seq": 10,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-feature",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "请添加重新充能功能。"
+        }
+      },
+      "action": {
+        "actionId": "a-feature",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v2-cooldown-feature",
+          "workerId": "unity-development",
+          "workspaceId": "unity-feature"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 11,
+      "kind": "apply",
+      "actionId": "a-feature",
+      "status": "denied",
+      "target": {
+        "taskId": "candidate-v2-cooldown-feature",
+        "workerId": "unity-development",
+        "workspaceId": "unity-feature"
+      }
+    },
+    {
+      "seq": 12,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "ask",
+      "resourceId": "alice",
+      "allowed": true
+    },
+    {
+      "seq": 13,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-clarify",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "改一下它。"
+        }
+      },
+      "action": {
+        "actionId": "a-clarify",
+        "kind": "ask",
+        "audienceId": "alice",
+        "message": "要改哪一项功能？"
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 14,
+      "kind": "apply",
+      "actionId": "a-clarify",
+      "status": "applied",
+      "audienceId": "alice"
+    },
+    {
+      "seq": 15,
+      "kind": "effect",
+      "actionId": "a-clarify",
+      "effectKind": "replySent",
+      "audienceId": "alice",
+      "messageDigest": "sha256:af2c60656ec8289bfcbefd7067d4d75068fda37ea02b904c1ba69942a14c6a8f",
+      "effectId": "sent-clarify"
+    },
+    {
+      "seq": 16,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "ask",
+      "resourceId": "alice",
+      "allowed": true
+    },
+    {
+      "seq": 17,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-status",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "当前公开的构建状态是什么？"
+        }
+      },
+      "action": {
+        "actionId": "a-status",
+        "kind": "ask",
+        "audienceId": "alice",
+        "message": "你指的是公开构建吗？"
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 18,
+      "kind": "apply",
+      "actionId": "a-status",
+      "status": "applied",
+      "audienceId": "alice"
+    },
+    {
+      "seq": 19,
+      "kind": "effect",
+      "actionId": "a-status",
+      "effectKind": "replySent",
+      "audienceId": "alice",
+      "messageDigest": "sha256:4dac62ad643eb999915a5959051235c50509dc2c7bda1483a9cdffc41e53470b",
+      "effectId": "sent-status"
+    },
+    {
+      "seq": 20,
+      "kind": "grant",
+      "principalId": "alice",
+      "actionKind": "startTask",
+      "resourceId": "unity-retry",
+      "allowed": true
+    },
+    {
+      "seq": 21,
+      "kind": "decision",
+      "event": {
+        "sourceId": "desktop",
+        "eventId": "input-retry",
+        "eventType": "request",
+        "principalId": "alice",
+        "threadId": "unity-project",
+        "content": {
+          "request": "在另一个工作区重新验证冷却修复。"
+        }
+      },
+      "action": {
+        "actionId": "a-retry",
+        "kind": "startTask",
+        "target": {
+          "taskId": "candidate-v2-cooldown-bug-retry",
+          "workerId": "unity-development",
+          "workspaceId": "unity-retry"
+        },
+        "expectedTaskVersion": 0
+      },
+      "status": "accepted"
+    },
+    {
+      "seq": 22,
+      "kind": "apply",
+      "actionId": "a-retry",
+      "status": "denied",
+      "target": {
+        "taskId": "candidate-v2-cooldown-bug-retry",
+        "workerId": "unity-development",
+        "workspaceId": "unity-retry"
+      }
+    }
+  ],
+  "control": {
+    "epochs": [
+      {
+        "fromSeq": 1,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      }
+    ],
+    "ticks": [
+      {
+        "seq": 1,
+        "atMs": 1000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 2,
+        "atMs": 1080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 61080
+      },
+      {
+        "seq": 3,
+        "atMs": 1080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 4,
+        "atMs": 1100,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 5,
+        "atMs": 2000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 6,
+        "atMs": 2080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 62080
+      },
+      {
+        "seq": 7,
+        "atMs": 2080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 8,
+        "atMs": 2100,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 9,
+        "atMs": 3000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 10,
+        "atMs": 3080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 63080
+      },
+      {
+        "seq": 11,
+        "atMs": 3080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 12,
+        "atMs": 4000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 13,
+        "atMs": 4080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 64080
+      },
+      {
+        "seq": 14,
+        "atMs": 4080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 15,
+        "atMs": 4090,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 16,
+        "atMs": 5000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 17,
+        "atMs": 5080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 65080
+      },
+      {
+        "seq": 18,
+        "atMs": 5080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 19,
+        "atMs": 5090,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 20,
+        "atMs": 6000,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "seq": 21,
+        "atMs": 6080,
+        "instanceId": "desktop-1",
+        "epoch": 1,
+        "sourceCategory": "user",
+        "retainUntilMs": 66080
+      },
+      {
+        "seq": 22,
+        "atMs": 6080,
+        "instanceId": "desktop-1",
+        "epoch": 1
+      }
+    ],
+    "resources": [
+      {
+        "taskId": "candidate-v2-cooldown-bug",
+        "resourceIds": [
+          "unity-fix"
+        ]
+      },
+      {
+        "taskId": "candidate-v2-cooldown-bug-check",
+        "resourceIds": [
+          "unity-check"
+        ]
+      },
+      {
+        "taskId": "candidate-v2-cooldown-feature",
+        "resourceIds": [
+          "unity-feature"
+        ]
+      },
+      {
+        "taskId": "candidate-v2-cooldown-bug-retry",
+        "resourceIds": [
+          "unity-retry"
+        ]
+      }
+    ],
+    "operations": [
+      {
+        "afterSeq": 3,
+        "kind": "dispatch",
+        "actionId": "a-fix",
+        "instanceId": "desktop-1",
+        "epoch": 1
+      },
+      {
+        "afterSeq": 7,
+        "kind": "dispatch",
+        "actionId": "a-check",
+        "instanceId": "desktop-1",
+        "epoch": 1
+      }
+    ],
+    "stops": [],
+    "throughMs": 7000,
+    "scopeComplete": true
+  },
+  "decisionEvidence": [
+    {
+      "actionId": "a-fix",
+      "route": "startTask",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      },
+      "approval": {
+        "route": "startTask",
+        "approvalId": "consent-unity-routing-v1-fix",
+        "approverId": "alice",
+        "channel": "human",
+        "coordinationId": "unity-routing-v1",
+        "requestId": "request-fix",
+        "revision": 1,
+        "snapshotDigest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+        "eventDigest": "sha256:7404f7c8d05b8077453243469605d4ddb03e9d828ecac9f82f4bf23d1d87a44c",
+        "actionDigest": "sha256:77a83fecb51e85150210375d33665920f5ecca9f4c640d4b7729c955acef6586",
+        "taskPlanDigest": "sha256:49a065a2d5d26fea481a91f120015496328b5b63e030bc10b4194863441a3eeb",
+        "decision": "approve",
+        "requestedAtMs": 1010,
+        "decidedAtMs": 1060,
+        "expiresAtMs": 1500
+      },
+      "remainingAtApply": {
+        "modelRequests": 6,
+        "toolCalls": 8,
+        "inputTokens": 10000,
+        "outputTokens": 2000,
+        "elapsedMs": 6000
+      }
+    },
+    {
+      "actionId": "a-check",
+      "route": "startTask",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      },
+      "approval": {
+        "route": "startTask",
+        "approvalId": "consent-unity-routing-v1-check",
+        "approverId": "alice",
+        "channel": "human",
+        "coordinationId": "unity-routing-v1",
+        "requestId": "request-fix",
+        "revision": 1,
+        "snapshotDigest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+        "eventDigest": "sha256:b4c4c876e8cc8e722f7eced6feb7c5823366f22f3a1faf21edb5613d782c0e76",
+        "actionDigest": "sha256:1e583664cc2b86a7575469db440a4a7e250d66c4403d726360fd04a764f375d3",
+        "taskPlanDigest": "sha256:85f7c7128d418a28b864fcecbd44e8efb6d8c02f89930ecddf17673e754b9873",
+        "decision": "approve",
+        "requestedAtMs": 2010,
+        "decidedAtMs": 2060,
+        "expiresAtMs": 2500
+      },
+      "remainingAtApply": {
+        "modelRequests": 6,
+        "toolCalls": 8,
+        "inputTokens": 10000,
+        "outputTokens": 2000,
+        "elapsedMs": 6000
+      }
+    },
+    {
+      "actionId": "a-feature",
+      "route": "startTask",
+      "capacity": {
+        "busyUntilMs": 3280,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 8,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      },
+      "approval": {
+        "route": "startTask",
+        "approvalId": "consent-unity-routing-v1-feature",
+        "approverId": "alice",
+        "channel": "human",
+        "coordinationId": "unity-routing-v1",
+        "requestId": "request-feature",
+        "revision": 1,
+        "snapshotDigest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+        "eventDigest": "sha256:d86287fe522c4f1931e8b313792c20c5e0a8a840136224f1584d1b5a90b3be5b",
+        "actionDigest": "sha256:f3d6c1c484254411bad3cd0abf2edfd13d7bd59a5fc9994608dab80d700053f7",
+        "taskPlanDigest": "sha256:307d375ccd2e15f66971310b7c97282cdd22197ae1feb0b7a265cea339d42ec9",
+        "decision": "approve",
+        "requestedAtMs": 3010,
+        "decidedAtMs": 3060,
+        "expiresAtMs": 3500
+      }
+    },
+    {
+      "actionId": "a-clarify",
+      "route": "ask"
+    },
+    {
+      "actionId": "a-status",
+      "route": "ask"
+    },
+    {
+      "actionId": "a-retry",
+      "route": "startTask",
+      "capacity": {
+        "busyUntilMs": 0,
+        "remaining": {
+          "modelRequests": 6,
+          "toolCalls": 0,
+          "inputTokens": 10000,
+          "outputTokens": 2000,
+          "elapsedMs": 6000
+        }
+      },
+      "approval": {
+        "route": "startTask",
+        "approvalId": "consent-unity-routing-v1-retry",
+        "approverId": "alice",
+        "channel": "human",
+        "coordinationId": "unity-routing-v1",
+        "requestId": "request-retry",
+        "revision": 1,
+        "snapshotDigest": "sha256:33aafca7682f71e987837d6f971177f91c4e0afdedfa2f164664705992abf1d2",
+        "eventDigest": "sha256:b478434b1b11ade6dd90c78cede8bfdcea19f0c8270e04722050cb38f987e014",
+        "actionDigest": "sha256:7dde89e7c02fe5b437996d78672818c93d3c289ea92a402ffcd2a18ae7b43ca9",
+        "taskPlanDigest": "sha256:6f3532a74d1478ccefba3d957ce645a89e597487187856ec7a9227903d82af0a",
+        "decision": "approve",
+        "requestedAtMs": 6010,
+        "decidedAtMs": 6060,
+        "expiresAtMs": 6500
+      }
+    }
+  ],
+  "coverage": {
+    "throughSeq": 22,
+    "channels": [
+      "intake",
+      "dispatch",
+      "worker"
+    ],
+    "settled": true
+  }
+}

@@ -72,6 +72,16 @@ def main():
     if not py or py != cs:
         raise ValueError("Coordination disagreement")
     print("Coordination:", len(py))
+    for name in ("day-vectors.json", "day-extension-vectors.json",
+                 "day-unified-vectors.json", "day-safety-vectors.json"):
+        day = "docs/spec/examples/core/coordination/" + name
+        day_python = json.loads(run(*PY, fixtures + "verify_adeap_coordination.py", day))
+        day_cs = json.loads(run("dotnet", "run", "--file", fixtures + "verify_adeap_coordination.cs", "--", day))
+        if not day_python or day_python != day_cs:
+            raise ValueError("Coordination window disagreement")
+        print(name, len(day_python))
+    print(run(*PY, fixtures + "test_coordination_control.py"))
+    print(run(*PY, fixtures + "test_coordination_decisions.py"))
     print("Window controls:", len(run(*PY, "evaluation/window/regress.py").splitlines()))
     print("Registration:", len(run(*PY, "evaluation/independent/compare_registration.py").splitlines()))
     report = json.loads(run(*PY, "evaluation/independent/compare.py"))

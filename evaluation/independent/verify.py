@@ -25,7 +25,7 @@ SIDES = ("baseline", "candidate")
 MISSING = "required_evidence_missing"
 UNSUPPORTED_CHECKER = "unsupported_checker"
 LEGACY_REVISION = "2026-11-27.2"
-ACTIVE_REVISION = "2026-12-20.1"
+ACTIVE_REVISION = "2026-12-23.6"
 
 
 class EvidenceError(Exception):

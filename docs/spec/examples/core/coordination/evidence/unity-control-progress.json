@@ -1,0 +1,14 @@
+{
+  "coordinationId": "unity-control",
+  "seq": 14,
+  "taskId": "candidate-v2-cooldown-feature",
+  "workerId": "unity-development",
+  "workspaceId": "unity-worktree-b",
+  "startEffectId": "worker-b-started",
+  "effectId": "worker-b-patch",
+  "inputDigest": "sha256:e7daf23a749601377fc6fca16d734b7232e6070178d112ddceb23e993df9cb4c",
+  "artifact": {
+    "uri": "../../tasks/candidate-cooldown-feature/Assets/Cooldown.json",
+    "digest": "sha256:07cacf4e7259dfebbb8899fbe75ee8c4426fc4874ae6ad18c84e6a7471175f6d"
+  }
+}

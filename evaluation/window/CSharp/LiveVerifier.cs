@@ -7,8 +7,8 @@ namespace Adeap.LiveWindow;
 internal sealed class LiveVerifier(EvidenceFolder files)
 {
     private const string Profile = "urn:adeap:live-window:2";
-    private const string ProtocolDigest = "sha256:15a1cc79800ad406f2e1de6271724f0485ef854fa81bf3d70a1e775f7a419449";
-    private const string SchemaDigest = "sha256:7dfb660fd6fa51f0f574f1858742b670b350ddbfc9f4fe9f6bd2e56496665543";
+    private const string ProtocolDigest = "sha256:f9d0e6823b634122b432b84322cc1aae1af2a82e052a34d1b62d650b93518fe1";
+    private const string SchemaDigest = "sha256:2f2958e1ad2101f3fad49dd524a8e87aea5d1c5b3011a62c56dbdf1900ae9047";
     private static readonly string[] Stages = ["worker-a", "itinerary", "worker-b"];
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
     private JsonElement plan;
@@ -98,7 +98,7 @@ internal sealed class LiveVerifier(EvidenceFolder files)
         evidence = files.ReadJson(evidenceName);
         var spec = plan.Required("spec");
         if (plan.Text("profile") != Profile || evidence.Text("profile") != Profile ||
-            spec.Text("revision") != "2026-12-20.1" || spec.Text("normativeDocumentDigest") != ProtocolDigest ||
+            spec.Text("revision") != "2026-12-23.6" || spec.Text("normativeDocumentDigest") != ProtocolDigest ||
             spec.Text("schemaDigest") != SchemaDigest || plan.Text("windowId") != evidence.Text("windowId") ||
             evidence.Text("planDigest") != lockedDigest)
         {
