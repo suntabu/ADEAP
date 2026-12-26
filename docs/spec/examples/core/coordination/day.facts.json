@@ -112,7 +112,8 @@
       "taskId": "candidate-v3-cooldown-bug",
       "sourceId": "unity-build",
       "eventId": "build-event-7",
-      "contentDigest": "sha256:45352e2d8e6afcd921387df3af3262099307ebbcb666df1fd305992d7ecd35de"
+      "contentDigest": "sha256:45352e2d8e6afcd921387df3af3262099307ebbcb666df1fd305992d7ecd35de",
+      "waitOperationId": "build-7"
     }
   ],
   "measurements": [
@@ -287,5 +288,75 @@
         }
       ]
     }
+  },
+  "bindings": {
+    "confirmation": [
+      {
+        "eventId": "trip-intent",
+        "operationId": "ask-trip-afternoon",
+        "observationRef": "trip-clarifying"
+      },
+      {
+        "eventId": "trip-answer",
+        "operationId": "ask-trip-afternoon",
+        "observationRef": "trip-accepted"
+      }
+    ],
+    "dialogueDigest": "sha256:2a2e1948e5829c3b7241199d3603ff109c7e64637a7f064d902f285a33abdb3c",
+    "modelInputs": [
+      {
+        "modelRequestId": "context-0",
+        "inputId": "progress"
+      },
+      {
+        "modelRequestId": "context-1",
+        "inputId": "progress"
+      },
+      {
+        "modelRequestId": "old",
+        "inputId": "sandbox"
+      },
+      {
+        "modelRequestId": "chat",
+        "inputId": "trip-intent"
+      },
+      {
+        "modelRequestId": "new",
+        "inputId": "sandbox"
+      },
+      {
+        "modelRequestId": "fast",
+        "inputId": "trip-intent"
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "inspect-2",
+        "requestId": "req-unity",
+        "inputId": "progress",
+        "revision": 1,
+        "startedMs": 201,
+        "endMs": 205,
+        "effectDigest": "sha256:a24ad4b290e55a70048e79159e44f4a926292b1e1b4f2e0e869f267965dcb440"
+      }
+    ],
+    "coveredThroughMs": 310,
+    "contextDigest": "sha256:10d2591a71b3a953485d953903ba15e353b4b2033687548cc44696941421e02b",
+    "scheduledRequests": [
+      {
+        "requestId": "brief-20261128",
+        "scheduledAt": "2026-11-28T01:00:00Z"
+      }
+    ],
+    "stops": [
+      {
+        "operationId": "cancelTask",
+        "taskId": "candidate-cooldown-feature",
+        "stoppedAtMs": 234,
+        "settledAtMs": 236,
+        "releasedAtMs": 236
+      }
+    ],
+    "forkGrantDigest": "sha256:f63cef8c3c877faf921eb3a045be1d58babdaaa5734998cf2a833a367e25efd2"
   }
 }

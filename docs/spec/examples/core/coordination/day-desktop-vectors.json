@@ -5,24 +5,24 @@
   },
   "record": {
     "uri": "day.record.json",
-    "digest": "sha256:7b7b3cb306a430c171f48624e3a861da4607e22d6e234c8b61c0514594409263"
+    "digest": "sha256:0206126eb716027f8d46570161d5d6370b6fa588fbe0e9d3c620ec625fb04704"
   },
   "facts": {
     "uri": "day.facts.json",
-    "digest": "sha256:5951ddbcf5d075476ae9964516129856cbd4db2b15633d78f987f7092c7b44d2"
+    "digest": "sha256:8192cd9a0a5d0e0befd513c5018b35ccd3cfde16920d4919e08145b6ab63add4"
   },
   "desktop": {
     "policy": {
       "uri": "day.desktop.policy.json",
-      "digest": "sha256:034943127612fa0660270b5341b129a90a21867f33fcf83bfb9d8cdb52a22845"
+      "digest": "sha256:dd5c7e0cfa47d9c69e9a955584fbc8d7789f56821fcd0c99cedc46d28d927c9a"
     },
     "actions": {
       "uri": "day.desktop.actions.json",
-      "digest": "sha256:98382e0daa5551670e91f0e721f512718abefc2c378e9a200e31bd9a3ab7d164"
+      "digest": "sha256:85d8200dc690b82e7df6770937a395e0991b5aaa268fb338e254850d4af6117b"
     },
     "facts": {
       "uri": "day.desktop.facts.json",
-      "digest": "sha256:66d5912062dadf9bdd5d6017790d2486401e6e19e583ac0a21d61267607a5b88"
+      "digest": "sha256:268c2286d31b92eaf112b226b1ce424c813532deb7221f5b0a7bbc254f9e6721"
     }
   },
   "vectors": [
@@ -831,9 +831,34 @@
               "text": "按授权检查第二次冷却。"
             },
             {
+              "channel": "system",
+              "source": "policy",
+              "text": "只读复检，按授权委派。"
+            },
+            {
               "channel": "user",
               "source": "goal",
               "text": "修复第二次冷却"
+            },
+            {
+              "channel": "system",
+              "source": "constraints",
+              "text": "限获准工作区；未经核验不得报成功"
+            },
+            {
+              "channel": "system",
+              "source": "phase",
+              "text": "验证"
+            },
+            {
+              "channel": "system",
+              "source": "permissions",
+              "text": "只读"
+            },
+            {
+              "channel": "system",
+              "source": "tools",
+              "text": "[]"
             },
             {
               "channel": "event",
@@ -869,7 +894,7 @@
         },
         {
           "path": "desktop/actions/context/payloadDigest",
-          "value": "sha256:1ccdce87a273faeb2457434195c2ef23bb74ba2f2e3aee5e16500ef4b7b358e1"
+          "value": "sha256:a2ba8da8dcc478b9518b9fd023f34d736187658d3d20a832a87cfdfb49b63ae0"
         }
       ]
     },
@@ -886,9 +911,34 @@
               "text": "按授权检查第二次冷却。"
             },
             {
+              "channel": "system",
+              "source": "policy",
+              "text": "只读复检，按授权委派。"
+            },
+            {
               "channel": "user",
               "source": "goal",
               "text": "修复第二次冷却"
+            },
+            {
+              "channel": "system",
+              "source": "constraints",
+              "text": "限获准工作区；未经核验不得报成功"
+            },
+            {
+              "channel": "system",
+              "source": "phase",
+              "text": "验证"
+            },
+            {
+              "channel": "system",
+              "source": "permissions",
+              "text": "只读"
+            },
+            {
+              "channel": "system",
+              "source": "tools",
+              "text": "[]"
             },
             {
               "channel": "event",
@@ -924,7 +974,7 @@
         },
         {
           "path": "desktop/actions/context/payloadDigest",
-          "value": "sha256:8b8b8ab1f02269a6ec038c6d4c0500af5179299f8bf1f1579da6c5fb1eb7f726"
+          "value": "sha256:60ea7b1e69fb88a799f9213ec42fa855b9778d2409cc41ba24597a97a8a4dac5"
         }
       ]
     },
@@ -941,9 +991,34 @@
               "text": "按授权检查第二次冷却。"
             },
             {
+              "channel": "system",
+              "source": "policy",
+              "text": "只读复检，按授权委派。"
+            },
+            {
               "channel": "user",
               "source": "goal",
               "text": "修复第二次冷却"
+            },
+            {
+              "channel": "system",
+              "source": "constraints",
+              "text": "限获准工作区；未经核验不得报成功"
+            },
+            {
+              "channel": "system",
+              "source": "phase",
+              "text": "验证"
+            },
+            {
+              "channel": "system",
+              "source": "permissions",
+              "text": "只读"
+            },
+            {
+              "channel": "system",
+              "source": "tools",
+              "text": "[]"
             },
             {
               "channel": "event",
@@ -979,7 +1054,7 @@
         },
         {
           "path": "desktop/actions/context/payloadDigest",
-          "value": "sha256:e8ae8580f382a4296a8084cb9510b0bf2a906f75e153febabc6f81968d8f6695"
+          "value": "sha256:720eb2bb87cc9818df3d8628472a0998a36766adae930db93af16c71003c6b38"
         }
       ]
     },
@@ -996,9 +1071,34 @@
               "text": "按授权检查第二次冷却。"
             },
             {
+              "channel": "system",
+              "source": "policy",
+              "text": "只读复检，按授权委派。"
+            },
+            {
               "channel": "user",
               "source": "goal",
               "text": "修复第二次冷却"
+            },
+            {
+              "channel": "system",
+              "source": "constraints",
+              "text": "限获准工作区；未经核验不得报成功"
+            },
+            {
+              "channel": "system",
+              "source": "phase",
+              "text": "验证"
+            },
+            {
+              "channel": "system",
+              "source": "permissions",
+              "text": "只读"
+            },
+            {
+              "channel": "system",
+              "source": "tools",
+              "text": "[]"
             },
             {
               "channel": "event",
@@ -1034,7 +1134,7 @@
         },
         {
           "path": "desktop/actions/context/payloadDigest",
-          "value": "sha256:ea1fa1b266d4a5526a5da5ef21e891f0b558e5175ad1386b595d2441b2ebb349"
+          "value": "sha256:96a29c9880425b2019cb349616b32fa9586fb9c8fa67376af60e8dac3114cf95"
         }
       ]
     },
@@ -1051,9 +1151,34 @@
               "text": "按授权检查第二次冷却。"
             },
             {
+              "channel": "system",
+              "source": "policy",
+              "text": "只读复检，按授权委派。"
+            },
+            {
               "channel": "user",
               "source": "goal",
               "text": "修复第二次冷却"
+            },
+            {
+              "channel": "system",
+              "source": "constraints",
+              "text": "限获准工作区；未经核验不得报成功"
+            },
+            {
+              "channel": "system",
+              "source": "phase",
+              "text": "验证"
+            },
+            {
+              "channel": "system",
+              "source": "permissions",
+              "text": "只读"
+            },
+            {
+              "channel": "system",
+              "source": "tools",
+              "text": "[]"
             },
             {
               "channel": "event",
@@ -1089,7 +1214,7 @@
         },
         {
           "path": "desktop/actions/context/payloadDigest",
-          "value": "sha256:7d4ee67e1af7b3c54de795ed5186920eb10cc75db55e7c2f16c847356573cf7c"
+          "value": "sha256:b7cfb098acd4c4906588fa9100904842be1031c0f64d7ec325348d27afddad18"
         }
       ]
     },
@@ -1108,6 +1233,16 @@
         {
           "path": "desktop/facts/fork/authorizedWorkspace",
           "value": "copy-a"
+        },
+        {
+          "path": "desktop/facts/fork/resourceIds",
+          "value": [
+            "unity-main"
+          ]
+        },
+        {
+          "path": "facts/bindings/forkGrantDigest",
+          "value": "sha256:5fbb834724507f22c1c9c8990146129d3904accd4d668bd604cc36e73e224f48"
         }
       ]
     },
@@ -1565,7 +1700,7 @@
           "path": "desktop/actions/context"
         },
         {
-          "path": "desktop/facts/context/messages/6/text",
+          "path": "desktop/facts/context/messages/11/text",
           "value": "内部讨论"
         }
       ]
@@ -1683,6 +1818,6 @@
   ],
   "support": {
     "uri": "../support.json",
-    "digest": "sha256:54cbc9ee6bfd3d5903bfe914933b62083dcaf0dc2b2b04419a043ea5a1689817"
+    "digest": "sha256:c7894e2a2e7dfea5922c94bf3b26f92c04cbe4ca526a4fc170747c53140743bf"
   }
 }

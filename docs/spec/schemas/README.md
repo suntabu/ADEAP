@@ -1,6 +1,6 @@
 # ADEAP v0.7 Schema 使用说明
 
-　　当前修订为 [2026-12-24.2](../examples/core/spec-revision.2026-12-24.2.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
+　　当前修订为 [2026-12-24.3](../examples/core/spec-revision.2026-12-24.3.json)。Schema 约束字段形状、非空列表和正式报告的互斥引用。跨文档的修订摘要、登记时间、可信来源和断言 ID 是否对应，由复算器检查。
 
 　　JSON Schema 2020-12 定义 28 类协议文档和辅助结构。引用一致性、权限、证据来源和验收结论按协议正文核对。[Schema](protocol.schema.json) · [协议正文](../protocol.md) · [核心示例](../examples/core/README.md) · [历史资料](../archive/README.md)
 
@@ -105,6 +105,7 @@ python -B tests/fixtures/verify_adeap_documents.py
 python -B tests/fixtures/test_adeap_artifact_paths.py
 python -B tests/fixtures/test_adeap_workflow_review.py
 python -B tests/fixtures/verify_adeap_coordination.py
+python -B tests/fixtures/verify_adeap_coordination.py docs/spec/examples/core/coordination/day-integrity-vectors.json
 dotnet run --file tests/fixtures/verify_adeap_coordination.cs
 python -B tests/fixtures/verify_adeap_checkout.py
 ```

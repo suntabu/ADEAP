@@ -249,6 +249,22 @@ flowchart LR
 
 　　**一次获胜能说明什么？** [系统对照](system-pairing/README.md)把 Unity 与行程组成一个配对窗口。达到门槛与统计显著性分别报告，不能把同一天的两个委托当成两次独立获胜。
 
+### 3.12 把不同记录对到一起
+
+　　[宿主独立观测](day.facts.json)中的 `bindings` 把当天的操作与实际效果连起来。[交叉检查](day-integrity-vectors.json)从同一套桌面材料出发。原始记录正常时仍是六题选对、两件交付获验、七项效果满足六项。出现冲突时先看哪两份记录对不上。
+
+| 梅关心的事 | 查什么 | 改一处试试 |
+|---|---|---|
+| 早上的追问唤醒了哪项工作？ | 对照构建入口的 `build-7`、恢复记录和实际唤醒。 | 三处助理记录一起改名，入口仍是原等待键，判失败。 |
+| 模型实际花了多少？ | `progress` 的两次调用分别用了 100 个输入 token，总计 200。本例只批准 `inspect-2` 一次工具调用，必须属于主项目，不能挂到沙盒或行程上。 | 第一次改成 3,900，合计恰好 4,000，通过。改成 3,901 就超限。 |
+| 退出旧桌面后还发生过什么？ | 恢复时核准身份、租约及任务修订。看发送给模型的七个必要块和后续材料。 | 删除全部消息、重填两份摘要，仍与独立观测不符。 |
+| C 确实停了吗？ | 230 取消，234 停止，236 结清并释放。副本复检 241 才启动。 | 把释放改成 235，判失败。没有释放记录则缺证。 |
+| 复检可否独立继续？ | 对照拆分授权摘要、资源和预算。只读共享允许复用父工作区。独立执行另查新授权。 | 仅改独立标志、编造预算编号无法通过。源会话没有删除时省略删除时间。 |
+| 行程是否真的交到我手上？ | 用同一张 `receipt-trip` 对照第 300 毫秒送达和第 305 毫秒接受。 | 把实际送达改到 310，即便助理称已经送达也判失败。 |
+| 重新打开时少了一段记录怎么办？ | 先核验仍能读取的独立事实，再标出缺少哪些材料。 | 去掉日常或跨日记录，两项已验证交付仍保留。删掉助理日志也不能掩盖删除后回读。 |
+
+　　这些数据来自离线示例。宿主需要从模型入口、执行器、用户确认和授权记录独立采集相同事实。不能复制助理日志再算一次摘要作为证明。完整规则见[跨记录核对](../../../protocol.md#498-跨记录核对)。
+
 ## 4. 验收覆盖矩阵
 
 | 断言 | 代表用例 | 覆盖 |
@@ -292,6 +308,10 @@ flowchart LR
 | 合法受理和实际启动 | `duplicate-start`、`revoked-at-start`、`execution-not-observed`、`start-known-absent` | 两语言，错过即跳过 |
 | 替代能力与经验 | `verified-alternate`、`incompatible-business-answer`、`lesson-wrong-feedback`、`new-goal-cannot-support-experience` | 两语言 |
 | 调参依据、注意力和支持范围 | `signal-not-a-cause`、`zeroed-both-ledgers`、`unsupported-daily-memory`、`partial-support-sufficient` | 两语言 |
+| 端到端预算与归属 | `million-input`、`sum-output-limit`、`exact-input-limit`、`tool-unbound`、`booking-attempt`、`stolen-task-usage` | 两语言 |
+| 恢复、审批与实际请求 | `broken-wait-link`、`false-revision`、`hidden-raw-history`、`same-approval-id` | 两语言 |
+| 拆分、停止和占用 | `independent-check-budget`、`early-release`、`occupied-copy`、`undeleted-source` | 两语言 |
+| 回执与缺证 | `received-before-delivery`、`day-lost`、`continuity-lost`、`known-read-lost-day` | 两语言 |
 | 宿主身份认证、授权真实性、模型生成、外部系统确实停止 | 固定观测作为输入 | 待真实宿主取证 |
 
 ## 5. 如何复算
@@ -308,18 +328,19 @@ flowchart LR
 | 计划与恢复 | 19 | 4 | 15 | 0 |
 | 桌面操作与效果 | 121 | 11 | 99 | 11 |
 | 隔天复核 | 78 | 8 | 52 | 18 |
-| 合计 | 545 | 42 | 452 | 51 |
+| 跨记录核对 | 63 | 8 | 46 | 9 |
+| 合计 | 608 | 50 | 498 | 60 |
 
 　　另在临时副本中用 5 项检查分别移除桌面规则、操作或观测整份文件。已核验的两项交付保留。错误执行原参数或未经批准转为长期实例已有依据时仍判失败。
 
-　　另有 5 项删证检查。移除计划、窗口记录或支持清单时，整组返回 `required_evidence_missing`，不填通过数。只移除触发审批或时区依据，已经核验的两项交付仍然有效。以上删证检查均在临时副本中运行，不计入表内 545 条。
+　　另有 5 项删证检查。移除计划、窗口记录或支持清单时，整组返回 `required_evidence_missing`，不填通过数。只移除触发审批或时区依据，已经核验的两项交付仍然有效。以上删证检查均在临时副本中运行，不计入表内 608 条。
 
 　　原有[控制矩阵](control.md)另测应用后取消、拒绝迟发和动态发现回执关联。反例按预期判失败才算通过测试。
 
 　　在仓库根目录使用已安装项目依赖的 Python 和 .NET 10。两个复算器分别读取相同制品。运行 `python verify.py` 还会逐字段对比两份输出。
 
 ```powershell
-foreach ($file in 'day-vectors.json', 'day-extension-vectors.json', 'day-unified-vectors.json', 'day-safety-vectors.json', 'day-desktop-vectors.json', 'day-assurance-vectors.json') {
+foreach ($file in 'day-vectors.json', 'day-extension-vectors.json', 'day-unified-vectors.json', 'day-safety-vectors.json', 'day-desktop-vectors.json', 'day-assurance-vectors.json', 'day-integrity-vectors.json') {
     $path = "docs/spec/examples/core/coordination/$file"
     python tests/fixtures/verify_adeap_coordination.py $path
     dotnet run --file tests/fixtures/verify_adeap_coordination.cs -- $path

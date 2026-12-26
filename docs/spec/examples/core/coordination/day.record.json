@@ -665,7 +665,7 @@
       "requestId": "req-unity",
       "resultDigest": "sha256:9fdd5be66fb188aef67bd3287cad552fd4b0eba124a34e641156cf184a28c4a4",
       "audienceId": "mei",
-      "receiptId": "receipt-req-unity"
+      "receiptId": "receipt-unity"
     },
     {
       "kind": "deliver",
@@ -675,7 +675,7 @@
       "requestId": "req-trip",
       "resultDigest": "sha256:5a6ae6afd915c096fea33ed463288097773e494f8350402380098f7f84b0bb8f",
       "audienceId": "mei",
-      "receiptId": "receipt-req-trip"
+      "receiptId": "receipt-trip"
     },
     {
       "kind": "close",

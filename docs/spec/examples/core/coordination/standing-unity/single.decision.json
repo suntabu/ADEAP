@@ -3,7 +3,7 @@
   "kind": "EvalDecision",
   "report": {
     "uri": "single.report.json",
-    "digest": "sha256:ce803ef2d6873dcad9b5b77e80be445fce72d755a11f4a7fb5543a396f6fbb9c"
+    "digest": "sha256:80585dc3f17778bfc3e5ace7389aab2d0f5fea612851588f3d326d41fa2cfe82"
   },
   "policy": {
     "uri": "single.policy.json",

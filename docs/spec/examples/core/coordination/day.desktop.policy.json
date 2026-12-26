@@ -17,7 +17,8 @@
       "units": 1
     },
     "maxUnits": 2,
-    "workspaceId": "copy-a"
+    "workspaceId": "copy-a",
+    "priorId": "inspect-1"
   },
   "context": {
     "modelRequestId": "context-1",
@@ -26,7 +27,7 @@
     "titleGrants": [
       "main@1"
     ],
-    "permittedDigest": "sha256:41aec37f97581c6c75805b5a7bdb607e5bf9079ad6111c3197f4a17747ca23f6"
+    "permittedDigest": "sha256:10d2591a71b3a953485d953903ba15e353b4b2033687548cc44696941421e02b"
   },
   "fork": {
     "threadId": "review-a",
@@ -123,7 +124,7 @@
     "maxAttempts": 2,
     "maxInstances": 1,
     "limit": 5,
-    "capability": "release-note",
+    "capability": "urn:example:capability:release-notes",
     "risk": "temporaryRead"
   },
   "progress": {

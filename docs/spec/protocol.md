@@ -2,7 +2,7 @@
 
 **Agent Definition, Execution and Acceptance Protocol（ADEAP）**
 
-协议规范 · 修订 `2026-12-24.2`
+协议规范 · 修订 `2026-12-24.3`
 
 　　ADEAP 约定本地应用如何定义、运行和验收 Agent。用快照核对配置，用运行记录和原始证据复算交付与评测。正式运行缺少必要证据时保留原模式，按 [§4](#4-业务评测) 或 [§5](#5-配对验收) 判定。演示使用预先指定的模式。JSON 结构见 [Schema](schemas/protocol.schema.json)，行为、权限和验收以本文为准。
 
@@ -69,6 +69,7 @@
    - [同一事实只记一次](#495-同一事实只记一次)
    - [桌面操作与决策效果](#496-桌面操作与决策效果)
    - [跨工作日的证据核对](#497-跨工作日的证据核对)
+   - [跨记录核对](#498-跨记录核对)
 5. [配对验收](#5-配对验收)
    - [系统达标与统计显著性](#5113-系统达标与统计显著性)
    - [任务级配对](#51-对照目的与强单-agent-基线)
@@ -188,7 +189,7 @@
 
 　　发布的每个 Agent 和组入口必须通过 `AgentManifest.spec` 引用适用的 `SpecRevision`。正式评测分别从单目标登记、工作流计划或配对计划取得同一引用。包可以携带对应正文和 Schema，也可由可信的本地发布目录以该身份和摘要提供。摘要从外部制品核对，正文和 Schema 无须内嵌自己的摘要。实现版本、检查器版本及支持能力仍分别核验。
 
-　　旧制品按能确认的原修订复算。只有 `0.7`、找不到原规则材料或实现不支持所指修订时，不能推定它采用当前规则。需要的条件无法复算时，保留原结论并报告证据不足和具体原因。[当前修订清单](examples/core/spec-revision.2026-12-24.2.json) · [历史资料](archive/README.md)
+　　旧制品按能确认的原修订复算。只有 `0.7`、找不到原规则材料或实现不支持所指修订时，不能推定它采用当前规则。需要的条件无法复算时，保留原结论并报告证据不足和具体原因。[当前修订清单](examples/core/spec-revision.2026-12-24.3.json) · [历史资料](archive/README.md)
 
 　　实现支持哪些能力，用支持清单声明。声明一项就要做到一项：
 
@@ -319,7 +320,7 @@ flowchart LR
 
 　　单 Agent 的计划只有一名成员，成员快照与 `targetSnapshot` 相同。组计划的成员快照取自组快照，实例 ID 唯一，写入范围不超组授权。输入须通过能力 Schema，初始状态须可恢复。比较任务从相同状态各用独立副本。
 
-　　两类角色不进业务名单。协调成员由宿主单独启用，不进入 `TaskPlan.members`、委派或复核列表，也不承担业务提交。`memory-agent` 通过 [`MemoryAgentJob`](schemas/protocol.schema.json#/$defs/MemoryAgentJob) 单独调用，宿主不得把它放入业务计划的执行、复核或提交名单，也不得作为常规业务 Worker 派发。[调用边界](#31221-memoryagent-类型)
+　　两类角色不进业务名单。协调成员由宿主单独启用，不进入 `TaskPlan.members`、委派或复核列表，也不承担业务提交。`memory-agent` 通过 [`MemoryAgentJob`](schemas/protocol.schema.json#/$defs/MemoryAgentJob) 单独调用，宿主在核准快照时即须拒绝把它列入协调器的业务 Worker，也不得把它放入业务计划的执行、复核或提交名单，也不得作为常规业务 Worker 派发。[调用边界](#31221-memoryagent-类型)
 
 **锁定之后还能不能改**
 
@@ -1437,6 +1438,29 @@ python -B tests/fixtures/verify_adeap_checkout.py
 
 　　**判定顺序**　先检查可解析性及实现支持范围。结构错误单列为无效输入。未知检查器或未实现模块分别报告 `unsupported_checker`、`unsupported_module`，不授予对应分数。对能复算的事实，已证违规优先，其次是必要证据缺失。授权、实测、回执或原始文件缺失时，只把依赖它的结论记为 `insufficient_evidence`。禁止把缺失当作已拒绝、未执行或零用量。仍有独立依据的交付和计数继续有效。
 
+#### 4.9.8 跨记录核对
+
+　　[同一天的交叉检查](examples/core/coordination/day.md#312-把不同记录对到一起)使用 `WindowFacts.bindings`。这些字段是独立观测的投影，宿主从原始记录取得，不得从被检查的日志反推。以下规则只在对应操作发生或纳入验收时适用。示例的文件名、操作编号、两件交付和一次重启均不是其他宿主的必备条件。
+
+| 事实 | 复算方法 |
+|---|---|
+| 用户确认与对话 | 按事件 ID 关联 `confirmation` 的操作和观测引用，核对已登记的主体、输入、修订与条款。对有序消息完整数组计算 `dialogueDigest`，包括对话、父消息、意图和代次。 |
+| 等待与恢复 | `wakeups.waitOperationId` 来自回报入口，必须同时匹配恢复记录、原等待和实际唤醒。按代次找重启，按任务找结束，按委托找交付。操作 ID 只用于关联。 |
+| 停止与释放 | `stops` 对应已生效的取消。两处停止及结清时刻分别相符，均不早于取消。资源释放不早于二者，且不晚于依赖它的汇合。只把实际开工或恢复的任务计入占用，排队不占用。 |
+| 交付 | 以同一回执 ID 核对委托、受众和送达时刻。业务结果可引用产物集合，送达回执另绑定实际发送的文件。先有送达，才可计入用户接受。按委托核对，不能只比较回执总数。 |
+| 主动启动 | `scheduledRequests` 来自实际受理的委托。按委托 ID 及 UTC 时隙核对启动，不得复用其他入口已经占用的委托 ID。 |
+| 工具与模型 | `modelInputs` 从调度入口核对物理请求的原始输入。`toolCalls` 从执行侧核对工具调用、委托、修订、起止及效果摘要。工具和模型编号不能冲突。完整工具观测须有列表且 `coveredThroughMs` 覆盖关闭时刻。 |
+
+　　分别按输入和委托累计模型请求、工具调用及输入输出 token。协调输入从受理计至该输入最后一次调用结束，委托从首次持久化计时。上限分别取 `coordinationBudget` 和获准的 `requestBudget`，后者不得超过宿主上限。示例对已有项目按宿主上限和登记的请求次数检查，对行程另核对两次状态转换时已结清的实际用量。上限允许相等。登记为只读答复的行程没有获准的预订路径。草案中预订列表为空，只能证明答复内容，不能替代外部操作观测。
+
+　　桌面复核还需核对以下来源。
+
+1. 对实际发送的有序消息数组计算 `contextDigest`。与获准内容摘要、实际请求摘要分别比对。示例按 §4.9.3 的顺序逐项给出七个必需块，再核对授权材料。生产宿主可合并消息，但须能还原块与来源的对应关系。更正前的提案基于当时可见的记忆版本。没有实际请求观测时不得认证正文安全。
+2. 恢复修订与原任务上下文一致，旧实例失效后不得继续操作。新批准必须替换原申请 `priorId`，不得挪用其他审批。按实际快照的能力 ID 核对临时执行者。进展比较从 `baselineOperationId` 所指的原任务恢复观测开始。
+3. 以独立授权账目核对 `forkGrantDigest`。按原字段名对 `grantId, parentPolicy, parentTask, sourceThread, boundary, authorizedThread, authorizedTask, authorizedWorkspace, resourceIds, budgetId, grantMs, baseGeneration, identityEpoch` 组成的对象计算 JCS 摘要。独立子任务还须包含另行批准的 `independentGrantId` 和专用预算标识。新会话不能占用已有会话，独立工作树不得冒用已有工作区。共享模式仍须核对写入冲突和实际独占资源。未删除源会话时省略 `sourceDeletedMs`。
+
+　　先查独立事实中的明确违规，再核对多方记录。缺少助理一侧的日志，不能抹去已证的错授权、超额或删除后回读。缺少整段日常或跨日观测，只暂停依赖该段的判定。若因缺证不能确认合规，`compliance` 也不能填通过。已有独立依据的交付照常报告。
+
 ## 5. 配对验收
 
 ### 5.1 对照目的与强单 Agent 基线
@@ -1606,6 +1630,8 @@ p = (C(d,a) + C(d,a+1) + ... + C(d,d)) / 2^d
 3. 若尚有必需的用量未知、任一侧总额度无法核实、未知窗口超门槛，或成功率差下界低于质量门槛，判 `insufficient_evidence`。其余情况判 `established`。
 
 　　资格检查中，登记过晚、运行预算不匹配、已证模型配置不符、基线超额分别使用 `registration_late`、`budget_changed`、`model_mismatch`、`baseline_budget_exceeded`。模型实际派发条件与费用是否结清分别取证。`settled: false` 本身不能否定已核实的模型事实。资格合格后，先裁决账本和效果冲突，再核对成功率和资源门槛。账本优先按 `seq` 找首个已证违规。无已证失败时，若不支持的检查器阻碍评分用 `unsupported_checker`，缺其他必要证据用 `required_evidence_missing`，全部满足用 `criteria_met`。
+
+　　先用原始证据独立计算，再核对报告。已有反例和缺证沿用上述顺序。授予达标前，逐一核对窗口键及委托键，不能重复、遗漏或附加结果。每对结局、每项交付、累计用量、报告完成时刻、报告结论及统计结果须与复算相符。完成时刻不得早于任何一侧实际结束。分别用 `reported_result_mismatch`、`reported_usage_mismatch`、`reported_completion_mismatch`、`reported_outcome_mismatch` 和 `reported_inference_mismatch` 标出冲突，报告判证据不足，不能用错误汇总改写实际业务结局。
 
 　　演示可用合成证据复算同一判定链。结论只适用于所计划的事件窗口、资源及初始条件。单个演示窗口提供逐项决策和量化对照，不支持总体统计或真实优势结论。[Unity＋行程系统配对示例](examples/core/coordination/system-pairing/README.md)
 

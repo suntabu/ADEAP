@@ -451,13 +451,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:4a11ef54a31e7656fe37b29290eb32b9361070e7be498af952b30a66cb1728e4"
+          "value": "sha256:f7ad5b7d3dfa14a1012ed5133ba9c5df65fc735c0097a0a988a3724936377595"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:4a11ef54a31e7656fe37b29290eb32b9361070e7be498af952b30a66cb1728e4"
+          "value": "sha256:f7ad5b7d3dfa14a1012ed5133ba9c5df65fc735c0097a0a988a3724936377595"
         }
       ]
     },
@@ -574,13 +574,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:5202b3c89b62eaf326922b80d9246c56e32f8d204f2eadacbaceba1a9bc74e7a"
+          "value": "sha256:3c31d01662d188fb3880ba981a2aa62f392543d80cc2648d2203132fc2336816"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:5202b3c89b62eaf326922b80d9246c56e32f8d204f2eadacbaceba1a9bc74e7a"
+          "value": "sha256:3c31d01662d188fb3880ba981a2aa62f392543d80cc2648d2203132fc2336816"
         }
       ],
       "expected": {
@@ -601,13 +601,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:cdab61f8afd6d409b6eaac77bc801314881c19790c9010b540c8d36399163c8f"
+          "value": "sha256:92728eab884ad7e6490655d8749be6c9da9fa0a0b629bd277cd192239f568d77"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:cdab61f8afd6d409b6eaac77bc801314881c19790c9010b540c8d36399163c8f"
+          "value": "sha256:92728eab884ad7e6490655d8749be6c9da9fa0a0b629bd277cd192239f568d77"
         }
       ],
       "expected": {
@@ -628,13 +628,13 @@
           "file": "plan-lock.json",
           "op": "replace",
           "path": "/planDigest",
-          "value": "sha256:8e602803a1bbb1d162efc73ed11dff4176d6558b107293f7f7397526e05de317"
+          "value": "sha256:dab99de51c6276abdc7a68b032d9f266157563a38ed2c523aef4e7baee071d5f"
         },
         {
           "file": "report.json",
           "op": "replace",
           "path": "/registration/planDigest",
-          "value": "sha256:8e602803a1bbb1d162efc73ed11dff4176d6558b107293f7f7397526e05de317"
+          "value": "sha256:dab99de51c6276abdc7a68b032d9f266157563a38ed2c523aef4e7baee071d5f"
         }
       ],
       "expected": {
@@ -684,6 +684,81 @@
           "op": "replace",
           "path": "/inference/wins",
           "value": 5
+        }
+      ]
+    },
+    {
+      "id": "edited-totals",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_usage_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/totals/candidate/inputTokens",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "edited-commission",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_result_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/results/0/baseline",
+          "value": "pass"
+        }
+      ]
+    },
+    {
+      "id": "edited-window",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_result_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/caseResults/0/candidate",
+          "value": "fail"
+        }
+      ]
+    },
+    {
+      "id": "altered-outcome",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_outcome_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/outcome",
+          "value": "not_established"
+        }
+      ]
+    },
+    {
+      "id": "premature-report",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reason": "reported_completion_mismatch"
+      },
+      "changes": [
+        {
+          "file": "report.json",
+          "op": "replace",
+          "path": "/completedAt",
+          "value": "2026-01-01T00:00:00Z"
         }
       ]
     }

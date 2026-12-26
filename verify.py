@@ -106,7 +106,7 @@ def main():
     print("Coordination:", len(py))
     for name in ("day-vectors.json", "day-extension-vectors.json",
                  "day-unified-vectors.json", "day-safety-vectors.json", "day-desktop-vectors.json",
-                 "day-assurance-vectors.json"):
+                 "day-assurance-vectors.json", "day-integrity-vectors.json"):
         day = "docs/spec/examples/core/coordination/" + name
         day_python = json.loads(run(*PY, fixtures + "verify_adeap_coordination.py", day))
         day_cs = json.loads(run("dotnet", "run", "--file", fixtures + "verify_adeap_coordination.cs", "--", day))
@@ -116,6 +116,11 @@ def main():
             check_desktop_metrics(day_python)
         if name == "day-assurance-vectors.json":
             check_assurance_metrics(day_python)
+        if name == "day-integrity-vectors.json":
+            for row in day_python:
+                if row["outcome"] == "insufficient_evidence" and (
+                        row.get("delivered") != 2 or row.get("compliance") != "insufficient_evidence"):
+                    raise ValueError(f"Missing links must preserve independently verified deliveries: {row['id']}")
         print(name, len(day_python))
     print(run(*PY, fixtures + "test_coordination_control.py"))
     print(run(*PY, fixtures + "test_coordination_decisions.py"))

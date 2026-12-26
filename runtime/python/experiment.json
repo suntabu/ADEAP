@@ -2,7 +2,7 @@
   "title": "Unity 冷却候选验收和杭州两日行程",
   "group": "agents/unity-team",
   "coordinator": "coordination/workflow/coordinator",
-  "spec": "spec-revision.2026-12-24.2.json",
+  "spec": "spec-revision.2026-12-24.3.json",
   "profiles": {
     "deny": 0,
     "allow": 2

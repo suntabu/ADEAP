@@ -309,7 +309,7 @@ internal sealed class AdeapSchema
 internal static class SpecFiles
 {
     public const string PreviousRevision = "2026-11-27.2";
-    public const string PortableRevision = "2026-12-24.2";
+    public const string PortableRevision = "2026-12-24.3";
 
     public static (string Protocol, string Schema) ForRevision(string root, string revision)
     {

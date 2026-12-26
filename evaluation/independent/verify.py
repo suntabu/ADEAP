@@ -25,7 +25,7 @@ SIDES = ("baseline", "candidate")
 MISSING = "required_evidence_missing"
 UNSUPPORTED_CHECKER = "unsupported_checker"
 LEGACY_REVISION = "2026-11-27.2"
-ACTIVE_REVISION = "2026-12-24.2"
+ACTIVE_REVISION = "2026-12-24.3"
 
 
 class EvidenceError(Exception):
@@ -601,7 +601,7 @@ def json_fields(view, path, proof, conditions):
     return True
 
 
-def check_deliveries(view, plan_path, case, run_path, run):
+def check_deliveries(view, plan_path, case, run_path, run, claims):
     rows = unique(run["requests"], lambda row: row["requestId"])
     plan_rows = unique(case["requests"], lambda row: row["requestId"])
     require(rows.keys() == plan_rows.keys())
@@ -657,6 +657,8 @@ def check_deliveries(view, plan_path, case, run_path, run):
         except (KeyError, ValidationError):
             blockers.add(MISSING)
             statuses.append("unknown")
+    for request_id, score in zip(plan_rows, statuses, strict=True):
+        claims[case["key"], request_id] = score
     if "fail" in statuses:
         return "fail", None
     if "unknown" in statuses:
@@ -723,6 +725,7 @@ def evaluate_system(view, base):
 
     totals = {side: dict.fromkeys(METRICS, 0) for side in SIDES}
     verdicts = {side: [] for side in SIDES}
+    claims = {side: {} for side in SIDES}
     metering_missing = False
     candidate_failure = None
     checker_blocked = False
@@ -754,7 +757,7 @@ def evaluate_system(view, base):
                 raise EvidenceError(reason) from error
             else:
                 candidate_failure = candidate_failure or reason
-        verdict, blocker = check_deliveries(view, plan_path, cases[key], path, run)
+        verdict, blocker = check_deliveries(view, plan_path, cases[key], path, run, claims[side])
         verdicts[side].append(verdict)
         checker_blocked |= blocker == UNSUPPORTED_CHECKER
 
@@ -782,6 +785,20 @@ def evaluate_system(view, base):
         return "insufficient_evidence", UNSUPPORTED_CHECKER if checker_blocked else MISSING
     if view.revision == ACTIVE_REVISION:
         pairs = dict(zip(cases, zip(verdicts["baseline"], verdicts["candidate"], strict=True), strict=True))
+        # Compare all claims only after the evidence-based gates. A false report
+        # cannot turn an independently established business failure into a gap.
+        for rows, expected, fields in (
+            (report["caseResults"], dict(zip(cases, zip(verdicts["baseline"], verdicts["candidate"], strict=True), strict=True)), ("caseKey",)),
+            (report["results"], {k: (v, claims["candidate"][k]) for k, v in claims["baseline"].items()}, ("caseKey","requestId")),
+        ):
+            keys = [tuple(row[k] for k in fields) for row in rows]
+            require(len(set(keys)) == len(rows) == len(expected) and
+                    all(expected.get(key[0] if len(key)==1 else key) == (row["baseline"], row["candidate"])
+                        for key,row in zip(keys,rows)), "reported_result_mismatch")
+        require(report["totals"] == totals, "reported_usage_mismatch")
+        require(all(instant(raw["completedAt"]) <= instant(report["completedAt"]) for _, _, raw in runs.values()),
+                "reported_completion_mismatch")
+        require(report["outcome"] == "established", "reported_outcome_mismatch")
         inference = system_inference(plan["inference"], pairs)
         require(inference["status"] != "invalid_units", "invalid_sampling_units")
         require(inference == report["inference"], "reported_inference_mismatch")

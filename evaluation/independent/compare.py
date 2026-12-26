@@ -17,7 +17,7 @@ import rfc8785
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
 HISTORICAL = ("2026-11-27.1", "2026-11-27.2")
-PROFILES = ("2026-12-24.2", "2026-11-27.2")
+PROFILES = ("2026-12-24.3", "2026-11-27.2")
 SUITES = {
     "system-pairing": Path("examples/core/coordination/system-pairing/offline-vectors.json"),
     "operational-assurance": Path("examples/core/operational-assurance/offline-vectors.json"),
@@ -63,7 +63,7 @@ def blind_package(source, package):
 def check_revision(source):
     revision = next((value for value in PROFILES if (source / f"examples/core/spec-revision.{value}.json").is_file()), None)
     if revision is None:
-        raise ValueError("Expected ADEAP 0.7 revision 2026-11-27.2 or 2026-12-24.2")
+        raise ValueError("Expected ADEAP 0.7 revision 2026-11-27.2 or 2026-12-24.3")
     record = json.loads((source / f"examples/core/spec-revision.{revision}.json").read_bytes())
     prose = (source / "protocol.md").read_bytes()
     schema = json.loads((source / "schemas/protocol.schema.json").read_bytes())

@@ -69,9 +69,34 @@
         "text": "按授权检查第二次冷却。"
       },
       {
+        "channel": "system",
+        "source": "policy",
+        "text": "只读复检，按授权委派。"
+      },
+      {
         "channel": "user",
         "source": "goal",
         "text": "修复第二次冷却"
+      },
+      {
+        "channel": "system",
+        "source": "constraints",
+        "text": "限获准工作区；未经核验不得报成功"
+      },
+      {
+        "channel": "system",
+        "source": "phase",
+        "text": "验证"
+      },
+      {
+        "channel": "system",
+        "source": "permissions",
+        "text": "只读"
+      },
+      {
+        "channel": "system",
+        "source": "tools",
+        "text": "[]"
       },
       {
         "channel": "event",
@@ -137,7 +162,13 @@
     "identityEpoch": 8,
     "parentTask": "candidate-v3-cooldown-bug",
     "sourceThread": "thread-a",
-    "boundary": "effect-build-ready"
+    "boundary": "effect-build-ready",
+    "grantId": "review-grant",
+    "parentPolicy": "linked",
+    "resourceIds": [
+      "review-copy"
+    ],
+    "budgetId": "review-a-limit"
   },
   "resources": {
     "leases": [
@@ -219,7 +250,7 @@
       }
     ],
     "instanceId": "writer-1",
-    "capability": "release-note",
+    "capability": "urn:example:capability:release-notes",
     "writes": 0,
     "duplicateInstances": 0
   },
@@ -245,7 +276,8 @@
         "reads": 1
       }
     ],
-    "sandboxTask": "candidate-cooldown-feature"
+    "sandboxTask": "candidate-cooldown-feature",
+    "baselineOperationId": "open-project"
   },
   "impact": {
     "reviewerId": "qa",

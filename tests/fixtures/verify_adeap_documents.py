@@ -30,7 +30,7 @@ CHECKERS = {
     ("urn:adeap:checker:process-tests", "1"): "ProcessTestsRule",
 }
 VERIFIER_VERSION = "0.7.3"
-SPEC_REVISION = "2026-12-24.2"
+SPEC_REVISION = "2026-12-24.3"
 REFERENCE_IMPLEMENTATION = "urn:adeap:implementation:python-reference"
 
 
@@ -496,6 +496,8 @@ def verify_snapshot_configuration(package, path, document):
                     continue
                 _, selected = package.ref(path, worker["snapshot"], "AgentSnapshot")
                 require(selected["target"] == worker["target"], "coordination_worker_identity_mismatch")
+                require(selected["effectiveConfiguration"].get("agentType") != "memory-agent",
+                        "memory_agent_cannot_execute_business")
                 require(selected["effectiveConfiguration"].get("agentType") != "super-agent",
                         "super_agent_cannot_be_coordination_worker")
         return

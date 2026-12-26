@@ -2,7 +2,7 @@
   "title": "隔离诊断对照：仅开发人员收到人工修正要求",
   "group": "agents/unity-team",
   "coordinator": "coordination/workflow/coordinator",
-  "spec": "spec-revision.2026-12-24.2.json",
+  "spec": "spec-revision.2026-12-24.3.json",
   "profiles": {
     "deny": 0,
     "allow": 2

@@ -18,7 +18,7 @@ def freeze(config, output, *, experiment=None, manifest=None):
     assets = cfg["host"]["checker"]
     from .resources import check_profile
     check_profile(REPO, assets)
-    require(cfg["spec"] == "spec-revision.2026-12-24.2.json", "unsupported revision")
+    require(cfg["spec"] == "spec-revision.2026-12-24.3.json", "unsupported revision")
     require(config.suffix == ".json" and config.name not in {"protocol.schema.json",cfg["spec"]}, "invalid input name")
     if experiment:
         cfg["profiles"] = {name: obj["limit"] for name, obj in experiment["arms"].items()}

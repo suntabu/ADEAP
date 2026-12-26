@@ -10,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../third_party/json-everything/JsonSchema/JsonSchema.csproj" />
     <EmbeddedResource Include="../../../docs/spec/schemas/protocol.schema.json" LogicalName="ADEAPEditor.Core.protocol.schema.json" />
-    <EmbeddedResource Include="../../../docs/spec/examples/core/spec-revision.2026-12-24.2.json" LogicalName="ADEAPEditor.Core.spec-revision.json" />
+    <EmbeddedResource Include="../../../docs/spec/examples/core/spec-revision.2026-12-24.3.json" LogicalName="ADEAPEditor.Core.spec-revision.json" />
     <InternalsVisibleTo Include="ADEAPEditor.Desktop" />
     <InternalsVisibleTo Include="ADEAPEditor.Tests" />
   </ItemGroup>

@@ -8970,7 +8970,11 @@
             "question_matches_insufficient_input_policy",
             "registered_choice",
             "registration_late",
+            "reported_completion_mismatch",
             "reported_inference_mismatch",
+            "reported_outcome_mismatch",
+            "reported_result_mismatch",
+            "reported_usage_mismatch",
             "required_evidence_missing",
             "reservation_dropped",
             "resource_increase_above_threshold",
@@ -15989,6 +15993,9 @@
               },
               "contentDigest": {
                 "$ref": "#/$defs/WorkflowDigest"
+              },
+              "waitOperationId": {
+                "$ref": "#/$defs/WorkflowText"
               }
             },
             "required": [
@@ -16066,6 +16073,152 @@
         },
         "assurance": {
           "$ref": "#/$defs/ContinuityReviewFacts"
+        },
+        "bindings": {
+          "type": "object",
+          "properties": {
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "operationId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "observationRef": {
+                    "$ref": "#/$defs/WorkflowText"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "eventId",
+                  "operationId",
+                  "observationRef"
+                ]
+              }
+            },
+            "dialogueDigest": {
+              "$ref": "#/$defs/WorkflowDigest"
+            },
+            "modelInputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "modelRequestId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "inputId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "modelRequestId",
+                  "inputId"
+                ]
+              }
+            },
+            "toolCalls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "inputId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "requestId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "revision": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  },
+                  "startedMs": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  },
+                  "endMs": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  },
+                  "effectDigest": {
+                    "$ref": "#/$defs/WorkflowDigest"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "inputId",
+                  "requestId",
+                  "revision",
+                  "startedMs",
+                  "endMs",
+                  "effectDigest"
+                ]
+              }
+            },
+            "coveredThroughMs": {
+              "$ref": "#/$defs/WorkflowCounter"
+            },
+            "contextDigest": {
+              "$ref": "#/$defs/WorkflowDigest"
+            },
+            "scheduledRequests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "scheduledAt": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "requestId",
+                  "scheduledAt"
+                ]
+              }
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "taskId": {
+                    "$ref": "#/$defs/WorkflowText"
+                  },
+                  "stoppedAtMs": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  },
+                  "settledAtMs": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  },
+                  "releasedAtMs": {
+                    "$ref": "#/$defs/WorkflowCounter"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "operationId",
+                  "taskId"
+                ]
+              }
+            },
+            "forkGrantDigest": {
+              "$ref": "#/$defs/WorkflowDigest"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -16149,13 +16302,17 @@
         },
         "workspaceId": {
           "$ref": "#/$defs/WorkflowText"
+        },
+        "priorId": {
+          "$ref": "#/$defs/WorkflowText"
         }
       },
       "additionalProperties": false,
       "required": [
         "requested",
         "maxUnits",
-        "workspaceId"
+        "workspaceId",
+        "priorId"
       ]
     },
     "DesktopPolicyContext": {
@@ -16211,7 +16368,10 @@
         "allowedModes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/WorkflowText"
+            "enum": [
+              "worktree",
+              "shared"
+            ]
           }
         }
       },
@@ -17166,6 +17326,29 @@
         },
         "boundary": {
           "$ref": "#/$defs/WorkflowText"
+        },
+        "grantId": {
+          "$ref": "#/$defs/WorkflowText"
+        },
+        "parentPolicy": {
+          "enum": [
+            "linked",
+            "independent"
+          ]
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkflowText"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "budgetId": {
+          "$ref": "#/$defs/WorkflowText"
+        },
+        "independentGrantId": {
+          "$ref": "#/$defs/WorkflowText"
         }
       },
       "additionalProperties": false,
@@ -17178,7 +17361,6 @@
         "splitMs",
         "startMs",
         "endMs",
-        "sourceDeletedMs",
         "sourceMaterialReadsAfterDelete",
         "parentCancelledMs",
         "parentWriteConflict",
@@ -17354,6 +17536,9 @@
           }
         },
         "sandboxTask": {
+          "$ref": "#/$defs/WorkflowText"
+        },
+        "baselineOperationId": {
           "$ref": "#/$defs/WorkflowText"
         }
       },

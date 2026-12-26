@@ -12,10 +12,24 @@ from verify_adeap_documents import (
     check_receipt,
     digest,
     scope_within,
+    verify_snapshot_configuration,
 )
 
 
 class WorkflowReviewTests(TestCase):
+    def test_memory_organizer_cannot_be_registered_as_a_business_worker(self):
+        package = Package()
+        path = package.root / "core/coordination/workflow/day-assistant/snapshot.v3.json"
+        snapshot = deepcopy(package.document(path))
+        settings = snapshot["effectiveConfiguration"]["settings"]["parameters"]
+        memory = package.document(package.root / "core/agents/memory-organizer/snapshot.v1.json")
+        settings["workers"] = [{"workerId":"memory", "target":memory["target"], "snapshot":{
+            "uri":"../../../agents/memory-organizer/snapshot.v1.json", "digest":digest(memory)}}]
+        settings["behaviorPolicy"]["workerOrder"] = ["memory"]
+        package.validate(snapshot, "AgentSnapshot")
+        with self.assertRaisesRegex(ValueError, "memory_agent_cannot_execute_business"):
+            verify_snapshot_configuration(package,path,snapshot)
+
     def setUp(self):
         self.package = Package()
         self.snapshot_path = self.package.root / "core/agents/unity-team/snapshot.v2.json"

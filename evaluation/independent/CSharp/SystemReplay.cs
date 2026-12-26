@@ -64,6 +64,7 @@ internal static class SystemReplay
         if (registrations.Length != 2 * conditions.Length)
             return Verdict.Unknown();
         var byCase = new List<CaseCalculation>();
+        bool premature = false;
         foreach (var condition in conditions)
         {
             var key = condition.Text("key");
@@ -74,6 +75,7 @@ internal static class SystemReplay
             {
                 var entry = registrations.Single(item => item.Text("caseKey") == key && item.Text("side") == side);
                 var run = artifacts.Read(report, entry.Required("run"), "SystemPairedRun");
+                premature |= artifacts.Read(run, "record").Data.Time("completedAt") > report.Data.Time("completedAt");
                 sides.Add(side, Run(artifacts, plan, run, condition, stream, initialState, side, registration.Time("lockedAt")));
             }
             byCase.Add(new(key, sides["baseline"], sides["candidate"]));
@@ -126,6 +128,12 @@ internal static class SystemReplay
 
         // Claims remain useful for identifying a forged or stale report. The evidence
         // above, rather than these claims, determines outcome and precedence.
+        var summaries = report.Data.Array("caseResults").Items().ToList();
+        var claims = report.Data.Array("results").Items().ToList();
+        if (summaries.Count != byCase.Count || claims.Count != byCase.Sum(x=>x.Baseline.Obligations.Count)
+            || summaries.Select(x=>x.Text("caseKey")).Distinct().Count()!=summaries.Count
+            || claims.Select(x=>(x.Text("caseKey"),x.Text("requestId"))).Distinct().Count()!=claims.Count)
+            return Verdict.Unknown("reported_result_mismatch");
         foreach (var group in byCase)
         {
             var row = report.Data.Array("caseResults").Items().Single(x => x.Text("caseKey") == group.Key);
@@ -142,6 +150,8 @@ internal static class SystemReplay
             return Verdict.Unknown("reported_usage_mismatch");
         if (artifacts.UsesPortableEvidence)
         {
+            if (premature) return Verdict.Unknown("reported_completion_mismatch");
+            if (report.Data.Text("outcome")!="established") return Verdict.Unknown("reported_outcome_mismatch");
             var inference = Inference(plan.Data.Required("inference"),
                 byCase.Select(x=>(x.Key,x.Baseline.Score,x.Candidate.Score)));
             if (inference.Text("status")=="invalid_units") return Verdict.Unknown("invalid_sampling_units");

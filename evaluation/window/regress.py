@@ -51,7 +51,7 @@ def derive(base, root):
     if registration["planDigest"] != LOCK or evidence["planDigest"] != LOCK:
         raise ValueError("Unbound source window")
     copy_refs(base, root, [evidence, plan])
-    spec = read(DOCS / "examples/core/spec-revision.2026-12-24.2.json")
+    spec = read(DOCS / "examples/core/spec-revision.2026-12-24.3.json")
     (root / "spec").mkdir()
     shutil.copyfile(DOCS / "schemas/protocol.schema.json", root / "spec/protocol.schema.json")
     shutil.copyfile(DOCS / "protocol.md", root / "spec/protocol.md")
